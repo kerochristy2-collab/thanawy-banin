@@ -826,6 +826,21 @@
                                             </button>
                                         </div>
                                     </div>
+                                    <div class="flex items-center gap-3 bg-white/60 border border-amber-200/80 rounded-2xl p-2.5">
+                                        <div id="regServantAvatarPreview" class="w-11 h-11 rounded-full bg-blue-950 text-amber-300 border border-amber-300 flex items-center justify-center font-black text-sm shrink-0 overflow-hidden">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0 space-y-1">
+                                            <p class="text-[11px] font-bold text-slate-700">صورة شخصية للحساب (اختياري)</p>
+                                            <div class="flex flex-wrap gap-1.5">
+                                                <label class="cursor-pointer bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+                                                    <i class="fa-solid fa-camera ml-1"></i> رفع صورة
+                                                    <input id="regServantAvatarInput" type="file" accept="image/*" class="hidden" onchange="handleRegServantAvatarSelect(this)">
+                                                </label>
+                                                <button type="button" id="regServantAvatarClearBtn" onclick="clearRegServantAvatar()" class="hidden bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2 py-1 rounded-lg">إزالة</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1361,6 +1376,7 @@
                                                 <option value="أولى ثانوي">أولى ثانوي</option>
                                                 <option value="تانية ثانوي">تانية ثانوي</option>
                                                 <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                                <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                                             </select>
                                             <select id="filterClass" onchange="renderYouthList()" class="app-input text-xs p-2 rounded-xl font-bold text-blue-950">
                                                 <option value="الكل">كل الفصول</option>
@@ -1423,6 +1439,10 @@
 
                             <!-- 2. إدارة الفصول وربط المخدومين -->
                             <div id="staffSub-classes" class="staff-sub-panel hidden space-y-4">
+                                <div id="classesPromotionNotice" class="bg-blue-50/80 border border-blue-200 rounded-2xl px-4 py-2.5 text-xs text-blue-950 font-bold flex items-center gap-2">
+                                    <i class="fa-solid fa-graduation-cap text-amber-600 shrink-0"></i>
+                                    <span id="classesPromotionNoticeText">الترحيل التلقائي القادم للمخدومين مقرر يوم 15 / 10 (أولى ← تانية ← تالتة ← خريج ثانوي).</span>
+                                </div>
                                 <div class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80">
                                     <div class="flex flex-wrap justify-between items-center gap-2">
                                         <div>
@@ -1604,6 +1624,7 @@
                                                 <option value="أولى ثانوي">أولى ثانوي</option>
                                                 <option value="تانية ثانوي">تانية ثانوي</option>
                                                 <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                                <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                                             </select>
                                         </div>
                                         <div>
@@ -1763,6 +1784,27 @@
                             </div>
                         </div>
 
+                        <div class="patriarch-card p-4 rounded-3xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="relative shrink-0">
+                                    <div id="servantProfileAvatarBox"></div>
+                                    <label title="تغيير الصورة الشخصية" class="cursor-pointer absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-blue-950 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border-2 border-white flex items-center justify-center shadow transition">
+                                        <i class="fa-solid fa-camera text-[10px]"></i>
+                                        <input id="servantQuickAvatarInput" type="file" accept="image/*" class="hidden" onchange="handleQuickSelfAvatarUpload(this)">
+                                    </label>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-sm text-blue-950 truncate" id="servantProfileNameLabel">حساب الخادم</p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                        <label for="servantQuickAvatarInput" class="cursor-pointer text-[11px] font-bold text-blue-800 hover:text-amber-700 underline">
+                                            <i class="fa-solid fa-image ml-0.5"></i> إضافة / تغيير صورتك الشخصية
+                                        </label>
+                                        <button type="button" id="servantRemoveAvatarBtn" onclick="removeCurrentUserAvatar()" class="hidden text-[11px] font-bold text-red-600 hover:text-red-700">• إزالة الصورة</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80">
                             <div class="flex flex-wrap justify-between items-center gap-2">
                                 <div>
@@ -1885,6 +1927,60 @@
                             <span class="bg-amber-400/20 text-amber-300 text-xs px-3 py-0.5 rounded-full font-bold">لوحة تحكم أمين الخدمة</span>
                             <h2 class="font-extrabold text-lg mt-1.5">متابعة الخدام، الافتقاد، التحضير، وتوزيع الفقرات</h2>
                             <p class="text-xs text-blue-100 mt-1">إدارة شاملة لحالة الخدام مرتبطة بتاريخ وميعاد كل اجتماع جمعة حتى نهاية 2027.</p>
+                        </div>
+
+                        <div class="patriarch-card p-4 rounded-3xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="relative shrink-0">
+                                    <div id="leaderProfileAvatarBox"></div>
+                                    <label title="تغيير الصورة الشخصية" class="cursor-pointer absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-blue-950 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border-2 border-white flex items-center justify-center shadow transition">
+                                        <i class="fa-solid fa-camera text-[10px]"></i>
+                                        <input id="leaderQuickAvatarInput" type="file" accept="image/*" class="hidden" onchange="handleQuickSelfAvatarUpload(this)">
+                                    </label>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-sm text-blue-950 truncate" id="leaderProfileNameLabel">أمين الخدمة</p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                        <label for="leaderQuickAvatarInput" class="cursor-pointer text-[11px] font-bold text-blue-800 hover:text-amber-700 underline">
+                                            <i class="fa-solid fa-image ml-0.5"></i> إضافة / تغيير صورتك الشخصية
+                                        </label>
+                                        <button type="button" id="leaderRemoveAvatarBtn" onclick="removeCurrentUserAvatar()" class="hidden text-[11px] font-bold text-red-600 hover:text-red-700">• إزالة الصورة</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="annualPromotionCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80">
+                            <div class="flex flex-wrap justify-between items-start gap-2 border-b border-amber-100 pb-2.5">
+                                <div>
+                                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-graduation-cap text-amber-600 ml-1"></i> الترحيل السنوي التلقائي للمخدومين (15 / 10 من كل سنة)</h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">يُنقل مخدومو أولى ← تانية ← تالتة ← خريج ثانوي (جامعة) تلقائياً يوم 15 أكتوبر مع الحفاظ على الحسابات والنقاط.</p>
+                                </div>
+                                <span id="promoStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">🟢 مفعل تلقائياً (15 / 10)</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
+                                    <span class="text-[11px] text-slate-500 block">موعد الترحيل التلقائي القادم:</span>
+                                    <b id="promoNextDateLabel" class="font-black text-blue-950">15 / 10</b>
+                                </div>
+                                <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-2.5">
+                                    <span class="text-[11px] text-slate-500 block">آخر ترحيل مسجل:</span>
+                                    <b id="promoLastRunLabel" class="font-black text-blue-950">لم يُنفذ بعد</b>
+                                </div>
+                            </div>
+                            <p id="promoPreviewCounts" class="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></p>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btnToggleAutoPromotion" type="button" onclick="toggleAutoPromotion()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+                                    <i class="fa-solid fa-pause ml-1"></i> إيقاف التلقائي مؤقتاً
+                                </button>
+                                <button id="btnRunManualPromotion" type="button" onclick="openPromotionConfirmModal()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow transition">
+                                    <i class="fa-solid fa-forward-step ml-1 text-amber-300"></i> تنفيذ الترحيل يدوياً الآن
+                                </button>
+                                <button id="btnUndoLastPromotion" type="button" onclick="undoLastAcademicPromotion()" class="hidden bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+                                    <i class="fa-solid fa-rotate-left ml-1"></i> تراجع عن آخر ترحيل
+                                </button>
+                            </div>
+                            <div id="promotionLogsList" class="space-y-1.5"></div>
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -2030,6 +2126,7 @@
                             <option value="أولى ثانوي">أولى ثانوي</option>
                             <option value="تانية ثانوي">تانية ثانوي</option>
                             <option value="تالتة ثانوي">تالتة ثانوي</option>
+                            <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                         </select>
                     </div>
                     <div>
@@ -2278,6 +2375,7 @@
                             <option value="أولى ثانوي">أولى ثانوي</option>
                             <option value="تانية ثانوي">تانية ثانوي</option>
                             <option value="تالتة ثانوي">تالتة ثانوي</option>
+                            <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                         </select>
                     </div>
                     <div>
@@ -2346,6 +2444,45 @@
             </div>
         </div>
 
+        <!-- Universal Self Profile Photo Modal (Youth / Servant / Leader) -->
+        <div id="myAvatarModal" onclick="closeMyAvatarModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[74] hidden items-center justify-center p-4">
+            <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl border border-amber-200 text-center">
+                <div class="flex justify-between items-center border-b border-amber-100 pb-2.5">
+                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-camera text-amber-500 ml-1"></i> صورتك الشخصية في الحساب</h3>
+                    <button onclick="closeMyAvatarModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="flex flex-col items-center gap-2.5">
+                    <div id="myAvatarModalPreview" class="flex justify-center"></div>
+                    <p id="myAvatarModalUserLabel" class="text-xs font-extrabold text-blue-950"></p>
+                </div>
+                <div class="space-y-2">
+                    <label class="cursor-pointer w-full coptic-gradient text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-1.5 transition hover:opacity-95">
+                        <i class="fa-solid fa-image text-amber-300"></i> اختيار / تغيير الصورة الشخصية
+                        <input id="myAvatarModalInput" type="file" accept="image/*" class="hidden" onchange="handleQuickSelfAvatarUpload(this)">
+                    </label>
+                    <button type="button" id="myAvatarModalRemoveBtn" onclick="removeCurrentUserAvatar()" class="hidden w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold py-2 rounded-xl transition">
+                        <i class="fa-solid fa-trash-can ml-1"></i> إزالة الصورة الحالية
+                    </button>
+                    <button type="button" onclick="closeMyAvatarModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2 rounded-xl transition">إغلاق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Annual Promotion Confirmation Modal -->
+        <div id="promotionConfirmModal" onclick="closePromotionConfirmModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[74] hidden items-center justify-center p-4">
+            <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border border-amber-200">
+                <div class="flex justify-between items-center border-b border-amber-100 pb-2.5">
+                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-graduation-cap text-amber-600 ml-1"></i> تأكيد الترحيل السنوي للمخدومين</h3>
+                    <button onclick="closePromotionConfirmModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="promotionConfirmPreviewBox" class="space-y-2.5"></div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="confirmManualPromotion()" class="flex-1 coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow">تأكيد وتنفيذ الترحيل الآن</button>
+                    <button type="button" onclick="closePromotionConfirmModal()" class="px-4 bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -2365,9 +2502,11 @@
         let tayoOperationMode = 'add';
 
         const STAGES_LIST = ['أولى ثانوي', 'تانية ثانوي', 'تالتة ثانوي'];
+        const GRADUATED_GRADE = 'خريج ثانوي (جامعة)';
         let activeStaffSubTab = 'attendance-list';
         let staffScopeMode = 'all';
         let tempRegYouthAvatar = '';
+        let tempRegServantAvatar = '';
         let tempEditProfAvatar = '';
         let tempStaffYouthAvatar = '';
         let editingStaffYouthId = null;
@@ -2394,6 +2533,7 @@
             if (!s) return '';
             s = s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').toLowerCase();
             if (s.includes('كل المراحل')) return 'كل المراحل';
+            if (s.includes('خريج') || s.includes('جامع')) return GRADUATED_GRADE;
             if (s === '1' || s.includes('اولي') || s.includes('الاول') || s.includes('1ث') || s.includes('1 ث') || s.includes('g10') || s.includes('grade 10')) {
                 return 'أولى ثانوي';
             }
@@ -2404,6 +2544,386 @@
                 return 'تالتة ثانوي';
             }
             return '';
+        }
+
+        // ================= ANNUAL 15/10 PROMOTION ENGINE =================
+        function getNextAcademicGrade(grade) {
+            const norm = normalizeGrade(grade);
+            if (norm === 'أولى ثانوي') return 'تانية ثانوي';
+            if (norm === 'تانية ثانوي') return 'تالتة ثانوي';
+            if (norm === 'تالتة ثانوي') return GRADUATED_GRADE;
+            if (norm === GRADUATED_GRADE) return GRADUATED_GRADE;
+            return '';
+        }
+
+        function getPromotionCycleYearForDate(dateObj = new Date(), month = 10, day = 15) {
+            const dObj = dateObj instanceof Date ? dateObj : new Date(dateObj);
+            const y = dObj.getFullYear();
+            const m = dObj.getMonth() + 1;
+            const d = dObj.getDate();
+            return (m > month || (m === month && d >= day)) ? y : (y - 1);
+        }
+
+        function getNextPromotionSchedule(now = new Date()) {
+            const settings = (state && state.appSettings) ? state.appSettings : {};
+            const month = Number(settings.autoPromotionMonth || 10);
+            const day = Number(settings.autoPromotionDay || 15);
+            const currentCycle = getPromotionCycleYearForDate(now, month, day);
+            const lastDone = Number(settings.lastAutoPromotionYear || 0);
+            const baseline = Number(settings.autoPromotionBaselineYear || 0);
+            const lastProcessed = Math.max(lastDone, baseline);
+            const isExactDay = (now.getMonth() + 1 === month && now.getDate() === day);
+            let nextYear;
+            if (lastProcessed >= currentCycle) {
+                nextYear = currentCycle + 1;
+            } else if (!lastDone && !baseline && !isExactDay) {
+                nextYear = currentCycle + 1;
+            } else {
+                nextYear = currentCycle;
+            }
+            const nextDateISO = `${nextYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            return {
+                month,
+                day,
+                currentCycle,
+                lastDone,
+                baseline,
+                lastProcessed,
+                nextYear,
+                nextDateDisplay: `${day} / ${month} / ${nextYear}`,
+                nextDateISO
+            };
+        }
+
+        function previewAcademicPromotion(cycleYear, mode = 'manual') {
+            const summary = { g1ToG2: 0, g2ToG3: 0, g3ToGrad: 0, alreadyGraduated: 0, total: 0 };
+            ensureArray(state && state.users).forEach(u => {
+                if (u.role !== 'youth') return;
+                if (mode === 'auto' && Number(u.lastPromotedCycleYear || 0) >= cycleYear) return;
+                const oldGrade = normalizeGrade(u.grade) || u.grade || 'أولى ثانوي';
+                if (oldGrade === GRADUATED_GRADE) {
+                    summary.alreadyGraduated++;
+                    return;
+                }
+                const nextGrade = getNextAcademicGrade(oldGrade);
+                if (!nextGrade || nextGrade === oldGrade) return;
+                if (oldGrade === 'أولى ثانوي') summary.g1ToG2++;
+                else if (oldGrade === 'تانية ثانوي') summary.g2ToG3++;
+                else if (oldGrade === 'تالتة ثانوي') summary.g3ToGrad++;
+                summary.total++;
+            });
+            return summary;
+        }
+
+        function executeAcademicPromotion({ cycleYear, mode = 'auto', triggeredBy = 'النظام التلقائي', now = new Date() } = {}) {
+            if (!state || !state.appSettings) return { ran: false, reason: 'no_state' };
+            const isoDate = formatLocalDateISO(now);
+            const changes = [];
+            let g1ToG2 = 0;
+            let g2ToG3 = 0;
+            let g3ToGrad = 0;
+
+            ensureArray(state.users).forEach(y => {
+                if (y.role !== 'youth') return;
+                if (mode === 'auto' && Number(y.lastPromotedCycleYear || 0) >= cycleYear) return;
+                const oldGrade = normalizeGrade(y.grade) || y.grade || 'أولى ثانوي';
+                if (oldGrade === GRADUATED_GRADE) return;
+                const newGrade = getNextAcademicGrade(oldGrade);
+                if (!newGrade || newGrade === oldGrade) return;
+
+                let newClassId = '';
+                if (newGrade !== GRADUATED_GRADE) {
+                    const currentCls = y.classId ? getClassById(y.classId) : null;
+                    if (currentCls && currentCls.stage === newGrade) {
+                        newClassId = String(currentCls.id);
+                    } else {
+                        const stageClasses = getClassesForStage(newGrade);
+                        if (stageClasses.length === 1) {
+                            newClassId = String(stageClasses[0].id);
+                        }
+                    }
+                }
+
+                changes.push({
+                    userId: y.id,
+                    name: y.name,
+                    fromGrade: oldGrade,
+                    toGrade: newGrade,
+                    fromClassId: y.classId || '',
+                    toClassId: newClassId,
+                    prevGraduated: Boolean(y.graduated),
+                    prevGraduatedYear: y.graduatedYear || null,
+                    prevLastPromotedCycleYear: Number(y.lastPromotedCycleYear || 0)
+                });
+
+                y.grade = newGrade;
+                y.classId = newClassId;
+                y.lastPromotedCycleYear = cycleYear;
+                if (newGrade === GRADUATED_GRADE) {
+                    y.graduated = true;
+                    y.graduatedYear = cycleYear;
+                }
+                y.promotionHistory = ensureArray(y.promotionHistory);
+                y.promotionHistory.unshift({
+                    cycleYear,
+                    fromGrade: oldGrade,
+                    toGrade: newGrade,
+                    date: isoDate,
+                    mode
+                });
+
+                if (oldGrade === 'أولى ثانوي') g1ToG2++;
+                else if (oldGrade === 'تانية ثانوي') g2ToG3++;
+                else if (oldGrade === 'تالتة ثانوي') g3ToGrad++;
+            });
+
+            if (changes.length === 0) {
+                if (mode === 'auto') {
+                    state.appSettings.lastAutoPromotionYear = Math.max(Number(state.appSettings.lastAutoPromotionYear || 0), cycleYear);
+                    state.appSettings.autoPromotionBaselineYear = Math.max(Number(state.appSettings.autoPromotionBaselineYear || 0), cycleYear);
+                    if (currentUser) saveState();
+                    return { ran: true, totalMoved: 0, cycleYear };
+                }
+                showToast('تنبيه', 'لا يوجد مخدومون مؤهلون للترحيل حالياً.');
+                return { ran: false, totalMoved: 0, cycleYear };
+            }
+
+            const prevLastAutoPromotionYear = state.appSettings.lastAutoPromotionYear || null;
+            state.appSettings.lastAutoPromotionYear = Math.max(Number(state.appSettings.lastAutoPromotionYear || 0), cycleYear);
+            if (mode === 'auto') {
+                state.appSettings.autoPromotionBaselineYear = Math.max(Number(state.appSettings.autoPromotionBaselineYear || 0), cycleYear);
+            }
+
+            const snapId = 'promo_' + Date.now();
+            state.lastPromotionSnapshot = {
+                id: snapId,
+                cycleYear,
+                mode,
+                createdAt: now.toISOString(),
+                prevLastAutoPromotionYear,
+                changes
+            };
+
+            state.promotionLogs = ensureArray(state.promotionLogs);
+            state.promotionLogs.unshift({
+                id: snapId,
+                cycleYear,
+                academicYearLabel: `${cycleYear} / ${cycleYear + 1}`,
+                mode,
+                triggeredBy,
+                dateLabel: isoDate,
+                totalMoved: changes.length,
+                g1ToG2,
+                g2ToG3,
+                g3ToGrad,
+                reverted: false
+            });
+            state.promotionLogs = state.promotionLogs.slice(0, 20);
+
+            if (currentUser) {
+                const updatedMe = state.users.find(u => String(u.id) === String(currentUser.id));
+                if (updatedMe) currentUser = updatedMe;
+            }
+
+            saveState();
+            showToast('🎓 تم تنفيذ الترحيل السنوي', `تم ترحيل ${changes.length} مخدوم للسنة الدراسية الجديدة (${cycleYear}/${cycleYear + 1}).`);
+            return { ran: true, totalMoved: changes.length, g1ToG2, g2ToG3, g3ToGrad, cycleYear };
+        }
+
+        function checkAndRunAnnualPromotion(customNow = null) {
+            if (!isCloudDataLoaded) return { ran: false, reason: 'cloud_not_loaded' };
+            if (!state || !state.appSettings || state.appSettings.autoPromotionEnabled === false) {
+                return { ran: false, reason: 'disabled' };
+            }
+            const now = customNow ? (customNow instanceof Date ? customNow : new Date(customNow)) : new Date();
+            const month = Number(state.appSettings.autoPromotionMonth || 10);
+            const day = Number(state.appSettings.autoPromotionDay || 15);
+            const currentCycle = getPromotionCycleYearForDate(now, month, day);
+            const lastDone = Number(state.appSettings.lastAutoPromotionYear || 0);
+            const baseline = Number(state.appSettings.autoPromotionBaselineYear || 0);
+            const isExactDay = (now.getMonth() + 1 === month && now.getDate() === day);
+
+            if (!lastDone && !baseline) {
+                if (!isExactDay) {
+                    state.appSettings.autoPromotionBaselineYear = currentCycle;
+                    if (currentUser) saveState();
+                    return { ran: false, reason: 'baseline_initialized', baselineYear: currentCycle };
+                }
+            }
+
+            const lastProcessed = Math.max(lastDone, baseline);
+            if (currentCycle <= lastProcessed) {
+                return { ran: false, reason: 'already_processed', currentCycle, lastProcessed };
+            }
+
+            return executeAcademicPromotion({
+                cycleYear: currentCycle,
+                mode: 'auto',
+                triggeredBy: currentUser ? ('النظام التلقائي • ' + currentUser.name) : 'النظام التلقائي',
+                now
+            });
+        }
+
+        function toggleAutoPromotion() {
+            if (!currentUser || currentUser.role !== 'leader') return;
+            state.appSettings.autoPromotionEnabled = state.appSettings.autoPromotionEnabled === false;
+            saveState();
+            showToast(
+                state.appSettings.autoPromotionEnabled ? '✅ تم تفعيل الترحيل التلقائي' : '⏸️ تم إيقاف الترحيل التلقائي',
+                state.appSettings.autoPromotionEnabled ? 'سيتم ترحيل المخدومين تلقائياً في 15/10 من كل عام.' : 'تم إيقاف الترحيل التلقائي مؤقتاً ويمكنك تشغيله يدوياً متى شئت.'
+            );
+        }
+
+        function openPromotionConfirmModal() {
+            if (!currentUser || currentUser.role !== 'leader') return;
+            const modal = document.getElementById('promotionConfirmModal');
+            const box = document.getElementById('promotionConfirmPreviewBox');
+            if (!modal || !box) return;
+            const sched = getNextPromotionSchedule();
+            const p = previewAcademicPromotion(sched.currentCycle, 'manual');
+            box.innerHTML = `
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-2">
+                        <span class="block text-[10px] text-slate-500 font-bold">أولى ← تانية</span>
+                        <b class="text-base font-black text-blue-900">${p.g1ToG2}</b>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                        <span class="block text-[10px] text-slate-500 font-bold">تانية ← تالتة</span>
+                        <b class="text-base font-black text-emerald-700">${p.g2ToG3}</b>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-2">
+                        <span class="block text-[10px] text-slate-500 font-bold">تالتة ← خريج</span>
+                        <b class="text-base font-black text-purple-800">${p.g3ToGrad}</b>
+                    </div>
+                </div>
+                <p class="text-xs font-bold text-blue-950 text-center">إجمالي المخدومين الذين سينتقلون الآن: <span class="text-amber-700 font-black">${p.total}</span> مخدوم</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">سيتم الحفاظ على كل النقاط وسجل الحضور والافتقاد والصور، وإعادة ربط الفصل إذا كان هناك فصل واحد للمرحلة الجديدة.</p>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePromotionConfirmModal() {
+            const modal = document.getElementById('promotionConfirmModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmManualPromotion() {
+            if (!currentUser || currentUser.role !== 'leader') return;
+            closePromotionConfirmModal();
+            const sched = getNextPromotionSchedule();
+            executeAcademicPromotion({
+                cycleYear: sched.currentCycle,
+                mode: 'manual',
+                triggeredBy: currentUser.name,
+                now: new Date()
+            });
+        }
+
+        function undoLastAcademicPromotion() {
+            if (!currentUser || currentUser.role !== 'leader') return;
+            const snap = state.lastPromotionSnapshot;
+            if (!snap || !Array.isArray(snap.changes) || snap.changes.length === 0) return;
+
+            snap.changes.forEach(ch => {
+                const y = state.users.find(u => String(u.id) === String(ch.userId));
+                if (!y) return;
+                y.grade = ch.fromGrade;
+                y.classId = ch.fromClassId || '';
+                y.graduated = Boolean(ch.prevGraduated);
+                y.graduatedYear = ch.prevGraduatedYear || null;
+                y.lastPromotedCycleYear = Number(ch.prevLastPromotedCycleYear || 0);
+                y.promotionHistory = ensureArray(y.promotionHistory);
+                const histIdx = y.promotionHistory.findIndex(h => Number(h.cycleYear) === Number(snap.cycleYear) && h.fromGrade === ch.fromGrade && h.toGrade === ch.toGrade);
+                if (histIdx >= 0) y.promotionHistory.splice(histIdx, 1);
+            });
+
+            state.appSettings.lastAutoPromotionYear = snap.prevLastAutoPromotionYear || null;
+            if (snap.mode === 'auto') {
+                state.appSettings.autoPromotionBaselineYear = Math.max(Number(state.appSettings.autoPromotionBaselineYear || 0), Number(snap.cycleYear));
+            }
+
+            const logItem = ensureArray(state.promotionLogs).find(l => l.id === snap.id);
+            if (logItem) logItem.reverted = true;
+            state.lastPromotionSnapshot = null;
+
+            if (currentUser) {
+                const updatedMe = state.users.find(u => String(u.id) === String(currentUser.id));
+                if (updatedMe) currentUser = updatedMe;
+            }
+
+            saveState();
+            showToast('↩️ تم التراجع عن آخر ترحيل', `تمت استعادة درجات وفصول ${snap.changes.length} مخدوم بنجاح.`);
+        }
+
+        function renderAnnualPromotionPanel() {
+            const sched = getNextPromotionSchedule();
+            const classesNotice = document.getElementById('classesPromotionNoticeText');
+            if (classesNotice) {
+                classesNotice.textContent = state.appSettings.autoPromotionEnabled === false
+                    ? 'الترحيل التلقائي متوقف مؤقتاً من لوحة أمين الخدمة.'
+                    : `الترحيل التلقائي القادم للمخدومين مقرر يوم ${sched.nextDateDisplay} (أولى ← تانية ← تالتة ← خريج ثانوي).`;
+            }
+
+            const card = document.getElementById('annualPromotionCard');
+            if (!card || !currentUser || currentUser.role !== 'leader') return;
+
+            const enabled = state.appSettings.autoPromotionEnabled !== false;
+            const statusBadge = document.getElementById('promoStatusBadge');
+            if (statusBadge) {
+                statusBadge.className = enabled
+                    ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200';
+                statusBadge.textContent = enabled ? '🟢 مفعل تلقائياً (15 / 10)' : '⏸️ متوقف مؤقتاً';
+            }
+
+            const nextLbl = document.getElementById('promoNextDateLabel');
+            if (nextLbl) nextLbl.textContent = enabled ? sched.nextDateDisplay : 'متوقف مؤقتاً';
+
+            const lastLbl = document.getElementById('promoLastRunLabel');
+            const latestActiveLog = ensureArray(state.promotionLogs).find(l => !l.reverted);
+            if (lastLbl) {
+                lastLbl.textContent = latestActiveLog
+                    ? `${latestActiveLog.dateLabel} (${latestActiveLog.totalMoved} مخدوم)`
+                    : (sched.lastDone ? `دورة ${sched.lastDone}/${sched.lastDone + 1}` : 'لم يُنفذ بعد');
+            }
+
+            const preview = previewAcademicPromotion(sched.currentCycle, 'manual');
+            const prevLbl = document.getElementById('promoPreviewCounts');
+            if (prevLbl) {
+                prevLbl.textContent = `المؤهلون الآن: أولى←تانية (${preview.g1ToG2}) • تانية←تالتة (${preview.g2ToG3}) • تالتة←خريج (${preview.g3ToGrad})`;
+            }
+
+            const toggleBtn = document.getElementById('btnToggleAutoPromotion');
+            if (toggleBtn) {
+                toggleBtn.innerHTML = enabled
+                    ? '<i class="fa-solid fa-pause ml-1"></i> إيقاف التلقائي مؤقتاً'
+                    : '<i class="fa-solid fa-play ml-1"></i> تفعيل الترحيل التلقائي';
+            }
+
+            const undoBtn = document.getElementById('btnUndoLastPromotion');
+            if (undoBtn) {
+                undoBtn.classList.toggle('hidden', !state.lastPromotionSnapshot);
+            }
+
+            const logsEl = document.getElementById('promotionLogsList');
+            if (logsEl) {
+                const logs = ensureArray(state.promotionLogs).slice(0, 5);
+                logsEl.innerHTML = logs.length
+                    ? logs.map(l => `
+                        <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">
+                            <div class="min-w-0">
+                                <span class="font-extrabold text-blue-950">${l.mode === 'auto' ? '🤖 ترحيل تلقائي' : '🖐️ ترحيل يدوي'} (${escapeHtml(l.academicYearLabel)})</span>
+                                <span class="text-slate-500 block sm:inline sm:mr-1.5">• ${escapeHtml(l.dateLabel)} • بواسطة ${escapeHtml(l.triggeredBy)}</span>
+                            </div>
+                            <span class="font-extrabold px-2 py-0.5 rounded-full ${l.reverted ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
+                                ${l.reverted ? 'تم التراجع عنه' : `نُقل ${l.totalMoved} مخدوم`}
+                            </span>
+                        </div>`).join('')
+                    : `<p class="text-[11px] text-slate-400">لا توجد عمليات ترحيل مسجلة حتى الآن.</p>`;
+            }
         }
 
         function normalizeExcelPhone(raw) {
@@ -2973,8 +3493,18 @@
                 leaderPin: '9999',
                 currentSessionDate: getCurrentWeekFridayISO(),
                 customBgImage: '',
-                customIconImage: ''
+                customIconImage: '',
+                autoPromotionEnabled: true,
+                autoPromotionMonth: 10,
+                autoPromotionDay: 15,
+                lastAutoPromotionYear: null,
+                autoPromotionBaselineYear: null
             }, safe.appSettings || {});
+            safe.appSettings.autoPromotionEnabled = safe.appSettings.autoPromotionEnabled !== false;
+            safe.appSettings.autoPromotionMonth = Number(safe.appSettings.autoPromotionMonth) || 10;
+            safe.appSettings.autoPromotionDay = Number(safe.appSettings.autoPromotionDay) || 15;
+            safe.appSettings.lastAutoPromotionYear = safe.appSettings.lastAutoPromotionYear ? Number(safe.appSettings.lastAutoPromotionYear) : null;
+            safe.appSettings.autoPromotionBaselineYear = safe.appSettings.autoPromotionBaselineYear ? Number(safe.appSettings.autoPromotionBaselineYear) : null;
             safe.appSettings.meetingDay = 'الجمعة';
             if (!safe.appSettings.meetingHour24 || !/^\d{1,2}:\d{2}$/.test(safe.appSettings.meetingHour24)) {
                 safe.appSettings.meetingHour24 = extractHour24FromLegacyTime(safe.appSettings.meetingTime);
@@ -3033,6 +3563,10 @@
                     followupHistory: ensureArray(u.followupHistory),
                     communionRecords: ensureArray(u.communionRecords),
                     confessionRecords: ensureArray(u.confessionRecords),
+                    promotionHistory: ensureArray(u.promotionHistory),
+                    lastPromotedCycleYear: u.lastPromotedCycleYear ? Number(u.lastPromotedCycleYear) : 0,
+                    graduated: Boolean(u.graduated || normalizedGrade === GRADUATED_GRADE),
+                    graduatedYear: u.graduatedYear ? Number(u.graduatedYear) : null,
                     servantMeetings
                 };
             });
@@ -3049,6 +3583,8 @@
                 likedBy: ensureArray(q.likedBy)
             }));
             safe.passwordResetRequests = ensureArray(safe.passwordResetRequests);
+            safe.promotionLogs = ensureArray(safe.promotionLogs);
+            safe.lastPromotionSnapshot = (safe.lastPromotionSnapshot && typeof safe.lastPromotionSnapshot === 'object') ? safe.lastPromotionSnapshot : null;
             if (!safe.chatThreads || typeof safe.chatThreads !== 'object') {
                 safe.chatThreads = {};
             } else {
@@ -3132,6 +3668,8 @@
             secretQuestions: [],
             passwordResetRequests: [],
             classes: [],
+            promotionLogs: [],
+            lastPromotionSnapshot: null,
             chatThreads: {}
         });
 
@@ -3170,7 +3708,12 @@
                                     showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
                                 }
                             }
-                            renderAll();
+                            if (currentUser) {
+                                const promoRes = checkAndRunAnnualPromotion();
+                                if (!promoRes || !promoRes.ran) renderAll();
+                            } else {
+                                renderAll();
+                            }
                         } else {
                             badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
                         }
@@ -3228,7 +3771,11 @@
                         prepFiles: ensureArray(u.prepFiles),
                         followupHistory: ensureArray(u.followupHistory),
                         communionRecords: ensureArray(u.communionRecords),
-                        confessionRecords: ensureArray(u.confessionRecords)
+                        confessionRecords: ensureArray(u.confessionRecords),
+                        promotionHistory: ensureArray(u.promotionHistory),
+                        lastPromotedCycleYear: u.lastPromotedCycleYear ? Number(u.lastPromotedCycleYear) : 0,
+                        graduated: Boolean(u.graduated || normalizeGrade(u.grade) === GRADUATED_GRADE),
+                        graduatedYear: u.graduatedYear ? Number(u.graduatedYear) : null
                     }));
                 }
             } catch (e) {
@@ -3498,7 +4045,7 @@
                     grade: regSelectedRole === 'youth' ? document.getElementById('regGrade').value : (regSelectedRole === 'leader' ? 'أمين الخدمة' : 'خادم'),
                     stage: regSelectedRole === 'servant' ? chosenServantStage : '',
                     classId: regSelectedRole === 'youth' ? chosenYouthClassId : (regSelectedRole === 'servant' ? chosenServantClassId : ''),
-                    avatar: regSelectedRole === 'youth' ? (tempRegYouthAvatar || '') : '',
+                    avatar: regSelectedRole === 'youth' ? (tempRegYouthAvatar || '') : (tempRegServantAvatar || ''),
                     father: regSelectedRole === 'youth' ? father : '',
                     address: regSelectedRole === 'youth' ? address : '',
                     birthdate: regSelectedRole === 'youth' ? birthdate : '',
@@ -3537,6 +4084,7 @@
                     return;
                 }
                 clearRegYouthAvatar();
+                clearRegServantAvatar();
                 completeLogin(newUser);
                 showToast('🎉 أهلاً بك في أسرة البطاركة', 'تم إنشاء حسابك وحفظه بنجاح!');
             } finally {
@@ -3620,9 +4168,12 @@
                     return `
                     <div class="bg-slate-50 border rounded-xl p-3 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="font-extrabold text-xs text-blue-950">${escapeHtml(u.name)}</p>
-                                <p class="text-[11px] text-slate-500">${escapeHtml(u.phone || 'بدون رقم')} • <b class="text-blue-900">${escapeHtml(getServantStageLabel(u))}</b></p>
+                            <div class="flex items-center gap-2 min-w-0">
+                                ${renderUserAvatar(u, 'w-9 h-9', 'text-xs', Boolean(u.avatar))}
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-xs text-blue-950 truncate">${escapeHtml(u.name)}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(u.phone || 'بدون رقم')} • <b class="text-blue-900">${escapeHtml(getServantStageLabel(u))}</b></p>
+                                </div>
                             </div>
                             <button onclick="deleteServantAccount('${u.id}')" class="shrink-0 bg-red-50 text-red-700 border border-red-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold">حذف الحساب</button>
                         </div>
@@ -3823,7 +4374,14 @@
                 subtext.textContent = 'أمين الخدمة: ' + fresh.name;
             }
             if (avatarWrap) {
-                avatarWrap.innerHTML = renderUserAvatar(fresh, 'w-9 h-9', 'text-xs', Boolean(fresh.avatar));
+                avatarWrap.innerHTML = `
+                    <button type="button" onclick="openMyAvatarModal()" title="إضافة أو تغيير صورتك الشخصية" class="relative group cursor-pointer focus:outline-none">
+                        ${renderUserAvatar(fresh, 'w-9 h-9', 'text-xs', false)}
+                        <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 rounded-full bg-amber-400 text-slate-950 border border-blue-950 flex items-center justify-center shadow">
+                            <i class="fa-solid fa-camera text-[8px]"></i>
+                        </span>
+                    </button>
+                `;
                 avatarWrap.classList.remove('hidden');
             }
         }
@@ -3858,6 +4416,7 @@
             syncAllDynamicClassDropdowns();
             if (user.role === 'servant') applyServantScopeToFilters();
             updateHeaderUserIdentity();
+            checkAndRunAnnualPromotion();
             switchTab('home', document.querySelector('.nav-btn'));
             renderAll();
             setTimeout(openSharedAnnouncement, 300);
@@ -4098,6 +4657,12 @@
         function renderServantWorkspace() {
             if (!currentUser || currentUser.role !== 'servant') return;
             const me = state.users.find(u => String(u.id) === String(currentUser.id)) || currentUser;
+            const sAvatarBox = document.getElementById('servantProfileAvatarBox');
+            if (sAvatarBox) sAvatarBox.innerHTML = renderUserAvatar(me, 'w-14 h-14', 'text-lg', Boolean(me.avatar));
+            const sNameLbl = document.getElementById('servantProfileNameLabel');
+            if (sNameLbl) sNameLbl.textContent = me.name || 'الخادم';
+            const sRmBtn = document.getElementById('servantRemoveAvatarBtn');
+            if (sRmBtn) sRmBtn.classList.toggle('hidden', !me.avatar);
             const selectedDate = getActiveServantMeetingDate();
             const rec = getServantRecordForDate(me, selectedDate);
             const dateTimeText = formatMeetingDateWithTime(selectedDate, rec.meetingTime);
@@ -4369,6 +4934,16 @@
 
         // ================= SERVICE LEADER DASHBOARD =================
         function renderLeaderDashboard() {
+            if (currentUser && currentUser.role === 'leader') {
+                const meLeader = state.users.find(u => String(u.id) === String(currentUser.id)) || currentUser;
+                const lBox = document.getElementById('leaderProfileAvatarBox');
+                if (lBox) lBox.innerHTML = renderUserAvatar(meLeader, 'w-14 h-14', 'text-lg', Boolean(meLeader.avatar));
+                const lName = document.getElementById('leaderProfileNameLabel');
+                if (lName) lName.textContent = meLeader.name || 'أمين الخدمة';
+                const lRm = document.getElementById('leaderRemoveAvatarBtn');
+                if (lRm) lRm.classList.toggle('hidden', !meLeader.avatar);
+            }
+
             const allServants = ensureArray(state.users).filter(u => u.role === 'servant');
             const stageFilter = document.getElementById('leaderServantStageFilter')?.value || 'الكل';
             const servants = stageFilter === 'الكل'
@@ -4435,12 +5010,15 @@
                 return `
                     <div class="p-4 rounded-2xl border border-amber-200/60 bg-amber-50/30 space-y-2.5">
                         <div class="flex justify-between items-start gap-2">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <p class="font-extrabold text-sm text-blue-950">${escapeHtml(s.name)}</p>
-                                    <span class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(stageLabel)}</span>
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                ${renderUserAvatar(s, 'w-10 h-10', 'text-xs', Boolean(s.avatar))}
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <p class="font-extrabold text-sm text-blue-950">${escapeHtml(s.name)}</p>
+                                        <span class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(stageLabel)}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(s.phone)}</p>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(s.phone)}</p>
                             </div>
                             <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">
                                 الحالة: ${mStatus}
@@ -4659,29 +5237,101 @@
             if (clr) clr.classList.add('hidden');
         }
 
-        function handleQuickYouthAvatarUpload(input) {
-            if (!currentUser || currentUser.role !== 'youth') return;
+        function handleRegServantAvatarSelect(input) {
             const file = input.files && input.files[0];
+            if (!file) return;
+            processAvatarImageFile(file, (dataUrl) => {
+                tempRegServantAvatar = dataUrl;
+                const prev = document.getElementById('regServantAvatarPreview');
+                if (prev) prev.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="معاينة الصورة" class="w-full h-full object-cover">`;
+                const clr = document.getElementById('regServantAvatarClearBtn');
+                if (clr) clr.classList.remove('hidden');
+            }, (msg) => showToast('⚠️ تنبيه الصورة', msg));
+        }
+
+        function clearRegServantAvatar() {
+            tempRegServantAvatar = '';
+            const inp = document.getElementById('regServantAvatarInput');
+            if (inp) inp.value = '';
+            const prev = document.getElementById('regServantAvatarPreview');
+            if (prev) prev.innerHTML = `<i class="fa-solid fa-user-tie"></i>`;
+            const clr = document.getElementById('regServantAvatarClearBtn');
+            if (clr) clr.classList.add('hidden');
+        }
+
+        function refreshMyAvatarModalPreview() {
+            const modal = document.getElementById('myAvatarModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            const me = currentUser ? (state.users.find(u => String(u.id) === String(currentUser.id)) || currentUser) : null;
+            if (!me) return;
+            const prev = document.getElementById('myAvatarModalPreview');
+            if (prev) prev.innerHTML = renderUserAvatar(me, 'w-28 h-28', 'text-3xl', Boolean(me.avatar));
+            const lbl = document.getElementById('myAvatarModalUserLabel');
+            if (lbl) {
+                if (me.role === 'youth') {
+                    lbl.textContent = `${me.name} • ${me.grade || 'مخدوم'}`;
+                } else if (me.role === 'servant') {
+                    const scope = getServantStageLabel(me);
+                    lbl.textContent = `${me.name} • خادم${scope !== 'غير محدد' ? ' (' + scope + ')' : ''}`;
+                } else {
+                    lbl.textContent = `${me.name} • أمين الخدمة`;
+                }
+            }
+            const rmBtn = document.getElementById('myAvatarModalRemoveBtn');
+            if (rmBtn) rmBtn.classList.toggle('hidden', !me.avatar);
+        }
+
+        function openMyAvatarModal() {
+            if (!currentUser) return;
+            const modal = document.getElementById('myAvatarModal');
+            if (!modal) return;
+            const inp = document.getElementById('myAvatarModalInput');
+            if (inp) inp.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshMyAvatarModalPreview();
+        }
+
+        function closeMyAvatarModal() {
+            const modal = document.getElementById('myAvatarModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleQuickSelfAvatarUpload(input) {
+            if (!currentUser) return;
+            const file = input && input.files && input.files[0];
             if (!file) return;
             processAvatarImageFile(file, async (dataUrl) => {
                 const me = state.users.find(u => String(u.id) === String(currentUser.id));
                 if (!me) return;
                 me.avatar = dataUrl;
                 currentUser = me;
-                input.value = '';
+                if (input) input.value = '';
                 await saveState();
+                refreshMyAvatarModalPreview();
                 showToast('✅ تم تحديث صورتك الشخصية', 'تم حفظ صورتك في حسابك بنجاح.');
             }, (msg) => showToast('⚠️ تنبيه الصورة', msg));
         }
 
-        async function removeMyYouthAvatar() {
-            if (!currentUser || currentUser.role !== 'youth') return;
+        async function removeCurrentUserAvatar() {
+            if (!currentUser) return;
             const me = state.users.find(u => String(u.id) === String(currentUser.id));
             if (!me || !me.avatar) return;
             me.avatar = '';
             currentUser = me;
             await saveState();
+            refreshMyAvatarModalPreview();
             showToast('🗑️ تم إزالة الصورة', 'تمت إزالة الصورة الشخصية من حسابك.');
+        }
+
+        function handleQuickYouthAvatarUpload(input) {
+            handleQuickSelfAvatarUpload(input);
+        }
+
+        async function removeMyYouthAvatar() {
+            return removeCurrentUserAvatar();
         }
 
         function updateEditProfAvatarPreview(src, name) {
@@ -5609,7 +6259,9 @@
                 const yCls = getYouthClass(y);
                 const classBadge = yCls
                     ? `<span class="bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-chalkboard-user ml-0.5"></i> ${escapeHtml(yCls.name)}</span>`
-                    : `<span class="bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-full">بدون فصل</span>`;
+                    : (y.grade === GRADUATED_GRADE
+                        ? `<span class="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-graduation-cap ml-0.5"></i> خريج ثانوي (جامعة)</span>`
+                        : `<span class="bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-full">بدون فصل</span>`);
 
                 const hasCommunion = ensureArray(y.communionRecords).some(r => r.date === sessionDate);
                 const hasConfession = ensureArray(y.confessionRecords).some(r => r.date === sessionDate);
@@ -7062,6 +7714,7 @@
             renderYouthList();
             renderServantWorkspace();
             renderLeaderDashboard();
+            renderAnnualPromotionPanel();
             renderClassesManager();
             renderClassReports();
             renderAttendanceReports();
