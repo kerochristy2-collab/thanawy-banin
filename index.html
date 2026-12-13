@@ -547,6 +547,158 @@
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: rgba(184, 130, 36, 0.32); border-radius: 999px; }
+
+        /* ================= Draft Auto-Save Indicator ================= */
+        .draft-inline-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 4px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(217, 119, 6, 0.28);
+            font-size: 11px;
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        body[data-theme="dark"] .draft-inline-bar {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(251, 191, 36, 0.32);
+            color: #fde68a;
+        }
+
+        .draft-clear-btn {
+            background: rgba(220, 38, 38, 0.12);
+            color: #b91c1c;
+            border: 1px solid rgba(220, 38, 38, 0.28);
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .draft-clear-btn:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        body[data-theme="dark"] .draft-clear-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+
+        /* ================= Chat Message Reactions ================= */
+        .chat-reaction-trigger {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #64748b;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .chat-reaction-trigger:hover {
+            transform: scale(1.1);
+            color: #d97706;
+            border-color: #f59e0b;
+        }
+
+        body[data-theme="dark"] .chat-reaction-trigger {
+            background: #1a2d4d;
+            color: #cbd5e1;
+            border-color: rgba(148, 163, 184, 0.28);
+        }
+
+        .chat-reaction-picker {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 4px 6px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            box-shadow: 0 10px 24px -6px rgba(8, 20, 43, 0.28);
+            animation: fadeUp 0.14s ease-out;
+            z-index: 25;
+        }
+
+        body[data-theme="dark"] .chat-reaction-picker {
+            background: #10203a;
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .chat-reaction-emoji-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+
+        .chat-reaction-emoji-btn:hover {
+            transform: scale(1.22);
+            background: rgba(245, 158, 11, 0.16);
+        }
+
+        .chat-reaction-emoji-btn.active {
+            background: rgba(245, 158, 11, 0.24);
+            box-shadow: inset 0 0 0 1.5px #d97706;
+        }
+
+        .chat-reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            box-shadow: 0 1px 3px rgba(15, 30, 54, 0.08);
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+
+        .chat-reaction-pill:hover {
+            transform: scale(1.06);
+        }
+
+        .chat-reaction-pill.mine {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        body[data-theme="dark"] .chat-reaction-pill {
+            background: #162947;
+            color: #e2e8f0;
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        body[data-theme="dark"] .chat-reaction-pill.mine {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fde68a;
+            border-color: #fbbf24;
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -756,11 +908,11 @@
                                 <div id="regYouthFields" class="space-y-2.5">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                         <div>
-                                            <label for="regGrade" class="text-xs font-bold text-slate-700 block mb-1">السنة الدراسية</label>
+                                            <label for="regGrade" class="text-xs font-bold text-slate-700 block mb-1">الفصل</label>
                                             <select id="regGrade" onchange="populateClassSelectByStage('regGrade', 'regYouthClass', { emptyLabel: 'اختياري - بدون فصل محدد' })" class="app-input w-full text-xs py-2.5 px-3 rounded-xl font-bold">
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                                <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                                <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                                <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                                             </select>
                                         </div>
                                         <div>
@@ -768,10 +920,10 @@
                                             <input id="regBirthdate" type="date" class="app-input w-full text-xs py-2.5 px-3 rounded-xl">
                                         </div>
                                     </div>
-                                    <div>
-                                        <label for="regYouthClass" class="text-xs font-bold text-slate-700 block mb-1">الفصل (اختياري)</label>
+                                    <div class="hidden">
+                                        <label for="regYouthClass" class="text-xs font-bold text-slate-700 block mb-1">الفصل</label>
                                         <select id="regYouthClass" class="app-input w-full text-xs py-2.5 px-3 rounded-xl font-bold">
-                                            <option value="">اختياري - بدون فصل محدد</option>
+                                            <option value="">تلقائي حسب الفصل</option>
                                         </select>
                                     </div>
                                     <div>
@@ -800,20 +952,20 @@
                                 </div>
 
                                 <div id="regServantFields" class="hidden space-y-2.5 bg-amber-50/60 border border-amber-200 p-3 rounded-2xl">
-                                    <div id="regServantStageWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div id="regServantStageWrap" class="grid grid-cols-1 gap-2">
                                         <div>
-                                            <label for="regServantStage" class="text-xs font-bold text-blue-950 block mb-1">المرحلة التي تخدم بها:</label>
+                                            <label for="regServantStage" class="text-xs font-bold text-blue-950 block mb-1">الفصل الذي تخدم به:</label>
                                             <select id="regServantStage" onchange="populateClassSelectByStage('regServantStage', 'regServantClass', { emptyLabel: 'اختياري - بدون فصل محدد' })" class="app-input w-full text-xs py-2.5 px-3 rounded-xl font-bold">
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
-                                                <option value="كل المراحل">كل المراحل</option>
+                                                <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                                <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                                <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                                <option value="كل المراحل">كل الفصول</option>
                                             </select>
                                         </div>
-                                        <div>
-                                            <label for="regServantClass" class="text-xs font-bold text-blue-950 block mb-1">الفصل (اختياري):</label>
+                                        <div class="hidden">
+                                            <label for="regServantClass" class="text-xs font-bold text-blue-950 block mb-1">الفصل:</label>
                                             <select id="regServantClass" class="app-input w-full text-xs py-2.5 px-3 rounded-xl font-bold">
-                                                <option value="">اختياري - بدون فصل محدد</option>
+                                                <option value="">تلقائي حسب الفصل</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1225,15 +1377,23 @@
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-inbox text-amber-600 ml-1"></i> صندوق محادثات المخدومين</h3>
                                 <span id="totalThreadsBadge" class="text-xs bg-blue-100 text-blue-900 font-bold px-2.5 py-0.5 rounded-full">0 محادثات</span>
                             </div>
-                            <p class="text-xs text-slate-500">اضغط على اسم المخدوم أو الكود السري لفتح محادثته والرد عليه:</p>
+                            <p class="text-xs text-slate-500">اضغط على اسم المخدوم أو الكود السري لفتح محادثته. بمجرد أن يبدأ خادم في الرد على محادثة، تُغلق تلقائياً عن باقي الخدام حفاظاً على السرية:</p>
                             <div id="servantThreadsList" class="flex gap-2 overflow-x-auto pb-1.5 pt-1"></div>
                         </div>
 
-                        <div class="patriarch-card rounded-3xl overflow-hidden flex flex-col h-[26rem] lg:h-[32rem]">
-                            <div id="activeChatHeader" class="bg-blue-950 text-amber-100 px-4 py-3 border-b border-amber-400/20 text-xs lg:text-sm font-extrabold flex justify-between items-center">
+                        <div class="patriarch-card rounded-3xl overflow-hidden flex flex-col h-[28rem] lg:h-[34rem]">
+                            <div id="activeChatHeader" class="bg-blue-950 text-amber-100 px-4 py-3 border-b border-amber-400/20 text-xs lg:text-sm font-extrabold flex flex-wrap justify-between items-center gap-2">
                                 <span>المحادثة المباشرة</span>
                             </div>
                             <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col bg-white/60"></div>
+                            <div id="chatDraftBar" class="hidden px-3 pt-2 bg-white border-t border-amber-100">
+                                <div class="draft-inline-bar !mt-0">
+                                    <span><i class="fa-solid fa-floppy-disk ml-1"></i> رسالتك محفوظة تلقائياً — يمكنك استكمالها أو مسحها</span>
+                                    <button type="button" onclick="clearFieldDraft('chatInput')" class="draft-clear-btn">
+                                        <i class="fa-solid fa-eraser ml-0.5"></i> مسح المكتوب
+                                    </button>
+                                </div>
+                            </div>
                             <div class="p-3 bg-white border-t border-amber-100 flex gap-2">
                                 <input id="chatInput" onkeydown="if(event.key==='Enter') sendChatMessage()" type="text" placeholder="اكتب رسالتك هنا..." class="app-input flex-1 text-xs lg:text-sm px-4 py-2.5 rounded-xl">
                                 <button onclick="sendChatMessage()" class="coptic-gradient text-white px-5 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition shadow shrink-0">
@@ -1290,8 +1450,8 @@
                                         </div>
                                     </div>
                                     <div class="space-y-2 text-xs lg:text-sm">
-                                        <p class="text-slate-600"><i class="fa-solid fa-graduation-cap text-blue-800 w-5"></i> السنة الدراسية: <b id="cardYouthGrade"></b></p>
-                                        <p class="text-slate-600"><i class="fa-solid fa-chalkboard-user text-indigo-700 w-5"></i> الفصل: <b id="cardYouthClass">لم يُربط بفصل بعد</b></p>
+                                        <p class="hidden text-slate-600"><i class="fa-solid fa-graduation-cap text-blue-800 w-5"></i> السنة الدراسية: <b id="cardYouthGrade"></b></p>
+                                        <p class="text-slate-600"><i class="fa-solid fa-chalkboard-user text-indigo-700 w-5"></i> الفصل: <b id="cardYouthClass">فصل أولى ثانوي</b></p>
                                         <p class="text-slate-600"><i class="fa-solid fa-phone text-emerald-700 w-5"></i> الموبايل: <b id="cardYouthPhone"></b></p>
                                         <p class="text-slate-600"><i class="fa-solid fa-cake-candles text-pink-600 w-5"></i> تاريخ الميلاد: <b id="cardYouthBirthdate"></b></p>
                                         <p class="text-slate-600"><i class="fa-solid fa-cross text-amber-600 w-5"></i> أب الاعتراف: <b id="cardYouthFather"></b></p>
@@ -1372,13 +1532,13 @@
                                         <div class="flex flex-wrap items-center gap-2">
                                             <button id="staffScopeToggleBtn" type="button" onclick="toggleStaffScopeMode()" class="hidden text-[11px] font-extrabold px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 transition"></button>
                                             <select id="filterGrade" onchange="onFilterGradeChange()" class="app-input text-xs p-2 rounded-xl font-bold text-blue-950">
-                                                <option value="الكل">كل الدفعات</option>
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                                <option value="الكل">كل الفصول</option>
+                                                <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                                <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                                <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                                                 <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                                             </select>
-                                            <select id="filterClass" onchange="renderYouthList()" class="app-input text-xs p-2 rounded-xl font-bold text-blue-950">
+                                            <select id="filterClass" onchange="renderYouthList()" class="hidden app-input text-xs p-2 rounded-xl font-bold text-blue-950">
                                                 <option value="الكل">كل الفصول</option>
                                             </select>
                                         </div>
@@ -1396,14 +1556,14 @@
                                             <input id="newYouthPhone" type="tel" placeholder="رقم التليفون (اختياري)" class="app-input phone-input text-xs p-2.5 rounded-xl">
                                             <input id="newYouthBirth" type="date" class="app-input text-xs p-2.5 rounded-xl">
                                         </div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <select id="newYouthGrade" onchange="populateClassSelectByStage('newYouthGrade', 'newYouthClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input text-xs p-2.5 rounded-xl font-bold">
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                        <div>
+                                            <select id="newYouthGrade" onchange="populateClassSelectByStage('newYouthGrade', 'newYouthClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
+                                                <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                                <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                                <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                                             </select>
-                                            <select id="newYouthClass" class="app-input text-xs p-2.5 rounded-xl font-bold">
-                                                <option value="">بدون فصل محدد</option>
+                                            <select id="newYouthClass" class="hidden app-input text-xs p-2.5 rounded-xl font-bold">
+                                                <option value="">تلقائي</option>
                                             </select>
                                         </div>
                                         <div class="grid grid-cols-2 gap-2">
@@ -1437,60 +1597,36 @@
                                 </div>
                             </div>
 
-                            <!-- 2. إدارة الفصول وربط المخدومين -->
+                            <!-- 2. فصول الخدمة -->
                             <div id="staffSub-classes" class="staff-sub-panel hidden space-y-4">
                                 <div id="classesPromotionNotice" class="bg-blue-50/80 border border-blue-200 rounded-2xl px-4 py-2.5 text-xs text-blue-950 font-bold flex items-center gap-2">
                                     <i class="fa-solid fa-graduation-cap text-amber-600 shrink-0"></i>
-                                    <span id="classesPromotionNoticeText">الترحيل التلقائي القادم للمخدومين مقرر يوم 15 / 10 (أولى ← تانية ← تالتة ← خريج ثانوي).</span>
+                                    <span id="classesPromotionNoticeText">الترحيل التلقائي القادم للمخدومين مقرر يوم 15 / 10 (فصل أولى ثانوي ← فصل تانية ثانوي ← فصل تالتة ثانوي ← خريج ثانوي).</span>
                                 </div>
-                                <div class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80">
-                                    <div class="flex flex-wrap justify-between items-center gap-2">
-                                        <div>
-                                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-folder-plus text-amber-600 ml-1"></i> إنشاء فصل جديد وربطه بالمرحلة</h3>
-                                            <p class="text-xs text-slate-500">أنشئ فصلاً لأولى أو تانية أو تالتة ثانوي واربط مخدومي المرحلة به بسهولة.</p>
+                                <div class="patriarch-card p-4 rounded-3xl border border-amber-200/80 bg-amber-50/40">
+                                    <div class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-chalkboard-user text-amber-600 text-base mt-0.5 shrink-0"></i>
+                                        <div class="space-y-1">
+                                            <h3 class="font-extrabold text-sm text-blue-950">نظام الفصول الموحد في خدمة ثانوي بنين</h3>
+                                            <p class="text-xs text-slate-600 leading-relaxed">كل سنة دراسية تمثل فصلاً مستقلاً تلقائياً (<b>فصل أولى ثانوي</b>، <b>فصل تانية ثانوي</b>، <b>فصل تالتة ثانوي</b>). يرتبط كل مخدوم وخادم بفصله تلقائياً، وعند الترحيل السنوي ينتقل كل مخدوم للفصل التالي مباشرة.</p>
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                        <div>
-                                            <label class="text-xs font-bold text-slate-600 block mb-1">اسم الفصل:</label>
-                                            <input id="newClassName" type="text" placeholder="مثال: فصل القديس أثناسيوس" class="app-input w-full text-xs p-2.5 rounded-xl">
-                                        </div>
-                                        <div>
-                                            <label class="text-xs font-bold text-slate-600 block mb-1">المرحلة:</label>
-                                            <select id="newClassStage" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="text-xs font-bold text-slate-600 block mb-1">وصف / ملاحظات (اختياري):</label>
-                                            <input id="newClassDesc" type="text" placeholder="مثال: مجموعة خدام 2 ثانوي" class="app-input w-full text-xs p-2.5 rounded-xl">
-                                        </div>
-                                    </div>
-                                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 cursor-pointer">
-                                        <input id="newClassAutoLink" type="checkbox" checked class="accent-emerald-700">
-                                        <span>ربط مخدومين هذه المرحلة غير المربوطين بفصل آخر تلقائياً عند الإنشاء</span>
-                                    </label>
-                                    <button onclick="createClass()" class="w-full sm:w-auto sm:px-8 coptic-gradient text-white text-xs font-extrabold py-3 rounded-xl shadow transition">
-                                        <i class="fa-solid fa-plus ml-1 text-amber-300"></i> إنشاء الفصل الآن
-                                    </button>
                                 </div>
 
                                 <div class="patriarch-card p-5 rounded-3xl space-y-3.5">
                                     <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-100 pb-2.5">
                                         <div>
-                                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-chalkboard-user text-blue-800 ml-1"></i> الفصول المسجلة في الخدمة</h3>
-                                            <p class="text-[11px] text-slate-500">اضغط على (ربط مخدومين) لإضافة أو نقل مخدومي المرحلة إلى الفصل</p>
+                                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-chalkboard-user text-blue-800 ml-1"></i> فصول الخدمة</h3>
+                                            <p class="text-[11px] text-slate-500">تابع عدد المخدومين والخدام لكل فصل وانتقل مباشرة لكشف الحضور أو الاستيراد أو التقارير</p>
                                         </div>
                                         <select id="classesStageFilter" onchange="renderClassesManager()" class="app-input text-xs p-2 rounded-xl font-bold">
-                                            <option value="الكل">كل المراحل</option>
-                                            <option value="أولى ثانوي">أولى ثانوي</option>
-                                            <option value="تانية ثانوي">تانية ثانوي</option>
-                                            <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                            <option value="الكل">كل الفصول</option>
+                                            <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                            <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                            <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                                         </select>
                                     </div>
-                                    <div id="classesListContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+                                    <div id="classesListContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
                                 </div>
                             </div>
 
@@ -1616,18 +1752,18 @@
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 no-print">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 no-print">
                                         <div>
-                                            <label class="text-[11px] font-bold text-slate-600 block mb-1">المرحلة:</label>
+                                            <label class="text-[11px] font-bold text-slate-600 block mb-1">الفصل:</label>
                                             <select id="reportStageFilter" onchange="onReportStageFilterChange()" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                                                <option value="الكل">كل المراحل</option>
-                                                <option value="أولى ثانوي">أولى ثانوي</option>
-                                                <option value="تانية ثانوي">تانية ثانوي</option>
-                                                <option value="تالتة ثانوي">تالتة ثانوي</option>
+                                                <option value="الكل">كل الفصول</option>
+                                                <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                                <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                                <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                                                 <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                                             </select>
                                         </div>
-                                        <div>
+                                        <div class="hidden">
                                             <label class="text-[11px] font-bold text-slate-600 block mb-1">الفصل:</label>
                                             <select id="reportClassFilter" onchange="renderClassReports()" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
                                                 <option value="الكل">كل الفصول</option>
@@ -1739,19 +1875,19 @@
 
                         <div class="leader-only hidden patriarch-card p-5 rounded-3xl space-y-3.5">
                             <h3 class="font-extrabold text-base text-blue-950"><i class="fa-solid fa-users-gear text-amber-600 ml-1"></i> إدارة حسابات الخدام وطلبات استعادة كلمة السر</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                                 <input id="newServantName" type="text" placeholder="اسم الخادم" class="app-input text-xs p-2.5 rounded-xl">
                                 <input id="newServantPhone" type="tel" placeholder="رقم الموبايل" class="app-input phone-input text-xs p-2.5 rounded-xl">
                                 <input id="newServantPassword" type="password" placeholder="كلمة السر المؤقتة" class="app-input text-xs p-2.5 rounded-xl">
                                 <select id="newServantStage" onchange="populateClassSelectByStage('newServantStage', 'newServantClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input text-xs p-2.5 rounded-xl font-bold">
-                                    <option value="">المرحلة (اختياري)</option>
-                                    <option value="أولى ثانوي">أولى ثانوي</option>
-                                    <option value="تانية ثانوي">تانية ثانوي</option>
-                                    <option value="تالتة ثانوي">تالتة ثانوي</option>
-                                    <option value="كل المراحل">كل المراحل</option>
+                                    <option value="">الفصل (اختياري)</option>
+                                    <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                    <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                    <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                    <option value="كل المراحل">كل الفصول</option>
                                 </select>
-                                <select id="newServantClass" class="app-input text-xs p-2.5 rounded-xl font-bold">
-                                    <option value="">بدون فصل محدد</option>
+                                <select id="newServantClass" class="hidden app-input text-xs p-2.5 rounded-xl font-bold">
+                                    <option value="">تلقائي</option>
                                 </select>
                             </div>
                             <button onclick="addServantAccount()" class="w-full sm:w-auto sm:px-8 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl transition">إضافة حساب خادم</button>
@@ -1808,28 +1944,28 @@
                         <div class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80">
                             <div class="flex flex-wrap justify-between items-center gap-2">
                                 <div>
-                                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-layer-group text-amber-600 ml-1"></i> مرحلتي وفصلي في الخدمة</h3>
-                                    <p class="text-[11px] text-slate-500">حدد المرحلة والفصل الذي تخدم فيه لتسهيل متابعة حضور وتقارير مخدوميك</p>
+                                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-layer-group text-amber-600 ml-1"></i> فصلي في الخدمة</h3>
+                                    <p class="text-[11px] text-slate-500">حدد الفصل الذي تخدم فيه لتسهيل متابعة حضور وتقارير مخدوميك</p>
                                 </div>
                                 <span id="myServantScopeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">غير محدد</span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                                 <div>
-                                    <label class="text-xs font-bold text-slate-600 block mb-1">المرحلة:</label>
+                                    <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                                     <select id="myServantStageSelect" onchange="populateClassSelectByStage('myServantStageSelect', 'myServantClassSelect', { emptyLabel: 'بدون فصل محدد' })" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                                        <option value="">اختر المرحلة...</option>
-                                        <option value="أولى ثانوي">أولى ثانوي</option>
-                                        <option value="تانية ثانوي">تانية ثانوي</option>
-                                        <option value="تالتة ثانوي">تالتة ثانوي</option>
-                                        <option value="كل المراحل">كل المراحل</option>
+                                        <option value="">اختر الفصل...</option>
+                                        <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                        <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                        <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                        <option value="كل المراحل">كل الفصول</option>
                                     </select>
                                 </div>
-                                <div>
-                                    <label class="text-xs font-bold text-slate-600 block mb-1">الفصل (اختياري):</label>
+                                <div class="hidden">
+                                    <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                                     <select id="myServantClassSelect" class="app-input w-full text-xs p-2.5 rounded-xl font-bold"></select>
                                 </div>
                                 <button onclick="saveMyServantStageClass()" class="coptic-gradient text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow transition">
-                                    <i class="fa-solid fa-floppy-disk ml-1 text-amber-300"></i> حفظ المرحلة والفصل
+                                    <i class="fa-solid fa-floppy-disk ml-1 text-amber-300"></i> حفظ الفصل
                                 </button>
                             </div>
                             <div class="flex flex-wrap gap-2 pt-1">
@@ -1840,7 +1976,7 @@
                                     <i class="fa-solid fa-chart-pie ml-1"></i> تقارير فصلي
                                 </button>
                                 <button onclick="openMyServantScope('classes')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold px-3 py-2 rounded-xl transition">
-                                    <i class="fa-solid fa-chalkboard-user ml-1"></i> إدارة الفصول
+                                    <i class="fa-solid fa-chalkboard-user ml-1"></i> فصول الخدمة
                                 </button>
                             </div>
                         </div>
@@ -2038,11 +2174,11 @@
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-users-gear text-amber-600 ml-1"></i> متابعة الخدام (الحضور - الافتقاد - التحضير PDF)</h3>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <select id="leaderServantStageFilter" onchange="renderLeaderDashboard()" class="app-input text-xs p-1.5 rounded-xl font-bold">
-                                        <option value="الكل">كل المراحل</option>
-                                        <option value="أولى ثانوي">أولى ثانوي</option>
-                                        <option value="تانية ثانوي">تانية ثانوي</option>
-                                        <option value="تالتة ثانوي">تالتة ثانوي</option>
-                                        <option value="كل المراحل">خدمة عامة (كل المراحل)</option>
+                                        <option value="الكل">كل الفصول</option>
+                                        <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                        <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                        <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                        <option value="كل المراحل">خدمة عامة (كل الفصول)</option>
                                         <option value="غير محدد">غير محدد</option>
                                     </select>
                                     <button onclick="resetWeeklyServantsStatus()" class="text-xs bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-700 font-bold px-3 py-1.5 rounded-xl shrink-0 transition">تصفير هذا الاجتماع</button>
@@ -2121,11 +2257,11 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-xs font-bold text-slate-600 block mb-1">السنة الدراسية:</label>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                         <select id="editProfGrade" onchange="populateClassSelectByStage('editProfGrade', 'editProfClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                            <option value="أولى ثانوي">أولى ثانوي</option>
-                            <option value="تانية ثانوي">تانية ثانوي</option>
-                            <option value="تالتة ثانوي">تالتة ثانوي</option>
+                            <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                            <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                            <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                             <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                         </select>
                     </div>
@@ -2134,7 +2270,7 @@
                         <input id="editProfBirthdate" type="date" class="app-input w-full text-xs p-2.5 rounded-xl">
                     </div>
                 </div>
-                <div>
+                <div class="hidden">
                     <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                     <select id="editProfClass" class="app-input w-full text-xs p-2.5 rounded-xl font-bold"></select>
                 </div>
@@ -2309,23 +2445,23 @@
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-600 block mb-1">اسم الفصل:</label>
-                    <input id="editClassName" type="text" class="app-input w-full text-xs p-2.5 rounded-xl">
+                    <input id="editClassName" type="text" readonly class="app-input w-full text-xs p-2.5 rounded-xl bg-slate-100 font-bold text-blue-950">
                 </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-600 block mb-1">المرحلة:</label>
+                <div class="hidden">
+                    <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                     <select id="editClassStage" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                        <option value="أولى ثانوي">أولى ثانوي</option>
-                        <option value="تانية ثانوي">تانية ثانوي</option>
-                        <option value="تالتة ثانوي">تالتة ثانوي</option>
+                        <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                        <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                        <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                     </select>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-600 block mb-1">وصف أو ملاحظات (اختياري):</label>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">وصف أو ملاحظات الفصل (اختياري):</label>
                     <input id="editClassDesc" type="text" class="app-input w-full text-xs p-2.5 rounded-xl">
                 </div>
-                <label class="flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                <label class="hidden flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
                     <input id="editClassSyncYouthStage" type="checkbox" checked class="accent-blue-900">
-                    <span>تحديث المرحلة الدراسية للمخدومين المربوطين بهذا الفصل إذا تغيرت</span>
+                    <span>تحديث الفصل للمخدومين</span>
                 </label>
                 <div class="flex gap-2 pt-1">
                     <button onclick="saveEditedClass()" class="flex-1 coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow">حفظ التعديلات</button>
@@ -2368,17 +2504,17 @@
                         <input id="staffEditYouthBirth" type="date" class="app-input w-full text-xs p-2.5 rounded-xl">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
                     <div>
-                        <label class="text-xs font-bold text-slate-600 block mb-1">المرحلة:</label>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                         <select id="staffEditYouthGrade" onchange="populateClassSelectByStage('staffEditYouthGrade', 'staffEditYouthClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
-                            <option value="أولى ثانوي">أولى ثانوي</option>
-                            <option value="تانية ثانوي">تانية ثانوي</option>
-                            <option value="تالتة ثانوي">تالتة ثانوي</option>
+                            <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                            <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                            <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
                             <option value="خريج ثانوي (جامعة)">خريج ثانوي (جامعة)</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="hidden">
                         <label class="text-xs font-bold text-slate-600 block mb-1">الفصل:</label>
                         <select id="staffEditYouthClass" class="app-input w-full text-xs p-2.5 rounded-xl font-bold"></select>
                     </div>
@@ -2483,6 +2619,24 @@
             </div>
         </div>
 
+        <!-- Delete Secret Chat Thread Confirmation Modal -->
+        <div id="deleteChatThreadModal" onclick="closeDeleteChatThreadModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[74] hidden items-center justify-center p-4">
+            <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border border-red-200">
+                <div class="flex justify-between items-center border-b border-red-100 pb-2.5">
+                    <h3 class="font-extrabold text-sm text-red-700"><i class="fa-solid fa-trash-can ml-1"></i> إنهاء وحذف المحادثة السرية</h3>
+                    <button type="button" onclick="closeDeleteChatThreadModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="deleteChatThreadInfo" class="bg-red-50/70 border border-red-200 rounded-2xl p-3 text-xs text-slate-700 space-y-1"></div>
+                <p class="text-xs text-red-700 font-bold leading-relaxed">
+                    هل انتهت هذه المحادثة وتريد حذفها نهائياً؟ سيتم مسح جميع رسائلها من الطرفين، ويمكن للمخدوم بدء محادثة جديدة لاحقاً عند الحاجة.
+                </p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="confirmDeleteChatThread()" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow transition">نعم، احذف المحادثة نهائياً</button>
+                    <button type="button" onclick="closeDeleteChatThreadModal()" class="px-4 bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -2497,12 +2651,43 @@
         let regSelectedRole = 'youth';
         let selectedSegmentId = null;
         let selectedChatThreadId = null;
+        let pendingDeleteChatThreadId = null;
+        let activeReactionPickerMsgKey = null;
         let selectedTayoYouthId = null;
         let selectedDeleteYouthId = null;
         let tayoOperationMode = 'add';
 
         const STAGES_LIST = ['أولى ثانوي', 'تانية ثانوي', 'تالتة ثانوي'];
         const GRADUATED_GRADE = 'خريج ثانوي (جامعة)';
+        const STAGE_CLASS_DEFS = [
+            { id: 'cls_stage_1', stage: 'أولى ثانوي', name: 'فصل أولى ثانوي', description: 'فصل الصف الأول الثانوي' },
+            { id: 'cls_stage_2', stage: 'تانية ثانوي', name: 'فصل تانية ثانوي', description: 'فصل الصف الثاني الثانوي' },
+            { id: 'cls_stage_3', stage: 'تالتة ثانوي', name: 'فصل تالتة ثانوي', description: 'فصل الصف الثالث الثانوي' }
+        ];
+        const CHAT_REACTION_EMOJIS = ['❤️', '👍', '🙏', '😂', '😢', '✝️'];
+
+        const DRAFT_STORAGE_KEY = 'thanawy_patriarchs_drafts_v1';
+        const SESSION_UID_KEY = 'thanawy_patriarchs_session_uid';
+        const SESSION_TAB_KEY = 'thanawy_patriarchs_active_tab';
+        const SESSION_CHAT_THREAD_KEY = 'thanawy_patriarchs_chat_thread';
+        const DRAFT_TRACKED_IDS = new Set([
+            'chatInput',
+            'qaText',
+            'newAnnTitle', 'newAnnBody', 'newAnnImageUrl', 'newAnnDriveUrl',
+            'segTitle', 'segTime', 'segDesc', 'joinTalent',
+            'newHymnTitle', 'newHymnLyrics',
+            'newQuizQ', 'newQuizOpt0', 'newQuizOpt1', 'newQuizOpt2', 'newQuizRef',
+            'newYouthName', 'newYouthPhone', 'newYouthBirth', 'newYouthFather', 'newYouthAddress',
+            'newClassName', 'newClassDesc',
+            'newServantName', 'newServantPhone',
+            'servantExcuseInput', 'servantVisitationNotes', 'servantPrepTitle',
+            'assignSegmentName', 'assignNotes',
+            'visitationNotesInput',
+            'regName', 'regPhone', 'regBirthdate', 'regFather', 'regAddress'
+        ]);
+        let hasNotifiedRestoredDrafts = false;
+        let hasAttemptedSessionRestore = false;
+
         let activeStaffSubTab = 'attendance-list';
         let staffScopeMode = 'all';
         let tempRegYouthAvatar = '';
@@ -2516,6 +2701,248 @@
         let parsedExcelWorkbook = null;
         let parsedExcelRows = [];
         let parsedExcelHeaders = [];
+
+        function getStageClassId(stage) {
+            const norm = normalizeGrade(stage);
+            const found = STAGE_CLASS_DEFS.find(d => d.stage === norm);
+            return found ? found.id : '';
+        }
+
+        function formatStageAsClass(val) {
+            if (!val) return 'غير محدد';
+            const raw = String(val).trim();
+            if (raw === 'الكل' || raw === 'كل المراحل' || raw === 'كل الفصول') return 'كل الفصول';
+            if (raw === GRADUATED_GRADE) return GRADUATED_GRADE;
+            const norm = normalizeGrade(raw);
+            if (norm === 'أولى ثانوي') return 'فصل أولى ثانوي';
+            if (norm === 'تانية ثانوي') return 'فصل تانية ثانوي';
+            if (norm === 'تالتة ثانوي') return 'فصل تالتة ثانوي';
+            if (norm === GRADUATED_GRADE) return GRADUATED_GRADE;
+            if (norm === 'كل المراحل') return 'كل الفصول';
+            return raw;
+        }
+
+        // ================= AUTO-SAVE DRAFTS MANAGER =================
+        function readDraftStore() {
+            try {
+                const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeDraftStore(store) {
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(store || {}));
+            } catch (e) {}
+        }
+
+        function isTrackedDraftElement(el) {
+            if (!el || !el.id) return false;
+            const tag = (el.tagName || '').toLowerCase();
+            if (tag !== 'input' && tag !== 'textarea') return false;
+            if (tag === 'input') {
+                const type = (el.type || 'text').toLowerCase();
+                if (['password', 'file', 'checkbox', 'radio', 'hidden', 'submit', 'button'].includes(type)) return false;
+            }
+            return DRAFT_TRACKED_IDS.has(el.id) || el.id.startsWith('ansInput-');
+        }
+
+        function getDraftKeyForElement(elOrId) {
+            const id = typeof elOrId === 'string' ? elOrId : (elOrId && elOrId.id ? elOrId.id : '');
+            if (!id) return '';
+            if (id === 'chatInput') {
+                if (currentUser && currentUser.role === 'youth') {
+                    return `chatInput::youth::${currentUser.id}`;
+                }
+                if (currentUser && selectedChatThreadId) {
+                    return `chatInput::staff::${currentUser.id}::${selectedChatThreadId}`;
+                }
+                return 'chatInput::general';
+            }
+            return id;
+        }
+
+        function saveFieldDraft(el) {
+            if (!isTrackedDraftElement(el)) return;
+            const key = getDraftKeyForElement(el);
+            if (!key) return;
+            const val = el.value || '';
+            const store = readDraftStore();
+            if (val.trim().length > 0) {
+                store[key] = val;
+            } else {
+                delete store[key];
+            }
+            writeDraftStore(store);
+            updateDraftIndicatorForElement(el);
+        }
+
+        function clearFieldDraft(elOrId, opts = {}) {
+            const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+            const id = typeof elOrId === 'string' ? elOrId : (el && el.id ? el.id : '');
+            if (!id) return;
+            const key = getDraftKeyForElement(id);
+            const store = readDraftStore();
+            if (key && Object.prototype.hasOwnProperty.call(store, key)) {
+                delete store[key];
+                writeDraftStore(store);
+            }
+            if (el && !opts.keepValue) {
+                el.value = '';
+                if (!opts.silentFocus && document.activeElement !== el && opts.focusAfter !== false) {
+                    try { el.focus(); } catch (e) {}
+                }
+            }
+            if (el) updateDraftIndicatorForElement(el);
+        }
+
+        function clearDrafts(ids, opts = {}) {
+            ensureArray(ids).forEach(id => clearFieldDraft(id, { keepValue: true, focusAfter: false, ...opts }));
+        }
+
+        function updateDraftIndicatorForElement(el) {
+            if (!el || !el.id) return;
+            const hasVal = String(el.value || '').trim().length > 0;
+            if (el.id === 'chatInput') {
+                const bar = document.getElementById('chatDraftBar');
+                if (bar) bar.classList.toggle('hidden', !hasVal);
+                return;
+            }
+            const indicatorId = 'draft-bar-' + el.id;
+            let bar = document.getElementById(indicatorId);
+            if (!hasVal) {
+                if (bar) bar.remove();
+                return;
+            }
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = indicatorId;
+                bar.className = 'draft-inline-bar';
+                const safeId = el.id.replace(/'/g, "\\'");
+                bar.innerHTML = `
+                    <span><i class="fa-solid fa-floppy-disk ml-1"></i> محفوظ تلقائياً</span>
+                    <button type="button" onclick="clearFieldDraft('${safeId}')" class="draft-clear-btn">
+                        <i class="fa-solid fa-eraser ml-0.5"></i> مسح المكتوب
+                    </button>
+                `;
+                // إذا كان الحقل داخل صف flex (مثل إجابة سؤال) نضع الشريط بعد الصف نفسه ليبقى منظماً
+                const parent = el.parentElement;
+                if (parent && parent.classList.contains('flex') && !parent.classList.contains('flex-col')) {
+                    parent.insertAdjacentElement('afterend', bar);
+                } else {
+                    el.insertAdjacentElement('afterend', bar);
+                }
+            }
+        }
+
+        function restoreChatDraft(force = false) {
+            const chatEl = document.getElementById('chatInput');
+            if (!chatEl) return false;
+            if (!force && document.activeElement === chatEl && chatEl.value.trim().length > 0) {
+                updateDraftIndicatorForElement(chatEl);
+                return false;
+            }
+            const store = readDraftStore();
+            const key = getDraftKeyForElement('chatInput');
+            const saved = store[key] || '';
+            if (saved) {
+                chatEl.value = saved;
+                updateDraftIndicatorForElement(chatEl);
+                return true;
+            } else if (force) {
+                chatEl.value = '';
+                updateDraftIndicatorForElement(chatEl);
+            }
+            return false;
+        }
+
+        function restoreDynamicQuestionDrafts() {
+            const store = readDraftStore();
+            let count = 0;
+            Object.keys(store).forEach(key => {
+                if (!key.startsWith('ansInput-')) return;
+                const el = document.getElementById(key);
+                if (el && store[key] && (!el.value || el.value !== store[key])) {
+                    if (document.activeElement !== el) {
+                        el.value = store[key];
+                    }
+                    updateDraftIndicatorForElement(el);
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function restoreAllDrafts(opts = {}) {
+            const store = readDraftStore();
+            let restoredCount = 0;
+            Object.keys(store).forEach(key => {
+                const val = store[key];
+                if (!val || !String(val).trim()) return;
+                if (key.startsWith('chatInput::')) return;
+                const el = document.getElementById(key);
+                if (el && isTrackedDraftElement(el)) {
+                    if (document.activeElement !== el) {
+                        el.value = val;
+                    }
+                    updateDraftIndicatorForElement(el);
+                    restoredCount++;
+                }
+            });
+            if (restoreChatDraft(false)) restoredCount++;
+            if (opts.notify && restoredCount > 0 && !hasNotifiedRestoredDrafts) {
+                hasNotifiedRestoredDrafts = true;
+                showToast('📝 تم استرجاع المكتوب المحفوظ', 'ما كتبته قبل التحديث لا يزال محفوظاً — يمكنك استكماله أو مسحه.');
+            }
+            return restoredCount;
+        }
+
+        function flushAllDraftsToStorage() {
+            const store = readDraftStore();
+            let changed = false;
+            document.querySelectorAll('input, textarea').forEach(el => {
+                if (!isTrackedDraftElement(el)) return;
+                const key = getDraftKeyForElement(el);
+                if (!key) return;
+                const val = el.value || '';
+                if (val.trim().length > 0) {
+                    if (store[key] !== val) { store[key] = val; changed = true; }
+                } else if (Object.prototype.hasOwnProperty.call(store, key)) {
+                    delete store[key];
+                    changed = true;
+                }
+            });
+            if (changed) writeDraftStore(store);
+        }
+
+        function initDraftAutoSave() {
+            document.addEventListener('input', (e) => {
+                if (isTrackedDraftElement(e.target)) saveFieldDraft(e.target);
+            });
+            document.addEventListener('change', (e) => {
+                if (isTrackedDraftElement(e.target)) saveFieldDraft(e.target);
+            });
+            window.addEventListener('beforeunload', flushAllDraftsToStorage);
+            window.addEventListener('pagehide', flushAllDraftsToStorage);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') flushAllDraftsToStorage();
+            });
+            restoreAllDrafts({ notify: true });
+        }
+
+        function tryRestoreSavedSession() {
+            if (currentUser) return false;
+            const savedUid = localStorage.getItem(SESSION_UID_KEY);
+            if (!savedUid) return false;
+            const found = ensureArray(state && state.users).find(u => String(u.id) === String(savedUid) && u.hasLogin !== false);
+            if (!found) return false;
+            hasAttemptedSessionRestore = true;
+            completeLogin(found, { isRestore: true });
+            return true;
+        }
 
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -2532,7 +2959,7 @@
             let s = toEnglishDigits(String(raw)).trim();
             if (!s) return '';
             s = s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').toLowerCase();
-            if (s.includes('كل المراحل')) return 'كل المراحل';
+            if (s.includes('كل المراحل') || s.includes('كل الفصول')) return 'كل المراحل';
             if (s.includes('خريج') || s.includes('جامع')) return GRADUATED_GRADE;
             if (s === '1' || s.includes('اولي') || s.includes('الاول') || s.includes('1ث') || s.includes('1 ث') || s.includes('g10') || s.includes('grade 10')) {
                 return 'أولى ثانوي';
@@ -2797,7 +3224,7 @@
                     </div>
                 </div>
                 <p class="text-xs font-bold text-blue-950 text-center">إجمالي المخدومين الذين سينتقلون الآن: <span class="text-amber-700 font-black">${p.total}</span> مخدوم</p>
-                <p class="text-[11px] text-slate-500 leading-relaxed">سيتم الحفاظ على كل النقاط وسجل الحضور والافتقاد والصور، وإعادة ربط الفصل إذا كان هناك فصل واحد للمرحلة الجديدة.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">سيتم الحفاظ على كل النقاط وسجل الحضور والافتقاد والصور، ونقل كل مخدوم تلقائياً إلى الفصل التالي.</p>
             `;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2864,7 +3291,7 @@
             if (classesNotice) {
                 classesNotice.textContent = state.appSettings.autoPromotionEnabled === false
                     ? 'الترحيل التلقائي متوقف مؤقتاً من لوحة أمين الخدمة.'
-                    : `الترحيل التلقائي القادم للمخدومين مقرر يوم ${sched.nextDateDisplay} (أولى ← تانية ← تالتة ← خريج ثانوي).`;
+                    : `الترحيل التلقائي القادم للمخدومين مقرر يوم ${sched.nextDateDisplay} (فصل أولى ثانوي ← فصل تانية ثانوي ← فصل تالتة ثانوي ← خريج ثانوي).`;
             }
 
             const card = document.getElementById('annualPromotionCard');
@@ -3023,8 +3450,13 @@
         }
 
         function getYouthClass(youth) {
-            if (!youth || !youth.classId) return null;
-            return getClassById(youth.classId);
+            if (!youth) return null;
+            if (youth.classId) {
+                const byId = getClassById(youth.classId);
+                if (byId) return byId;
+            }
+            const autoId = getStageClassId(youth.grade);
+            return autoId ? getClassById(autoId) : null;
         }
 
         function getServantStageLabel(servant) {
@@ -3032,8 +3464,8 @@
             const cls = servant.classId ? getClassById(servant.classId) : null;
             const st = servant.stage || (cls ? cls.stage : '');
             if (!st && !cls) return 'غير محدد';
-            if (st && cls) return `${st} • ${cls.name}`;
-            return st || cls.name;
+            if (st) return formatStageAsClass(st);
+            return cls.name;
         }
 
         function populateClassSelectByStage(stageSelectId, classSelectId, opts = {}) {
@@ -3041,23 +3473,25 @@
             const classEl = document.getElementById(classSelectId);
             if (!classEl) return;
             const stageVal = stageEl ? stageEl.value : (opts.stage || 'الكل');
-            const prevVal = opts.preserveValue !== undefined ? opts.preserveValue : classEl.value;
-            const showStageInLabel = !stageVal || stageVal === 'الكل' || stageVal === 'كل المراحل';
             const list = getClassesForStage(stageVal);
             let html = '';
             if (opts.emptyLabel !== undefined) {
                 html += `<option value="${opts.emptyValue !== undefined ? opts.emptyValue : ''}">${escapeHtml(opts.emptyLabel)}</option>`;
             }
-            if (opts.includeUnassigned) {
-                html += `<option value="unassigned">بدون فصل محدد</option>`;
-            }
-            html += list.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${showStageInLabel ? ' — ' + escapeHtml(c.stage) : ''}</option>`).join('');
+            html += list.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
             classEl.innerHTML = html;
             const validVals = Array.from(classEl.options).map(o => o.value);
-            if (prevVal && validVals.includes(String(prevVal))) {
-                classEl.value = String(prevVal);
-            } else if (opts.defaultValue !== undefined && validVals.includes(String(opts.defaultValue))) {
-                classEl.value = String(opts.defaultValue);
+            if (opts.emptyValue === 'الكل') {
+                classEl.value = 'الكل';
+            } else {
+                const autoId = getStageClassId(stageVal);
+                if (autoId && validVals.includes(autoId)) {
+                    classEl.value = autoId;
+                } else if (opts.preserveValue && validVals.includes(String(opts.preserveValue))) {
+                    classEl.value = String(opts.preserveValue);
+                } else {
+                    classEl.value = opts.emptyValue !== undefined ? opts.emptyValue : '';
+                }
             }
         }
 
@@ -3511,17 +3945,29 @@
             }
             safe.appSettings.meetingTime = formatFridayMeetingTime(safe.appSettings.meetingHour24);
 
-            safe.classes = ensureArray(safe.classes).map(c => ({
-                id: c.id ? String(c.id) : ('cls_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                name: (c.name || '').trim(),
-                stage: normalizeGrade(c.stage) || 'أولى ثانوي',
-                description: (c.description || '').trim(),
-                servantIds: ensureArray(c.servantIds).map(String),
-                createdBy: c.createdBy || '',
-                createdById: c.createdById || '',
-                createdAt: c.createdAt || ''
-            })).filter(c => c.name);
-            const validClassIds = new Set(safe.classes.map(c => String(c.id)));
+            const rawClasses = ensureArray(safe.classes);
+            const legacyClassStageMap = {};
+            rawClasses.forEach(c => {
+                if (c && c.id) {
+                    const st = normalizeGrade(c.stage);
+                    if (st) legacyClassStageMap[String(c.id)] = st;
+                }
+            });
+
+            safe.classes = STAGE_CLASS_DEFS.map(def => {
+                const existing = rawClasses.find(c => c && (String(c.id) === def.id || normalizeGrade(c.stage) === def.stage));
+                return {
+                    id: def.id,
+                    name: def.name,
+                    stage: def.stage,
+                    description: (existing && existing.description ? String(existing.description).trim() : def.description),
+                    servantIds: [],
+                    isStageClass: true,
+                    createdBy: (existing && existing.createdBy) || 'النظام',
+                    createdById: (existing && existing.createdById) || '',
+                    createdAt: (existing && existing.createdAt) || ''
+                };
+            });
 
             const defaultMeetingDate = safe.appSettings.currentSessionDate || getCurrentWeekFridayISO();
             safe.users = ensureArray(safe.users).map(u => {
@@ -3542,13 +3988,18 @@
                         };
                     }
                 }
+                const legacyServantStage = (u.role === 'servant' && !u.stage && u.classId && legacyClassStageMap[String(u.classId)])
+                    ? legacyClassStageMap[String(u.classId)]
+                    : u.stage;
                 const normalizedStage = u.role === 'servant'
-                    ? (u.stage === 'كل المراحل' ? 'كل المراحل' : (normalizeGrade(u.stage) || ''))
+                    ? ((legacyServantStage === 'كل المراحل' || legacyServantStage === 'كل الفصول') ? 'كل المراحل' : (normalizeGrade(legacyServantStage) || ''))
                     : (u.stage || '');
                 const normalizedGrade = u.role === 'youth'
                     ? (normalizeGrade(u.grade) || u.grade || 'أولى ثانوي')
                     : (u.grade || '');
-                const normalizedClassId = (u.classId && validClassIds.has(String(u.classId))) ? String(u.classId) : '';
+                const normalizedClassId = u.role === 'youth'
+                    ? getStageClassId(normalizedGrade)
+                    : (u.role === 'servant' ? getStageClassId(normalizedStage) : '');
                 return {
                     ...u,
                     phone: u.phone ? normalizePhone(u.phone) : '',
@@ -3570,6 +4021,12 @@
                     servantMeetings
                 };
             });
+
+            safe.classes.forEach(cls => {
+                cls.servantIds = safe.users
+                    .filter(u => u.role === 'servant' && (String(u.classId) === String(cls.id) || u.stage === cls.stage))
+                    .map(u => String(u.id));
+            });
             safe.attendanceSessions = ensureArray(safe.attendanceSessions);
             safe.attendanceAudit = ensureArray(safe.attendanceAudit);
             safe.announcements = ensureArray(safe.announcements);
@@ -3589,9 +4046,44 @@
                 safe.chatThreads = {};
             } else {
                 Object.keys(safe.chatThreads).forEach(k => {
-                    if (safe.chatThreads[k]) {
-                        safe.chatThreads[k].messages = ensureArray(safe.chatThreads[k].messages);
-                        if (safe.chatThreads[k].recipient === 'أبونا كاهن الخدمة') safe.chatThreads[k].recipient = 'أمين الخدمة';
+                    const t = safe.chatThreads[k];
+                    if (t && typeof t === 'object') {
+                        t.threadId = t.threadId ? String(t.threadId) : String(k);
+                        t.messages = ensureArray(t.messages).map((m, idx) => ({
+                            ...m,
+                            id: m.id ? String(m.id) : `msg_legacy_${k}_${idx}`,
+                            senderId: m.senderId ? String(m.senderId) : '',
+                            reactions: ensureArray(m.reactions)
+                                .filter(r => r && r.emoji && r.userId)
+                                .map(r => ({
+                                    emoji: String(r.emoji),
+                                    userId: String(r.userId),
+                                    userName: String(r.userName || '')
+                                }))
+                        }));
+                        if (t.recipient === 'أبونا كاهن الخدمة') t.recipient = 'أمين الخدمة';
+                        if (!t.claimedById) {
+                            const firstStaffMsg = t.messages.find(m => m && m.senderRole && m.senderRole !== 'youth');
+                            if (firstStaffMsg) {
+                                const matchedStaff = safe.users.find(u =>
+                                    (firstStaffMsg.senderId && String(u.id) === String(firstStaffMsg.senderId)) ||
+                                    (u.role !== 'youth' && firstStaffMsg.senderName && u.name === firstStaffMsg.senderName)
+                                );
+                                t.claimedById = matchedStaff
+                                    ? String(matchedStaff.id)
+                                    : (firstStaffMsg.senderId ? String(firstStaffMsg.senderId) : ('legacy_staff_' + (firstStaffMsg.senderName || 'unknown')));
+                                t.claimedByName = firstStaffMsg.senderName || (matchedStaff ? matchedStaff.name : 'خادم');
+                                t.claimedByRole = firstStaffMsg.senderRole || (matchedStaff ? matchedStaff.role : 'servant');
+                            } else {
+                                t.claimedById = '';
+                                t.claimedByName = '';
+                                t.claimedByRole = '';
+                            }
+                        } else {
+                            t.claimedById = String(t.claimedById);
+                            t.claimedByName = t.claimedByName || '';
+                            t.claimedByRole = t.claimedByRole || '';
+                        }
                     }
                 });
             }
@@ -3682,7 +4174,9 @@
                 const cached = localStorage.getItem('thanawy_patriarchs_local_state');
                 if (cached) {
                     state = normalizeState(JSON.parse(cached));
-                    renderAll();
+                    if (!tryRestoreSavedSession()) {
+                        renderAll();
+                    }
                     badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
                 }
             } catch (cacheError) { console.warn('Local cache unavailable:', cacheError); }
@@ -3707,6 +4201,8 @@
                                     logout();
                                     showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
                                 }
+                            } else {
+                                tryRestoreSavedSession();
                             }
                             if (currentUser) {
                                 const promoRes = checkAndRunAnnualPromotion();
@@ -3716,6 +4212,7 @@
                             }
                         } else {
                             badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
+                            if (!currentUser) tryRestoreSavedSession();
                         }
                     }, (err) => {
                         console.error('Firebase read error:', err);
@@ -3731,7 +4228,9 @@
                 } catch (e) {}
                 isCloudDataLoaded = true;
                 badge.innerHTML = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
-                renderAll();
+                if (!tryRestoreSavedSession()) {
+                    renderAll();
+                }
             }
         }
 
@@ -3802,6 +4301,22 @@
                 } catch (e2) {}
             }
             renderAll();
+            // مزامنة المسودات بعد حفظ أي نموذج: لو النموذج أفرغ الحقول، نحذف المسودة الخاصة بها
+            try {
+                const draftStore = readDraftStore();
+                let draftChanged = false;
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    if (!isTrackedDraftElement(el)) return;
+                    const key = getDraftKeyForElement(el);
+                    if (!key) return;
+                    if (String(el.value || '').trim().length === 0 && Object.prototype.hasOwnProperty.call(draftStore, key)) {
+                        delete draftStore[key];
+                        draftChanged = true;
+                        updateDraftIndicatorForElement(el);
+                    }
+                });
+                if (draftChanged) writeDraftStore(draftStore);
+            } catch (e) {}
             if (isCloudConnected && db) {
                 return db.ref('thanawyPatriarchsMasterV10').set(cleanState)
                     .then(() => true)
@@ -4085,6 +4600,7 @@
                 }
                 clearRegYouthAvatar();
                 clearRegServantAvatar();
+                clearDrafts(['regName', 'regPhone', 'regBirthdate', 'regFather', 'regAddress'], { keepValue: false });
                 completeLogin(newUser);
                 showToast('🎉 أهلاً بك في أسرة البطاركة', 'تم إنشاء حسابك وحفظه بنجاح!');
             } finally {
@@ -4132,28 +4648,18 @@
             const s = state.users.find(u => String(u.id) === String(userId) && u.role === 'servant');
             if (!s) return;
             s.stage = newStage || '';
-            const currentCls = s.classId ? getClassById(s.classId) : null;
-            if (currentCls && newStage && newStage !== 'كل المراحل' && currentCls.stage !== newStage) {
-                s.classId = '';
-                currentCls.servantIds = ensureArray(currentCls.servantIds).map(String).filter(id => id !== String(s.id));
-            }
+            s.classId = getStageClassId(s.stage);
             saveState();
-            showToast('✅ تم تحديث مرحلة الخادم', `${s.name}: ${s.stage || 'غير محدد'}`);
+            showToast('✅ تم تحديث فصل الخادم', `${s.name}: ${formatStageAsClass(s.stage)}`);
         }
 
         function updateServantClass(userId, newClassId) {
             if (!currentUser || currentUser.role !== 'leader') return;
             const s = state.users.find(u => String(u.id) === String(userId) && u.role === 'servant');
             if (!s) return;
-            s.classId = newClassId || '';
             const cls = newClassId ? getClassById(newClassId) : null;
-            if (cls && !s.stage) s.stage = cls.stage;
-            ensureArray(state.classes).forEach(c => {
-                c.servantIds = ensureArray(c.servantIds).map(String).filter(id => id !== String(s.id));
-                if (newClassId && String(c.id) === String(newClassId)) {
-                    c.servantIds.push(String(s.id));
-                }
-            });
+            s.classId = cls ? cls.id : '';
+            if (cls) s.stage = cls.stage;
             saveState();
             showToast('✅ تم تحديث فصل الخادم', `${s.name}: ${cls ? cls.name : 'بدون فصل محدد'}`);
         }
@@ -4164,7 +4670,6 @@
             if (accounts) {
                 const servants = ensureArray(state.users).filter(u => u.role === 'servant');
                 accounts.innerHTML = servants.length ? servants.map(u => {
-                    const clsOptions = getClassesForStage(u.stage || 'كل المراحل');
                     return `
                     <div class="bg-slate-50 border rounded-xl p-3 space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -4177,17 +4682,13 @@
                             </div>
                             <button onclick="deleteServantAccount('${u.id}')" class="shrink-0 bg-red-50 text-red-700 border border-red-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold">حذف الحساب</button>
                         </div>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <select onchange="updateServantStage('${u.id}', this.value)" class="app-input text-[11px] p-1.5 rounded-lg font-bold">
-                                <option value="" ${!u.stage ? 'selected' : ''}>المرحلة: غير محدد</option>
-                                <option value="أولى ثانوي" ${u.stage === 'أولى ثانوي' ? 'selected' : ''}>أولى ثانوي</option>
-                                <option value="تانية ثانوي" ${u.stage === 'تانية ثانوي' ? 'selected' : ''}>تانية ثانوي</option>
-                                <option value="تالتة ثانوي" ${u.stage === 'تالتة ثانوي' ? 'selected' : ''}>تالتة ثانوي</option>
-                                <option value="كل المراحل" ${u.stage === 'كل المراحل' ? 'selected' : ''}>كل المراحل</option>
-                            </select>
-                            <select onchange="updateServantClass('${u.id}', this.value)" class="app-input text-[11px] p-1.5 rounded-lg font-bold">
-                                <option value="">بدون فصل محدد</option>
-                                ${clsOptions.map(c => `<option value="${escapeHtml(c.id)}" ${String(u.classId) === String(c.id) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                        <div>
+                            <select onchange="updateServantStage('${u.id}', this.value)" class="app-input w-full text-[11px] p-1.5 rounded-lg font-bold">
+                                <option value="" ${!u.stage ? 'selected' : ''}>الفصل: غير محدد</option>
+                                <option value="أولى ثانوي" ${u.stage === 'أولى ثانوي' ? 'selected' : ''}>فصل أولى ثانوي</option>
+                                <option value="تانية ثانوي" ${u.stage === 'تانية ثانوي' ? 'selected' : ''}>فصل تانية ثانوي</option>
+                                <option value="تالتة ثانوي" ${u.stage === 'تالتة ثانوي' ? 'selected' : ''}>فصل تالتة ثانوي</option>
+                                <option value="كل المراحل" ${u.stage === 'كل المراحل' ? 'selected' : ''}>كل الفصول</option>
                             </select>
                         </div>
                     </div>`;
@@ -4365,8 +4866,7 @@
             if (!currentUser || !subtext) return;
             const fresh = state.users.find(u => String(u.id) === String(currentUser.id)) || currentUser;
             if (fresh.role === 'youth') {
-                const cls = getYouthClass(fresh);
-                subtext.textContent = 'المخدوم: ' + fresh.name + ' (' + (fresh.grade || 'ثانوي') + (cls ? ' • ' + cls.name : '') + ')';
+                subtext.textContent = 'المخدوم: ' + fresh.name + ' (' + formatStageAsClass(fresh.grade || 'أولى ثانوي') + ')';
             } else if (fresh.role === 'servant') {
                 const scopeLabel = getServantStageLabel(fresh);
                 subtext.textContent = 'الخادم: ' + fresh.name + (scopeLabel !== 'غير محدد' ? ' (' + scopeLabel + ')' : '');
@@ -4386,8 +4886,9 @@
             }
         }
 
-        function completeLogin(user) {
+        function completeLogin(user, opts = {}) {
             currentUser = user;
+            try { localStorage.setItem(SESSION_UID_KEY, String(user.id)); } catch (e) {}
             document.getElementById('authScreen').classList.add('hidden');
 
             const nav = document.getElementById('bottomNav');
@@ -4417,13 +4918,33 @@
             if (user.role === 'servant') applyServantScopeToFilters();
             updateHeaderUserIdentity();
             checkAndRunAnnualPromotion();
-            switchTab('home', document.querySelector('.nav-btn'));
+
+            let targetTab = 'home';
+            if (opts.isRestore) {
+                try {
+                    const savedTab = localStorage.getItem(SESSION_TAB_KEY) || 'home';
+                    const allowedTabs = ['home', 'segments', 'spiritual', 'qa', 'chat', 'attendance'];
+                    if (user.role === 'servant') allowedTabs.push('servant-work');
+                    if (user.role === 'leader') allowedTabs.push('leader-monitor');
+                    if (allowedTabs.includes(savedTab)) targetTab = savedTab;
+                    const savedThread = localStorage.getItem(SESSION_CHAT_THREAD_KEY);
+                    if (savedThread) selectedChatThreadId = savedThread;
+                } catch (e) {}
+            }
+            switchTab(targetTab);
             renderAll();
+            restoreAllDrafts({ notify: Boolean(opts.isRestore) });
             setTimeout(openSharedAnnouncement, 300);
         }
 
         function logout() {
             currentUser = null;
+            selectedChatThreadId = null;
+            try {
+                localStorage.removeItem(SESSION_UID_KEY);
+                localStorage.removeItem(SESSION_TAB_KEY);
+                localStorage.removeItem(SESSION_CHAT_THREAD_KEY);
+            } catch (e) {}
             const avatarWrap = document.getElementById('headerUserAvatarWrap');
             if (avatarWrap) { avatarWrap.innerHTML = ''; avatarWrap.classList.add('hidden'); }
             document.getElementById('authScreen').classList.remove('hidden');
@@ -4732,7 +5253,12 @@
                 vNo.className = 'py-3 rounded-xl text-xs font-extrabold border transition bg-amber-500 text-slate-950 border-amber-500 shadow';
                 vYes.className = 'py-3 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200';
             }
-            document.getElementById('servantVisitationNotes').value = rec.visitationNotes || '';
+            const visNotesInputEl = document.getElementById('servantVisitationNotes');
+            if (visNotesInputEl && document.activeElement !== visNotesInputEl) {
+                const draftVis = readDraftStore()['servantVisitationNotes'];
+                visNotesInputEl.value = (draftVis && draftVis.trim()) ? draftVis : (rec.visitationNotes || '');
+                if (draftVis && draftVis.trim()) updateDraftIndicatorForElement(visNotesInputEl);
+            }
 
             const preps = ensureArray(me.prepFiles);
             document.getElementById('myUploadedPrepsList').innerHTML = preps.length === 0
@@ -4783,16 +5309,9 @@
             const me = state.users.find(u => String(u.id) === String(currentUser.id));
             if (!me) return;
             const stage = document.getElementById('myServantStageSelect')?.value || '';
-            const classId = document.getElementById('myServantClassSelect')?.value || '';
-            const oldClassId = me.classId;
+            const classId = getStageClassId(stage);
             me.stage = stage;
             me.classId = classId;
-            ensureArray(state.classes).forEach(c => {
-                c.servantIds = ensureArray(c.servantIds).map(String).filter(id => id !== String(me.id));
-                if (classId && String(c.id) === String(classId)) {
-                    c.servantIds.push(String(me.id));
-                }
-            });
             currentUser = me;
             if (stage || classId) {
                 staffScopeMode = 'my-scope';
@@ -4800,7 +5319,7 @@
             }
             saveState();
             const label = getServantStageLabel(me);
-            showToast('✅ تم حفظ المرحلة والفصل', `تم تحديث نطاق خدمتك إلى: ${label}`);
+            showToast('✅ تم حفظ الفصل', `تم تحديث نطاق خدمتك إلى: ${label}`);
         }
 
         function openMyServantScope(subTab) {
@@ -5386,8 +5905,7 @@
             if (!me) return;
             me.name = document.getElementById('editProfName').value.trim() || me.name;
             me.grade = document.getElementById('editProfGrade').value;
-            const clsSel = document.getElementById('editProfClass');
-            if (clsSel) me.classId = clsSel.value || '';
+            me.classId = getStageClassId(me.grade);
             me.birthdate = document.getElementById('editProfBirthdate').value;
             me.father = document.getElementById('editProfFather').value.trim();
             me.address = document.getElementById('editProfAddress').value.trim();
@@ -5399,12 +5917,127 @@
         }
 
         // ================= CHAT SECTION =================
+        function canStaffAccessChatThread(thread, user = currentUser) {
+            if (!thread || !user || user.role === 'youth') return false;
+            if (!thread.claimedById) return true;
+            return String(thread.claimedById) === String(user.id);
+        }
+
+        function canStaffDeleteChatThread(thread, user = currentUser) {
+            if (!thread || !user || user.role === 'youth') return false;
+            return Boolean(thread.claimedById && String(thread.claimedById) === String(user.id));
+        }
+
+        function toggleChatReactionPicker(event, threadId, msgId) {
+            if (event) event.stopPropagation();
+            const key = `${threadId}::${msgId}`;
+            activeReactionPickerMsgKey = (activeReactionPickerMsgKey === key) ? null : key;
+            renderChatSection();
+        }
+
+        function toggleChatMessageReaction(threadId, msgId, emoji) {
+            if (!currentUser || !state.chatThreads) return;
+            const thread = state.chatThreads[threadId];
+            if (!thread) return;
+            if (currentUser.role === 'youth') {
+                if (String(threadId) !== String(currentUser.id)) return;
+            } else if (!canStaffAccessChatThread(thread, currentUser)) {
+                showToast('🔒 محادثة مغلقة', 'هذه المحادثة خاصة بخادم آخر ولا يمكن التفاعل معها.');
+                return;
+            }
+            const msgs = ensureArray(thread.messages);
+            const msg = msgs.find(m => String(m.id) === String(msgId));
+            if (!msg) return;
+
+            msg.reactions = ensureArray(msg.reactions);
+            const uid = String(currentUser.id);
+            const existingIdx = msg.reactions.findIndex(r => String(r.userId) === uid);
+            const alreadySame = existingIdx >= 0 && msg.reactions[existingIdx].emoji === emoji;
+
+            let reactorName = currentUser.name;
+            if (currentUser.role === 'youth') {
+                const modeEl = document.getElementById('youthChatIdentityMode');
+                const isAnon = modeEl ? modeEl.value === 'anon' : true;
+                reactorName = isAnon ? (currentUser.anonCode || thread.displayName || 'مخدوم') : currentUser.name;
+            }
+
+            if (alreadySame) {
+                msg.reactions.splice(existingIdx, 1);
+            } else if (existingIdx >= 0) {
+                msg.reactions[existingIdx] = { emoji, userId: uid, userName: reactorName };
+            } else {
+                msg.reactions.push({ emoji, userId: uid, userName: reactorName });
+            }
+
+            activeReactionPickerMsgKey = null;
+            saveState();
+        }
+
+        function renderChatMessageBubble(thread, m, isMe, isYouthView) {
+            const threadId = escapeHtml(thread.threadId);
+            const msgId = escapeHtml(m.id);
+            const msgKey = `${thread.threadId}::${m.id}`;
+            const isPickerOpen = activeReactionPickerMsgKey === msgKey;
+            const reactions = ensureArray(m.reactions);
+            const myUid = currentUser ? String(currentUser.id) : '';
+            const myReaction = reactions.find(r => String(r.userId) === myUid);
+
+            const grouped = new Map();
+            reactions.forEach(r => {
+                if (!r || !r.emoji) return;
+                if (!grouped.has(r.emoji)) grouped.set(r.emoji, []);
+                grouped.get(r.emoji).push(r);
+            });
+
+            const pillsHtml = grouped.size > 0
+                ? `<div class="flex flex-wrap gap-1 mt-1 px-1 ${isMe ? 'justify-start' : 'justify-end'}">` +
+                    Array.from(grouped.entries()).map(([emoji, list]) => {
+                        const isMine = list.some(r => String(r.userId) === myUid);
+                        const namesTitle = escapeHtml(list.map(r => r.userName || '').filter(Boolean).join('، '));
+                        return `<button type="button" onclick="toggleChatMessageReaction('${threadId}', '${msgId}', '${emoji}')" title="${namesTitle}" class="chat-reaction-pill ${isMine ? 'mine' : ''}"><span>${emoji}</span>${list.length > 1 ? `<span>${list.length}</span>` : ''}</button>`;
+                    }).join('') +
+                  `</div>`
+                : '';
+
+            const pickerHtml = isPickerOpen
+                ? `<div class="chat-reaction-picker mt-1 ${isMe ? 'self-start' : 'self-end'}" onclick="event.stopPropagation()">` +
+                    CHAT_REACTION_EMOJIS.map(em => {
+                        const activeCls = (myReaction && myReaction.emoji === em) ? 'active' : '';
+                        return `<button type="button" onclick="toggleChatMessageReaction('${threadId}', '${msgId}', '${em}')" class="chat-reaction-emoji-btn ${activeCls}" aria-label="تفاعل ${em}">${em}</button>`;
+                    }).join('') +
+                  `</div>`
+                : '';
+
+            const bubbleColorClass = isMe
+                ? 'coptic-gradient text-white rounded-tr-none shadow-sm'
+                : (isYouthView
+                    ? 'bg-amber-50 text-slate-800 rounded-tl-none border border-amber-200'
+                    : 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200');
+
+            return `
+                <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
+                    <span class="text-[11px] text-slate-400 mb-0.5 px-1">${escapeHtml(m.senderName)} • ${escapeHtml(m.time)}</span>
+                    <div class="flex items-center gap-1.5 max-w-[90%] ${isMe ? 'flex-row' : 'flex-row-reverse'}">
+                        <div class="p-3 rounded-2xl text-xs lg:text-sm leading-relaxed break-words ${bubbleColorClass}">
+                            ${escapeHtml(m.text)}
+                        </div>
+                        <button type="button" onclick="toggleChatReactionPicker(event, '${threadId}', '${msgId}')" class="chat-reaction-trigger" title="عمل ريأكت على الرسالة">
+                            <i class="fa-regular fa-face-smile"></i>
+                        </button>
+                    </div>
+                    ${pickerHtml}
+                    ${pillsHtml}
+                </div>
+            `;
+        }
+
         function renderChatSection() {
             if (!currentUser) return;
             if (!state.chatThreads) state.chatThreads = {};
 
             const messagesBox = document.getElementById('chatMessagesBox');
             const header = document.getElementById('activeChatHeader');
+            const chatInput = document.getElementById('chatInput');
 
             if (currentUser.role === 'youth') {
                 const myThread = state.chatThreads[currentUser.id];
@@ -5412,77 +6045,197 @@
                 if (recipientSelect) [...recipientSelect.options].forEach(o => { if (o.value === 'أبونا كاهن الخدمة') o.remove(); });
                 const mode = document.getElementById('youthChatIdentityMode').value;
                 const shownIdentity = mode === 'anon' ? currentUser.anonCode : currentUser.name;
-                header.innerHTML = `<span>محادثتك مع الخادم (تظهر باسم: <b class="text-amber-300">${shownIdentity}</b>)</span>`;
+                const lockedBadge = (myThread && myThread.claimedById)
+                    ? `<span class="text-[11px] bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-lock ml-1"></i> سرية ومغلقة مع: ${escapeHtml(myThread.claimedByName || 'الخادم')}</span>`
+                    : `<span class="text-[11px] bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> بانتظار رد الخادم</span>`;
+                header.innerHTML = `<span>محادثتك مع الخادم (تظهر باسم: <b class="text-amber-300">${escapeHtml(shownIdentity)}</b>)</span>${lockedBadge}`;
+                if (chatInput) {
+                    chatInput.disabled = false;
+                    chatInput.placeholder = 'اكتب رسالتك هنا...';
+                }
 
                 if (!myThread || !myThread.messages || myThread.messages.length === 0) {
                     messagesBox.innerHTML = `<p class="text-xs text-slate-400 text-center my-auto">ابعت رسالتك للخادم وهيرد عليك هنا في سرية تامة...</p>`;
                 } else {
+                    const prevScroll = messagesBox.scrollTop;
+                    const wasAtBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 60;
                     messagesBox.innerHTML = ensureArray(myThread.messages).map(m => {
                         const isMe = m.senderRole === 'youth';
-                        return `
-                            <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
-                                <span class="text-[11px] text-slate-400 mb-0.5 px-1">${m.senderName} • ${m.time}</span>
-                                <div class="max-w-[82%] p-3 rounded-2xl text-xs lg:text-sm leading-relaxed ${isMe ? 'coptic-gradient text-white rounded-tr-none shadow-sm' : 'bg-amber-50 text-slate-800 rounded-tl-none border border-amber-200'}">
-                                    ${m.text}
-                                </div>
-                            </div>
-                        `;
+                        return renderChatMessageBubble(myThread, m, isMe, true);
                     }).join('');
-                    messagesBox.scrollTop = messagesBox.scrollHeight;
+                    messagesBox.scrollTop = (wasAtBottom || !activeReactionPickerMsgKey) ? messagesBox.scrollHeight : prevScroll;
                 }
+                restoreChatDraft(false);
             } else {
-                const threadsArray = Object.values(state.chatThreads);
-                document.getElementById('totalThreadsBadge').textContent = threadsArray.length + ' محادثات';
+                const allThreads = Object.values(state.chatThreads);
+                const visibleThreads = allThreads.filter(t => canStaffAccessChatThread(t, currentUser));
+                const lockedByOthersCount = allThreads.length - visibleThreads.length;
+
+                const badgeEl = document.getElementById('totalThreadsBadge');
+                if (badgeEl) {
+                    badgeEl.textContent = visibleThreads.length + ' محادثات متاحة' + (lockedByOthersCount > 0 ? ` • ${lockedByOthersCount} مغلقة مع خدام آخرين` : '');
+                }
                 const listContainer = document.getElementById('servantThreadsList');
 
-                if (threadsArray.length === 0) {
-                    listContainer.innerHTML = `<span class="text-xs text-slate-400">لا توجد رسائل حالياً.</span>`;
+                if (visibleThreads.length === 0) {
+                    selectedChatThreadId = null;
+                    listContainer.innerHTML = lockedByOthersCount > 0
+                        ? `<span class="text-xs text-slate-500"><i class="fa-solid fa-lock text-amber-600 ml-1"></i> لا توجد محادثات مفتوحة لك حالياً (المحادثات الأخرى مغلقة مع الخدام الذين بدأوا الرد عليها).</span>`
+                        : `<span class="text-xs text-slate-400">لا توجد رسائل حالياً.</span>`;
                     header.innerHTML = `<span>لا توجد محادثة مفتوحة</span>`;
-                    messagesBox.innerHTML = `<p class="text-xs text-slate-400 text-center my-auto">عندما يرسل أي مخدوم رسالة ستظهر هنا فوراً.</p>`;
+                    messagesBox.innerHTML = `<p class="text-xs text-slate-400 text-center my-auto">عندما يرسل أي مخدوم رسالة جديدة ستظهر هنا، وبمجرد ردك عليها ستُقفل باسمك تلقائياً.</p>`;
+                    if (chatInput) {
+                        chatInput.disabled = true;
+                        chatInput.placeholder = 'لا توجد محادثة محددة للرد حالياً...';
+                    }
+                    const draftBar = document.getElementById('chatDraftBar');
+                    if (draftBar) draftBar.classList.add('hidden');
                     return;
                 }
 
-                if (!selectedChatThreadId || !state.chatThreads[selectedChatThreadId]) {
-                    selectedChatThreadId = threadsArray[0].threadId;
+                if (!selectedChatThreadId || !state.chatThreads[selectedChatThreadId] || !canStaffAccessChatThread(state.chatThreads[selectedChatThreadId], currentUser)) {
+                    selectedChatThreadId = visibleThreads[0].threadId;
+                    try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, selectedChatThreadId); } catch (e) {}
                 }
 
-                listContainer.innerHTML = threadsArray.map(t => {
-                    const isSelected = t.threadId === selectedChatThreadId;
+                listContainer.innerHTML = visibleThreads.map(t => {
+                    const isSelected = String(t.threadId) === String(selectedChatThreadId);
                     const msgs = ensureArray(t.messages);
                     const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
                     const needsReply = lastMsg && lastMsg.senderRole === 'youth';
+                    const isClaimedByMe = Boolean(t.claimedById && String(t.claimedById) === String(currentUser.id));
+                    const statusChip = isClaimedByMe
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800'}"><i class="fa-solid fa-lock text-[9px]"></i> خاص بك</span>`
+                        : `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-amber-400/25 text-amber-200' : 'bg-amber-100 text-amber-800'}"><i class="fa-solid fa-circle-dot text-[9px]"></i> متاحة للرد</span>`;
                     return `
-                        <button onclick="selectServantThread('${t.threadId}')" class="shrink-0 px-3.5 py-2.5 rounded-xl border text-right transition flex items-center gap-2 ${isSelected ? 'coptic-gradient text-white border-blue-900 shadow' : 'bg-slate-50 text-slate-700 border-slate-200'}">
-                            <div>
-                                <p class="text-xs font-extrabold">${t.displayName}</p>
-                                <p class="text-[11px] ${isSelected ? 'text-amber-300' : 'text-slate-400'}">إلى: ${t.recipient}</p>
+                        <button type="button" onclick="selectServantThread('${escapeHtml(t.threadId)}')" class="shrink-0 px-3.5 py-2.5 rounded-xl border text-right transition flex items-center gap-2 ${isSelected ? 'coptic-gradient text-white border-blue-900 shadow' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                            <div class="space-y-0.5">
+                                <p class="text-xs font-extrabold">${escapeHtml(t.displayName)}</p>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] ${isSelected ? 'text-amber-300' : 'text-slate-400'}">إلى: ${escapeHtml(t.recipient)}</span>
+                                    ${statusChip}
+                                </div>
                             </div>
-                            ${needsReply ? `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>` : ''}
+                            ${needsReply ? `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>` : ''}
                         </button>
                     `;
                 }).join('');
 
                 const activeThread = state.chatThreads[selectedChatThreadId];
-                header.innerHTML = `<span>الرد على: <b class="text-amber-300">${activeThread.displayName}</b></span>`;
+                const isClaimedByMe = canStaffDeleteChatThread(activeThread, currentUser);
+                const lockBannerHtml = isClaimedByMe
+                    ? `<span class="text-[11px] bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-lock ml-1"></i> مغلقة باسمك عن باقي الخدام</span>`
+                    : `<span class="text-[11px] bg-amber-400/20 text-amber-200 border border-amber-300/35 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-unlock ml-1"></i> ستُغلق باسمك فور أول رد</span>`;
+                const deleteBtnHtml = isClaimedByMe
+                    ? `<button type="button" onclick="openDeleteChatThreadModal('${escapeHtml(activeThread.threadId)}')" class="bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1 shrink-0"><i class="fa-solid fa-trash-can"></i> إنهاء وحذف المحادثة</button>`
+                    : '';
 
+                header.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span>الرد على: <b class="text-amber-300">${escapeHtml(activeThread.displayName)}</b></span>
+                        ${lockBannerHtml}
+                    </div>
+                    ${deleteBtnHtml}
+                `;
+
+                if (chatInput) {
+                    chatInput.disabled = false;
+                    chatInput.placeholder = isClaimedByMe ? 'اكتب ردك هنا...' : 'اكتب أول رد لاستلام المحادثة وقفلها باسمك...';
+                }
+
+                const prevScroll = messagesBox.scrollTop;
+                const wasAtBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 60;
                 messagesBox.innerHTML = ensureArray(activeThread.messages).map(m => {
                     const isMe = m.senderRole !== 'youth';
-                    return `
-                        <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
-                            <span class="text-[11px] text-slate-400 mb-0.5 px-1">${m.senderName} • ${m.time}</span>
-                            <div class="max-w-[82%] p-3 rounded-2xl text-xs lg:text-sm leading-relaxed ${isMe ? 'coptic-gradient text-white rounded-tr-none shadow-sm' : 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200'}">
-                                ${m.text}
-                            </div>
-                        </div>
-                    `;
+                    return renderChatMessageBubble(activeThread, m, isMe, false);
                 }).join('');
-                messagesBox.scrollTop = messagesBox.scrollHeight;
+                messagesBox.scrollTop = (wasAtBottom || !activeReactionPickerMsgKey) ? messagesBox.scrollHeight : prevScroll;
+                restoreChatDraft(false);
             }
         }
 
         function selectServantThread(threadId) {
+            if (!state.chatThreads || !state.chatThreads[threadId]) return;
+            if (!canStaffAccessChatThread(state.chatThreads[threadId], currentUser)) {
+                showToast('🔒 محادثة مغلقة', 'بدأ خادم آخر بالرد على هذه المحادثة وأصبحت خاصة به فقط.');
+                renderChatSection();
+                return;
+            }
+            flushAllDraftsToStorage();
             selectedChatThreadId = threadId;
+            activeReactionPickerMsgKey = null;
+            try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, threadId); } catch (e) {}
             renderChatSection();
+            restoreChatDraft(true);
+        }
+
+        function openDeleteChatThreadModal(threadId) {
+            const thread = state.chatThreads && state.chatThreads[threadId];
+            if (!thread || !canStaffDeleteChatThread(thread, currentUser)) {
+                showToast('⚠️ غير مسموح', 'فقط الخادم الذي بدأ الرد على المحادثة يمكنه حذفها.');
+                return;
+            }
+            pendingDeleteChatThreadId = threadId;
+            const infoBox = document.getElementById('deleteChatThreadInfo');
+            if (infoBox) {
+                const msgCount = ensureArray(thread.messages).length;
+                infoBox.innerHTML = `
+                    <p><b>المحادثة مع:</b> ${escapeHtml(thread.displayName)}</p>
+                    <p><b>عدد الرسائل:</b> ${msgCount} رسالة</p>
+                `;
+            }
+            const modal = document.getElementById('deleteChatThreadModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDeleteChatThreadModal() {
+            pendingDeleteChatThreadId = null;
+            const modal = document.getElementById('deleteChatThreadModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmDeleteChatThread() {
+            if (!pendingDeleteChatThreadId || !state.chatThreads) {
+                closeDeleteChatThreadModal();
+                return;
+            }
+            const threadId = pendingDeleteChatThreadId;
+            const thread = state.chatThreads[threadId];
+            if (!thread || !canStaffDeleteChatThread(thread, currentUser)) {
+                closeDeleteChatThreadModal();
+                showToast('⚠️ غير مسموح', 'فقط الخادم الذي بدأ الرد على المحادثة يمكنه حذفها.');
+                return;
+            }
+
+            const threadName = thread.displayName || 'المحادثة';
+            delete state.chatThreads[threadId];
+
+            // حذف المسودة المحفوظة لهذه المحادثة إن وجدت
+            const draftStore = readDraftStore();
+            const draftKey = `chatInput::staff::${currentUser.id}::${threadId}`;
+            if (Object.prototype.hasOwnProperty.call(draftStore, draftKey)) {
+                delete draftStore[draftKey];
+                writeDraftStore(draftStore);
+            }
+            if (String(selectedChatThreadId) === String(threadId)) {
+                selectedChatThreadId = null;
+                try { localStorage.removeItem(SESSION_CHAT_THREAD_KEY); } catch (e) {}
+                const chatInput = document.getElementById('chatInput');
+                if (chatInput) {
+                    chatInput.value = '';
+                    updateDraftIndicatorForElement(chatInput);
+                }
+            }
+            activeReactionPickerMsgKey = null;
+            closeDeleteChatThreadModal();
+            saveState();
+            showToast('🗑️ تم حذف المحادثة', `تم إنهاء وحذف محادثة "${threadName}" بنجاح.`);
         }
 
         function sendChatMessage() {
@@ -5492,15 +6245,26 @@
             if (!text) return;
 
             const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             if (!state.chatThreads) state.chatThreads = {};
 
             if (currentUser.role === 'youth') {
                 const mode = document.getElementById('youthChatIdentityMode').value;
-                const displayName = mode === 'anon' ? currentUser.anonCode : (currentUser.name + ' - ' + currentUser.grade);
+                const displayName = mode === 'anon' ? currentUser.anonCode : (currentUser.name + ' - ' + formatStageAsClass(currentUser.grade));
                 const recipient = document.getElementById('youthChatRecipient').value === 'أبونا كاهن الخدمة' ? 'أمين الخدمة' : document.getElementById('youthChatRecipient').value;
 
                 if (!state.chatThreads[currentUser.id]) {
-                    state.chatThreads[currentUser.id] = { threadId: currentUser.id, displayName, recipient, lastUpdate: now, messages: [] };
+                    state.chatThreads[currentUser.id] = {
+                        threadId: String(currentUser.id),
+                        displayName,
+                        recipient,
+                        lastUpdate: now,
+                        claimedById: '',
+                        claimedByName: '',
+                        claimedByRole: '',
+                        claimedAt: '',
+                        messages: []
+                    };
                 } else {
                     state.chatThreads[currentUser.id].displayName = displayName;
                     state.chatThreads[currentUser.id].recipient = recipient;
@@ -5508,14 +6272,48 @@
                     state.chatThreads[currentUser.id].messages = ensureArray(state.chatThreads[currentUser.id].messages);
                 }
 
-                state.chatThreads[currentUser.id].messages.push({ senderRole: 'youth', senderName: displayName, text, time: now });
+                state.chatThreads[currentUser.id].messages.push({
+                    id: msgId,
+                    senderId: String(currentUser.id),
+                    senderRole: 'youth',
+                    senderName: displayName,
+                    text,
+                    time: now,
+                    reactions: []
+                });
             } else {
                 if (!selectedChatThreadId || !state.chatThreads[selectedChatThreadId]) return;
-                state.chatThreads[selectedChatThreadId].messages = ensureArray(state.chatThreads[selectedChatThreadId].messages);
-                state.chatThreads[selectedChatThreadId].messages.push({ senderRole: currentUser.role, senderName: currentUser.name, text, time: now });
+                const activeThread = state.chatThreads[selectedChatThreadId];
+                if (!canStaffAccessChatThread(activeThread, currentUser)) {
+                    showToast('🔒 المحادثة مغلقة', 'تم استلام هذه المحادثة بواسطة خادم آخر وأصبحت مغلقة عن باقي الخدام.');
+                    renderChatSection();
+                    return;
+                }
+                let justClaimed = false;
+                if (!activeThread.claimedById) {
+                    activeThread.claimedById = String(currentUser.id);
+                    activeThread.claimedByName = currentUser.name;
+                    activeThread.claimedByRole = currentUser.role;
+                    activeThread.claimedAt = new Date().toISOString();
+                    justClaimed = true;
+                }
+                activeThread.lastUpdate = now;
+                activeThread.messages = ensureArray(activeThread.messages);
+                activeThread.messages.push({
+                    id: msgId,
+                    senderId: String(currentUser.id),
+                    senderRole: currentUser.role,
+                    senderName: currentUser.name,
+                    text,
+                    time: now,
+                    reactions: []
+                });
+                if (justClaimed) {
+                    showToast('🔒 تم قفل المحادثة باسمك', 'بدأت الرد على المحادثة فأصبحت خاصة بك ومغلقة عن باقي الخدام.');
+                }
             }
 
-            input.value = '';
+            clearFieldDraft('chatInput', { focusAfter: false });
             saveState();
         }
 
@@ -5625,8 +6423,21 @@
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('nav-active');
             });
-            if (btnElement) {
-                btnElement.classList.add('nav-active');
+            let activeBtn = btnElement;
+            if (!activeBtn) {
+                activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(btn => {
+                    const oc = btn.getAttribute('onclick') || '';
+                    return oc.includes(`'${tabName}'`) && !btn.classList.contains('hidden');
+                }) || document.querySelector('.nav-btn');
+            }
+            if (activeBtn) {
+                activeBtn.classList.add('nav-active');
+            }
+            if (currentUser && tabName) {
+                try { localStorage.setItem(SESSION_TAB_KEY, tabName); } catch (e) {}
+            }
+            if (tabName === 'chat') {
+                restoreChatDraft(false);
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -5761,7 +6572,10 @@
                 return;
             }
             document.getElementById('joinSegmentName').textContent = 'الفقرة: ' + seg.title + (seg.meetingDate ? ' — ' + formatArabicDateLabel(seg.meetingDate) : '');
-            document.getElementById('joinTalent').value = '';
+            const savedJoinDraft = readDraftStore()['joinTalent'] || '';
+            const joinEl = document.getElementById('joinTalent');
+            joinEl.value = savedJoinDraft;
+            updateDraftIndicatorForElement(joinEl);
             document.getElementById('joinModal').classList.remove('hidden');
             document.getElementById('joinModal').classList.add('flex');
             setTimeout(() => document.getElementById('joinTalent').focus(), 100);
@@ -5804,12 +6618,12 @@
                 youthId: String(currentUser.id),
                 segmentTitle: seg.title,
                 meetingDate: seg.meetingDate || '',
-                youthName: currentUser.name + (currentUser.grade ? ' (' + currentUser.grade + ')' : ''),
+                youthName: currentUser.name + (currentUser.grade ? ' (' + formatStageAsClass(currentUser.grade) + ')' : ''),
                 talent,
                 status: 'قيد المراجعة'
             });
 
-            document.getElementById('joinTalent').value = '';
+            clearFieldDraft('joinTalent', { focusAfter: false });
             closeJoinModal();
             saveState();
             showToast('✅ تم إرسال طلبك بنجاح', `وصل طلب اشتراكك في "${seg.title}" للخادم المسؤول.`);
@@ -6044,6 +6858,7 @@
                     </div>
                 </div>
             `).join('');
+            restoreDynamicQuestionDrafts();
         }
 
         function submitSecretQuestion() {
@@ -6052,7 +6867,7 @@
             if (!text) return;
             state.secretQuestions = ensureArray(state.secretQuestions);
             state.secretQuestions.unshift({ id: String(Date.now()), category, text, answer: '', answered: false, likedBy: [] });
-            document.getElementById('qaText').value = '';
+            clearFieldDraft('qaText', { focusAfter: false });
             saveState();
             showToast('🔒 تم الإرسال بسرية', 'وصل سؤالك للخدام بدون اسمك.');
         }
@@ -6070,6 +6885,7 @@
                 q.answeredBy = registeredResponder.name;
                 q.answeredById = registeredResponder.id;
                 q.answeredAt = new Date().toISOString();
+                clearFieldDraft('ansInput-' + qId, { focusAfter: false });
                 saveState();
             }
         }
@@ -6109,17 +6925,17 @@
             const rClass = document.getElementById('reportClassFilter');
             if (staffScopeMode === 'my-scope' && (scope.stage || scope.classId)) {
                 if (fGrade) fGrade.value = scope.stage || 'الكل';
-                populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
-                if (fClass && scope.classId) fClass.value = scope.classId;
+                populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
+                if (fClass) fClass.value = 'الكل';
                 if (rStage) rStage.value = scope.stage || 'الكل';
-                populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
-                if (rClass && scope.classId) rClass.value = scope.classId;
+                populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
+                if (rClass) rClass.value = 'الكل';
             } else {
                 if (fGrade) fGrade.value = 'الكل';
-                populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+                populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
                 if (fClass) fClass.value = 'الكل';
                 if (rStage) rStage.value = 'الكل';
-                populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+                populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
                 if (rClass) rClass.value = 'الكل';
             }
         }
@@ -6141,7 +6957,7 @@
             }
             btn.classList.remove('hidden');
             const cls = scope.classId ? getClassById(scope.classId) : null;
-            const scopeName = cls ? cls.name : scope.stage;
+            const scopeName = cls ? cls.name : formatStageAsClass(scope.stage);
             if (staffScopeMode === 'my-scope') {
                 btn.className = 'text-[11px] font-extrabold px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-100 text-amber-950 transition';
                 btn.innerHTML = `<i class="fa-solid fa-filter ml-1"></i>عرض ${escapeHtml(scopeName)} (اضغط لعرض الكل)`;
@@ -6152,17 +6968,17 @@
         }
 
         function onFilterGradeChange() {
-            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
             renderYouthList();
         }
 
         function syncAllDynamicClassDropdowns() {
-            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
             populateClassSelectByStage('newYouthGrade', 'newYouthClass', { emptyLabel: 'بدون فصل محدد' });
             populateClassSelectByStage('newServantStage', 'newServantClass', { emptyLabel: 'بدون فصل محدد' });
             populateClassSelectByStage('regGrade', 'regYouthClass', { emptyLabel: 'اختياري - بدون فصل محدد' });
             populateClassSelectByStage('regServantStage', 'regServantClass', { emptyLabel: 'اختياري - بدون فصل محدد' });
-            populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+            populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
             populateExcelClassSelect();
         }
 
@@ -6176,14 +6992,14 @@
                 const myBalance = me.tayoBalance || 0;
                 const myHistory = ensureArray(me.tayoHistory);
                 const myDates = ensureArray(me.attendanceDates);
-                const myCls = getYouthClass(me);
+                const myClassLabel = formatStageAsClass(me.grade);
 
                 document.getElementById('headerTayoCount').textContent = myBalance;
                 document.getElementById('youthTotalTayo').textContent = myBalance;
                 document.getElementById('cardYouthName').textContent = me.name;
-                document.getElementById('cardYouthGrade').textContent = me.grade || 'غير محدد';
+                document.getElementById('cardYouthGrade').textContent = myClassLabel;
                 const clsEl = document.getElementById('cardYouthClass');
-                if (clsEl) clsEl.textContent = myCls ? `${myCls.name} (${myCls.stage})` : 'لم يُربط بفصل بعد';
+                if (clsEl) clsEl.textContent = myClassLabel;
                 document.getElementById('cardYouthPhone').textContent = me.phone || '';
                 document.getElementById('cardYouthBirthdate').textContent = me.birthdate || 'غير مسجل';
                 document.getElementById('cardYouthFather').textContent = me.father || 'غير مسجل';
@@ -6256,12 +7072,10 @@
             dirList.innerHTML = filtered.map(y => {
                 const attCount = ensureArray(y.attendanceDates).length;
                 const bdayBadge = isBirthdayToday(y.birthdate) ? `<span class="bg-pink-100 text-pink-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">🎂 عيد ميلاده اليوم!</span>` : '';
-                const yCls = getYouthClass(y);
-                const classBadge = yCls
-                    ? `<span class="bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-chalkboard-user ml-0.5"></i> ${escapeHtml(yCls.name)}</span>`
-                    : (y.grade === GRADUATED_GRADE
-                        ? `<span class="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-graduation-cap ml-0.5"></i> خريج ثانوي (جامعة)</span>`
-                        : `<span class="bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-full">بدون فصل</span>`);
+                const classLabel = formatStageAsClass(y.grade);
+                const classBadge = y.grade === GRADUATED_GRADE
+                    ? `<span class="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-graduation-cap ml-0.5"></i> خريج ثانوي (جامعة)</span>`
+                    : `<span class="bg-indigo-50 text-indigo-900 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-chalkboard-user ml-0.5"></i> ${escapeHtml(classLabel)}</span>`;
 
                 const hasCommunion = ensureArray(y.communionRecords).some(r => r.date === sessionDate);
                 const hasConfession = ensureArray(y.confessionRecords).some(r => r.date === sessionDate);
@@ -6282,7 +7096,7 @@
                                     ${classBadge}
                                     ${bdayBadge}
                                 </div>
-                                <p class="text-xs text-slate-600">${escapeHtml(y.grade || 'غير محدد')} • أب الاعتراف: <b>${escapeHtml(y.father || 'غير مسجل')}</b></p>
+                                <p class="text-xs text-slate-600">أب الاعتراف: <b>${escapeHtml(y.father || 'غير مسجل')}</b></p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-red-500 ml-1"></i>${escapeHtml(y.address || 'العنوان غير مسجل')}</p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-cake-candles text-pink-500 ml-1"></i>تاريخ الميلاد: ${escapeHtml(y.birthdate || 'غير مسجل')} • حضور: <b>${attCount}</b> مرة</p>
                                 ${y.phone ? `<a href="tel:${escapeHtml(y.phone)}" class="inline-block text-xs text-blue-800 font-extrabold mt-0.5"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(y.phone)}</a>` : `<span class="inline-block text-[11px] text-slate-400">رقم التليفون غير مسجل</span>`}
@@ -6359,9 +7173,11 @@
             const y = state.users.find(u => String(u.id) === String(youthId) && u.role === 'youth');
             if (!y) return;
             visitationTargetYouthId = y.id;
-            document.getElementById('visitationModalYouthName').textContent = `${y.name} (${y.grade || ''})`;
+            document.getElementById('visitationModalYouthName').textContent = `${y.name} (${formatStageAsClass(y.grade)})`;
             document.getElementById('visitationDateInput').value = getTodayDateStr();
-            document.getElementById('visitationNotesInput').value = '';
+            const visNotesEl = document.getElementById('visitationNotesInput');
+            visNotesEl.value = readDraftStore()['visitationNotesInput'] || '';
+            updateDraftIndicatorForElement(visNotesEl);
             const hist = ensureArray(y.followupHistory).slice(0, 5);
             const histEl = document.getElementById('visitationRecentHistory');
             if (histEl) {
@@ -6404,6 +7220,7 @@
             });
             y.lastFollowupAt = isoDate === getTodayDateStr() ? nowIso : (isoDate + 'T12:00:00.000Z');
             y.lastFollowupBy = currentUser.name;
+            clearFieldDraft('visitationNotesInput', { focusAfter: false });
             closeVisitationModal();
             saveState();
             showToast('🏠 تم تسجيل الافتقاد', `تم تسجيل افتقاد ${y.name} (${method}).`);
@@ -6618,7 +7435,7 @@
             y.phone = cleanPhone;
             y.birthdate = document.getElementById('staffEditYouthBirth').value;
             y.grade = document.getElementById('staffEditYouthGrade').value;
-            y.classId = document.getElementById('staffEditYouthClass').value || '';
+            y.classId = getStageClassId(y.grade);
             y.father = document.getElementById('staffEditYouthFather').value.trim();
             y.address = document.getElementById('staffEditYouthAddress').value.trim();
             y.avatar = tempStaffYouthAvatar || '';
@@ -6647,7 +7464,7 @@
             if (!name) { showToast('بيانات ناقصة', 'اكتب الاسم بالكامل أولاً.'); return; }
             if (phone && state.users.some(u => normalizePhone(u.phone) === phone)) { showToast('رقم مستخدم', 'رقم التليفون مرتبط بحساب مسجل بالفعل.'); return; }
             const grade = document.getElementById('newYouthGrade').value;
-            const classId = document.getElementById('newYouthClass')?.value || '';
+            const classId = getStageClassId(grade);
             const youth = {
                 id: 'youth_' + Date.now(), name, phone, password: '', role: 'youth',
                 grade, classId, avatar: '',
@@ -6730,14 +7547,13 @@
             const servants = ensureArray(state.users).filter(u => u.role === 'servant');
 
             if (classes.length === 0) {
-                box.innerHTML = `<div class="lg:col-span-2 p-6 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">لا توجد فصول منشأة ${stageFilter === 'الكل' ? '' : 'لمرحلة ' + stageFilter} بعد. أنشئ أول فصل من النموذج أعلاه!</div>`;
+                box.innerHTML = `<div class="lg:col-span-3 p-6 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">لا توجد فصول مطابقة للتصفية الحالية.</div>`;
                 return;
             }
 
             box.innerHTML = classes.map(c => {
-                const classYouths = youths.filter(y => String(y.classId) === String(c.id));
-                const stageUnlinkedCount = youths.filter(y => y.grade === c.stage && (!y.classId || !getClassById(y.classId))).length;
-                const classServants = servants.filter(s => String(s.classId) === String(c.id) || ensureArray(c.servantIds).map(String).includes(String(s.id)));
+                const classYouths = youths.filter(y => y.grade === c.stage || String(y.classId) === String(c.id));
+                const classServants = servants.filter(s => s.stage === c.stage || String(s.classId) === String(c.id) || ensureArray(c.servantIds).map(String).includes(String(s.id)));
                 return `
                     <div class="p-4 rounded-2xl border border-amber-200/80 bg-white space-y-3 shadow-sm flex flex-col justify-between">
                         <div class="space-y-2">
@@ -6746,20 +7562,19 @@
                                     <h4 class="font-extrabold text-sm text-blue-950 truncate"><i class="fa-solid fa-chalkboard-user text-amber-600 ml-1"></i> ${escapeHtml(c.name)}</h4>
                                     ${c.description ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.description)}</p>` : ''}
                                 </div>
-                                <span class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">${escapeHtml(c.stage)}</span>
+                                <span class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">${classYouths.length} مخدوم</span>
                             </div>
                             <div class="flex flex-wrap gap-2 text-xs">
-                                <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-xl">👥 ${classYouths.length} مخدوم مربوط</span>
-                                ${stageUnlinkedCount > 0 ? `<span class="bg-amber-50 text-amber-900 border border-amber-200 font-bold px-2.5 py-1 rounded-xl">⏳ ${stageUnlinkedCount} غير مربوطين في ${escapeHtml(c.stage)}</span>` : ''}
+                                <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-xl">👥 ${classYouths.length} مخدوم مسجل</span>
+                                <span class="bg-blue-50 text-blue-900 border border-blue-200 font-bold px-2.5 py-1 rounded-xl">🧑‍🏫 ${classServants.length} خادم</span>
                             </div>
                             <p class="text-[11px] text-slate-600"><i class="fa-solid fa-user-tie text-blue-800 ml-1"></i> الخدام: <b>${classServants.length ? classServants.map(s => escapeHtml(s.name)).join('، ') : 'لم يتم تعيين خادم بعد'}</b></p>
                         </div>
                         <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-                            <button type="button" onclick="openManageClassYouthModal('${c.id}')" class="bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-link ml-1 text-amber-300"></i> ربط مخدومين</button>
+                            <button type="button" onclick="jumpToClassAction('${c.id}', 'attendance-list')" class="bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-clipboard-user ml-1 text-amber-300"></i> كشف الحضور</button>
                             <button type="button" onclick="jumpToClassAction('${c.id}', 'excel-import')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-file-excel ml-1"></i> استيراد إكسيل</button>
                             <button type="button" onclick="jumpToClassAction('${c.id}', 'class-reports')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-chart-pie ml-1"></i> التقرير</button>
-                            <button type="button" onclick="openEditClassModal('${c.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-pen"></i></button>
-                            <button type="button" onclick="deleteClass('${c.id}')" class="bg-red-50 hover:bg-red-600 hover:text-white text-red-700 border border-red-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-trash-can"></i></button>
+                            <button type="button" onclick="openEditClassModal('${c.id}')" title="تعديل وصف الفصل" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     </div>
                 `;
@@ -6770,16 +7585,21 @@
             const cls = getClassById(classId);
             switchStaffSubTab(subTab);
             if (!cls) return;
-            if (subTab === 'excel-import') {
+            if (subTab === 'attendance-list') {
+                const fGrade = document.getElementById('filterGrade');
+                if (fGrade) fGrade.value = cls.stage;
+                const fClass = document.getElementById('filterClass');
+                if (fClass) fClass.value = 'الكل';
+                renderYouthList();
+            } else if (subTab === 'excel-import') {
                 const sel = document.getElementById('excelTargetClassSelect');
                 if (sel) sel.value = String(cls.id);
                 renderExcelPreview();
             } else if (subTab === 'class-reports') {
                 const stSel = document.getElementById('reportStageFilter');
                 if (stSel) stSel.value = cls.stage;
-                populateClassSelectByStage('reportStageFilter', 'reportClassFilter', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
                 const clSel = document.getElementById('reportClassFilter');
-                if (clSel) clSel.value = String(cls.id);
+                if (clSel) clSel.value = 'الكل';
                 renderClassReports();
             }
         }
@@ -6884,37 +7704,15 @@
         function saveEditedClass() {
             const cls = getClassById(editingClassId);
             if (!cls) return;
-            const name = document.getElementById('editClassName').value.trim();
-            const stage = document.getElementById('editClassStage').value;
             const desc = document.getElementById('editClassDesc').value.trim();
-            const syncYouth = document.getElementById('editClassSyncYouthStage').checked;
-            if (!name) { showToast('⚠️ تنبيه', 'اسم الفصل مطلوب.'); return; }
-            const oldStage = cls.stage;
-            cls.name = name;
-            cls.stage = stage;
             cls.description = desc;
-            if (oldStage !== stage && syncYouth) {
-                ensureArray(state.users).forEach(u => {
-                    if (u.role === 'youth' && String(u.classId) === String(cls.id)) {
-                        u.grade = stage;
-                    }
-                });
-            }
             closeEditClassModal();
             saveState();
             showToast('✅ تم تعديل الفصل', `تم حفظ التعديلات على "${cls.name}".`);
         }
 
         function deleteClass(classId) {
-            const cls = getClassById(classId);
-            if (!cls) return;
-            if (!confirm(`هل تريد حذف فصل "${cls.name}"؟ لن يتم حذف المخدومين، فقط فك ارتباطهم بالفصل.`)) return;
-            state.classes = ensureArray(state.classes).filter(c => String(c.id) !== String(classId));
-            ensureArray(state.users).forEach(u => {
-                if (String(u.classId) === String(classId)) u.classId = '';
-            });
-            saveState();
-            showToast('🗑️ تم حذف الفصل', `تم حذف فصل "${cls.name}".`);
+            showToast('ℹ️ فصول الخدمة الأساسية', 'فصول المراحل (فصل أولى ثانوي، فصل تانية ثانوي، فصل تالتة ثانوي) هي فصول أساسية ولا يمكن حذفها.');
         }
 
         // ================= EXCEL IMPORT INTO CLASSES =================
@@ -6925,10 +7723,10 @@
             const classes = ensureArray(state.classes);
             const prev = sel.value;
             if (classes.length === 0) {
-                sel.innerHTML = `<option value="">لا توجد فصول منشأة بعد</option>`;
+                sel.innerHTML = `<option value="">لا توجد فصول متاحة</option>`;
                 if (hint) hint.classList.remove('hidden');
             } else {
-                sel.innerHTML = classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.stage)}</option>`).join('');
+                sel.innerHTML = classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
                 if (prev && classes.some(c => String(c.id) === String(prev))) {
                     sel.value = prev;
                 } else if (currentUser && currentUser.classId && classes.some(c => String(c.id) === String(currentUser.classId))) {
@@ -6940,9 +7738,9 @@
 
         function downloadExcelTemplate() {
             const rows = [
-                ['الاسم بالكامل', 'رقم الموبايل', 'تاريخ الميلاد', 'أب الاعتراف', 'العنوان', 'المرحلة'],
-                ['بيتر عماد فايز', '01234567890', '2009-05-14', 'أبونا أنطونيوس', 'مدينة النور - شارع 10', 'تانية ثانوي'],
-                ['كراس عادل سامي', '01098765432', '2009-11-02', 'أبونا مينا', 'مدينة النور - عمارة 5', 'تانية ثانوي']
+                ['الاسم بالكامل', 'رقم الموبايل', 'تاريخ الميلاد', 'أب الاعتراف', 'العنوان', 'الفصل'],
+                ['بيتر عماد فايز', '01234567890', '2009-05-14', 'أبونا أنطونيوس', 'مدينة النور - شارع 10', 'فصل تانية ثانوي'],
+                ['كراس عادل سامي', '01098765432', '2009-11-02', 'أبونا مينا', 'مدينة النور - عمارة 5', 'فصل تانية ثانوي']
             ];
             if (typeof XLSX !== 'undefined') {
                 const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -7241,11 +8039,11 @@
             switchStaffSubTab('attendance-list');
             const fGrade = document.getElementById('filterGrade');
             if (fGrade) fGrade.value = targetClass.stage;
-            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل', includeUnassigned: true });
+            populateClassSelectByStage('filterGrade', 'filterClass', { emptyLabel: 'كل الفصول', emptyValue: 'الكل' });
             const fClass = document.getElementById('filterClass');
-            if (fClass) fClass.value = targetClass.id;
+            if (fClass) fClass.value = 'الكل';
             renderYouthList();
-            showToast('🎉 تم الاستيراد بنجاح', `إضافة ${addedCount} وتحديث ${updatedCount} في فصل "${targetClass.name}"${skippedCount ? ` (تخطي ${skippedCount})` : ''}.`);
+            showToast('🎉 تم الاستيراد بنجاح', `إضافة ${addedCount} وتحديث ${updatedCount} في "${targetClass.name}"${skippedCount ? ` (تخطي ${skippedCount})` : ''}.`);
         }
 
         function resetExcelImport() {
@@ -7514,7 +8312,7 @@
             if (countBadge) countBadge.textContent = `${data.count} مخدوم`;
 
             if (data.rows.length === 0) {
-                rowsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا يوجد مخدومون مطابقون للفصل أو المرحلة المختارة.</p>`;
+                rowsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا يوجد مخدومون مطابقون للفصل المختار.</p>`;
                 return;
             }
 
@@ -7529,7 +8327,7 @@
                                 ${renderUserAvatar(r.youth, 'w-10 h-10', 'text-xs', Boolean(r.youth.avatar))}
                                 <div class="min-w-0">
                                     <p class="font-extrabold text-xs sm:text-sm text-blue-950 truncate">${escapeHtml(r.youth.name)}</p>
-                                    <p class="text-[11px] text-slate-500">${escapeHtml(r.youth.grade || '')} • ${escapeHtml(r.className)}</p>
+                                    <p class="text-[11px] text-slate-500">${escapeHtml(formatStageAsClass(r.youth.grade))}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
@@ -7566,12 +8364,10 @@
 
         function exportClassReportExcel() {
             const data = computeClassReportData();
-            const clsObj = (data.classFilter && !['الكل', 'unassigned'].includes(data.classFilter)) ? getClassById(data.classFilter) : null;
             const summaryRows = [
                 ['تقرير الفصل الشامل - أسرة البطاركة'],
                 ['الفترة', data.win.label],
-                ['المرحلة', data.stageFilter],
-                ['الفصل', clsObj ? clsObj.name : (data.classFilter === 'unassigned' ? 'بدون فصل' : 'كل الفصول')],
+                ['الفصل', formatStageAsClass(data.stageFilter)],
                 ['إجمالي المخدومين', data.count],
                 ['عدد الاجتماعات في الفترة', data.totalSessions],
                 ['نسبة الحضور المتوسطة', data.avgAttendancePct + '%'],
@@ -7580,11 +8376,10 @@
                 ['نسبة ممارسة الاعتراف', data.confessionPct + '%'],
                 ['متوسط نقاط الطايو', data.avgTayo]
             ];
-            const detailHeaders = ['الاسم', 'المرحلة', 'الفصل', 'الموبايل', 'نسبة الحضور %', 'مرات الحضور', 'مرات الافتقاد', 'آخر افتقاد', 'مرات التناول', 'مرات الاعتراف', 'الطايو', 'الحالة'];
+            const detailHeaders = ['الاسم', 'الفصل', 'الموبايل', 'نسبة الحضور %', 'مرات الحضور', 'مرات الافتقاد', 'آخر افتقاد', 'مرات التناول', 'مرات الاعتراف', 'الطايو', 'الحالة'];
             const detailRows = [detailHeaders, ...data.rows.map(r => [
                 r.youth.name,
-                r.youth.grade || '',
-                r.className,
+                formatStageAsClass(r.youth.grade),
                 r.youth.phone || '',
                 r.attendancePct + '%',
                 `${r.attendedCount}/${r.totalSessions}`,
@@ -7817,8 +8612,16 @@
             }
         }
 
+        document.addEventListener('click', (e) => {
+            if (activeReactionPickerMsgKey && !e.target.closest('.chat-reaction-picker') && !e.target.closest('.chat-reaction-trigger')) {
+                activeReactionPickerMsgKey = null;
+                renderChatSection();
+            }
+        });
+
         applySavedTheme();
         initPwaInstall();
+        initDraftAutoSave();
         initFirebaseSync();
     </script>
 </body>
