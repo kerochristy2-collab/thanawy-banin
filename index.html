@@ -905,6 +905,8 @@
                                     </div>
                                 </div>
 
+                                <div id="regImportedNotice" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl p-2.5 text-[11px] font-bold leading-relaxed"></div>
+
                                 <div id="regYouthFields" class="space-y-2.5">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                         <div>
@@ -1675,7 +1677,8 @@
 
                                         <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2">
                                             <p class="text-xs font-extrabold text-blue-950">مطابقة أعمدة الإكسيل (تم التعرف تلقائياً ويمكنك التعديل):</p>
-                                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+                                            <p id="excelDetectNote" class="text-[11px] font-bold text-emerald-800"></p>
+                                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs">
                                                 <div>
                                                     <label class="text-[11px] font-bold text-slate-600 block mb-1">الاسم (مطلوب):</label>
                                                     <select id="excelColName" onchange="renderExcelPreview()" class="app-input w-full text-xs p-2 rounded-lg font-bold"></select>
@@ -1697,6 +1700,10 @@
                                                     <select id="excelColAddress" onchange="renderExcelPreview()" class="app-input w-full text-xs p-2 rounded-lg font-bold"></select>
                                                 </div>
                                                 <div>
+                                                    <label class="text-[11px] font-bold text-slate-600 block mb-1">الفصل (اختياري):</label>
+                                                    <select id="excelColClass" onchange="renderExcelPreview()" class="app-input w-full text-xs p-2 rounded-lg font-bold"></select>
+                                                </div>
+                                                <div>
                                                     <label class="text-[11px] font-bold text-slate-600 block mb-1">عند تكرار الرقم:</label>
                                                     <select id="excelDuplicateMode" onchange="renderExcelPreview()" class="app-input w-full text-xs p-2 rounded-lg font-bold">
                                                         <option value="update">تحديث وربط بالفصل</option>
@@ -1706,7 +1713,18 @@
                                             </div>
                                         </div>
 
-                                        <div id="excelImportStats" class="flex flex-wrap gap-2 text-xs"></div>
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div id="excelImportStats" class="flex flex-wrap gap-2 text-xs"></div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-xs font-bold text-slate-600">عرض:</span>
+                                                <select id="excelPreviewFilter" onchange="renderExcelPreview()" class="app-input text-xs p-1.5 rounded-lg font-bold">
+                                                    <option value="all">كل الصفوف</option>
+                                                    <option value="new">الجدد فقط</option>
+                                                    <option value="update">الموجودون (تحديث)</option>
+                                                    <option value="dups">المكرر / المتخطى فقط</option>
+                                                </select>
+                                            </div>
+                                        </div>
 
                                         <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-72 overflow-y-auto">
                                             <table class="w-full text-right text-xs">
@@ -1718,6 +1736,7 @@
                                                         <th class="p-2.5">تاريخ الميلاد</th>
                                                         <th class="p-2.5">أب الاعتراف</th>
                                                         <th class="p-2.5">العنوان</th>
+                                                        <th class="p-2.5">الفصل</th>
                                                         <th class="p-2.5">الحالة</th>
                                                     </tr>
                                                 </thead>
@@ -4453,6 +4472,37 @@
             }
         }
 
+        function findUnlinkedYouthByName(name) {
+            const key = xlNameKey(name);
+            if (!key) return null;
+            const c = ensureArray(state.users).filter(u =>
+                u.role === 'youth' && (u.hasLogin === false || !u.password) &&
+                !normalizePhone(u.phone) && xlNameKey(u.name) === key);
+            return c.length === 1 ? c[0] : null;
+        }
+
+        function onRegPhoneInput() {
+            const notice = document.getElementById('regImportedNotice');
+            if (!notice) return;
+            const hide = () => { notice.classList.add('hidden'); notice.textContent = ''; };
+            try {
+                if (regSelectedRole !== 'youth') return hide();
+                const phone = normalizePhone(document.getElementById('regPhone').value);
+                if (phone.length < 11) return hide();
+                const u = ensureArray(state.users).find(x => normalizePhone(x.phone) === phone);
+                if (!u || u.role !== 'youth' || !(u.hasLogin === false || !u.password)) return hide();
+                const first = String(u.name || '').trim().split(/\s+/)[0] || '';
+                const stage = u.grade && u.grade !== GRADUATED_GRADE ? normalizeGrade(u.grade) : '';
+                notice.textContent = `✅ لقينا ملفك في كشف الأسرة${first ? ` (${first})` : ''}. هيتم ربط حسابك به تلقائياً وهتحتفظ بالحضور ونقاط الطايو.`;
+                notice.classList.remove('hidden');
+                const gradeEl = document.getElementById('regGrade');
+                if (stage && gradeEl) {
+                    gradeEl.value = stage;
+                    populateClassSelectByStage('regGrade', 'regYouthClass', { emptyLabel: 'اختياري - بدون فصل محدد', preserveValue: u.classId || '' });
+                }
+            } catch (e) { hide(); }
+        }
+
         async function registerUser() {
             const name = document.getElementById('regName').value.trim();
             const phone = normalizePhone(document.getElementById('regPhone').value);
@@ -4514,19 +4564,34 @@
                 const chosenServantStage = regSelectedRole === 'servant' ? (document.getElementById('regServantStage')?.value || 'أولى ثانوي') : '';
                 const chosenServantClassId = regSelectedRole === 'servant' ? (document.getElementById('regServantClass')?.value || '') : '';
 
-                const existingUser = state.users.find(u => normalizePhone(u.phone) === phone);
+                let existingUser = state.users.find(u => normalizePhone(u.phone) === phone);
+                if (!existingUser && regSelectedRole === 'youth') {
+                    // ملف مستورد بدون رقم موبايل: نربطه بالاسم الكامل إن كان مطابقاً لملف واحد فقط
+                    existingUser = findUnlinkedYouthByName(name);
+                }
                 if (existingUser) {
                     if (regSelectedRole === 'youth' && existingUser.role === 'youth' && (!existingUser.password || existingUser.hasLogin === false)) {
+                        if (existingUser.name && xlNameKey(existingUser.name) !== xlNameKey(name)) {
+                            existingUser.importedName = existingUser.name;
+                        }
                         existingUser.name = name || existingUser.name;
                         existingUser.phone = phone;
                         existingUser.password = password;
                         existingUser.hasLogin = true;
-                        existingUser.grade = document.getElementById('regGrade').value;
-                        if (chosenYouthClassId) existingUser.classId = chosenYouthClassId;
+                        existingUser.linkedAt = new Date().toISOString();
+                        const regGradeVal = document.getElementById('regGrade').value;
+                        const chosenCls = chosenYouthClassId ? getClassById(chosenYouthClassId) : null;
+                        if (chosenCls) {
+                            existingUser.classId = chosenCls.id;
+                            existingUser.grade = chosenCls.stage;
+                        } else if (existingUser.grade !== GRADUATED_GRADE) {
+                            existingUser.grade = regGradeVal;
+                            existingUser.classId = getStageClassId(regGradeVal);
+                        }
                         if (tempRegYouthAvatar) existingUser.avatar = tempRegYouthAvatar;
-                        existingUser.father = father;
-                        existingUser.address = address;
-                        existingUser.birthdate = birthdate;
+                        existingUser.father = father || existingUser.father || '';
+                        existingUser.address = address || existingUser.address || '';
+                        existingUser.birthdate = birthdate || existingUser.birthdate || '';
                         if (!existingUser.anonCode) {
                             existingUser.anonCode = 'كود سري #' + Math.floor(100 + Math.random() * 900);
                         }
@@ -7095,6 +7160,7 @@
                                     </span>
                                     ${classBadge}
                                     ${bdayBadge}
+                                    ${y.hasLogin === false ? `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-300" title="الملف جاهز وسيرتبط تلقائياً عند تسجيله بنفس الرقم">لم يفعّل حسابه بعد</span>` : ''}
                                 </div>
                                 <p class="text-xs text-slate-600">أب الاعتراف: <b>${escapeHtml(y.father || 'غير مسجل')}</b></p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-red-500 ml-1"></i>${escapeHtml(y.address || 'العنوان غير مسجل')}</p>
@@ -7834,6 +7900,108 @@
             loadExcelSheetData(sheetName);
         }
 
+        // ===== التعرف الذكي على أعمدة الإكسيل + فلترة التكرار =====
+        let xlHasHeader = true;
+
+        function xlNorm(s) {
+            return toEnglishDigits(String(s ?? ''))
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+                .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+                .replace(/[_\-\/\\:.,،؛;()\[\]]+/g, ' ')
+                .replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
+        function xlNameKey(name) {
+            return xlNorm(name).replace(/\s+/g, '');
+        }
+
+        const XL_FIELD_LABELS = { name: 'الاسم', phone: 'الموبايل', birth: 'تاريخ الميلاد', father: 'أب الاعتراف', address: 'العنوان', cls: 'الفصل' };
+        const XL_FIELD_SELECTS = { name: 'excelColName', phone: 'excelColPhone', birth: 'excelColBirth', father: 'excelColFather', address: 'excelColAddress', cls: 'excelColClass' };
+        const XL_HEADER_RULES = {
+            name: {
+                any: ['اسم', 'الاسم', 'name', 'fullname', 'المخدوم', 'مخدوم', 'الطالب', 'الشاب'],
+                block: ['اعتراف', 'ابونا', 'كاهن', 'اب', 'الاب', 'والد', 'والده', 'ولي', 'ام', 'الام', 'فصل', 'الفصل', 'خادم', 'الخادم', 'عنوان', 'العنوان', 'كنيسه', 'الكنيسه', 'شارع', 'مدرسه', 'المدرسه']
+            },
+            phone: {
+                any: ['موبايل', 'الموبايل', 'موبيل', 'تليفون', 'التليفون', 'تلفون', 'هاتف', 'الهاتف', 'جوال', 'الجوال', 'محمول', 'المحمول', 'واتس', 'واتساب', 'phone', 'mobile', 'tel', 'whatsapp', 'cell'],
+                weak: ['رقم', 'ارقام', 'تواصل'],
+                block: ['اب', 'الاب', 'والد', 'والده', 'ولي', 'ام', 'الام', 'امر', 'الامر', 'بابا', 'ماما', 'اخ', 'اخت', 'طوارئ', 'قومي', 'القومي', 'بطاقه', 'مسلسل', 'كود']
+            },
+            birth: { sub: ['ميلاد', 'مواليد', 'birth', 'dob'], weak: ['تاريخ'] },
+            father: { sub: ['اعتراف', 'ابونا', 'كاهن', 'الاب الروحي', 'اب روحي', 'القس', 'القمص', 'confession', 'priest', 'spiritual'] },
+            address: { sub: ['عنوان', 'سكن', 'منطقه', 'address', 'الاقامه', 'اقامه'] },
+            cls: { any: ['فصل', 'الفصل', 'فصول', 'صف', 'الصف', 'سنه', 'السنه', 'الدراسيه', 'مرحله', 'المرحله', 'فرقه', 'الفرقه', 'class', 'grade', 'year', 'level'] }
+        };
+        const XL_FATHER_RE = /^(ابونا|ابو نا|القمص|القس|الانبا|انبا)(\s|$)/;
+        const XL_ADDR_RE = /(شارع|^ش\s|\sش\s|عماره|مدينه|مساكن|برج|ميدان|منطقه|بجوار|امام|الدور|^حي\s|\sحي\s|كورنيش|طريق)/;
+
+        function xlHeaderScore(field, header) {
+            const h = xlNorm(header);
+            if (!h) return 0;
+            const toks = h.split(' ');
+            const r = XL_HEADER_RULES[field];
+            if (r.block && toks.some(t => r.block.includes(t))) return 0;
+            if (r.any && toks.some(t => r.any.includes(t))) return 1;
+            if (r.sub && r.sub.some(k => h.includes(k))) return 1;
+            if (r.weak && toks.some(t => r.weak.includes(t))) return 0.4;
+            return 0;
+        }
+
+        function xlContentScore(field, values) {
+            const cells = values.filter(v => String(v ?? '').trim() !== '');
+            if (!cells.length) return 0;
+            let hit = 0;
+            cells.forEach(v => {
+                const s = (v instanceof Date) ? '' : String(v).trim();
+                const n = xlNorm(s);
+                const ph = normalizeExcelPhone(v);
+                const isPhone = /^01[0125]\d{8}$/.test(ph);
+                if (field === 'phone') { if (isPhone) hit++; }
+                else if (field === 'birth') { if (!isPhone && normalizeExcelDate(v)) hit++; }
+                else if (field === 'name') {
+                    if (s && !/\d/.test(s) && n.split(' ').length >= 2 && n.length <= 60 &&
+                        !XL_ADDR_RE.test(n) && !XL_FATHER_RE.test(n) && !(s.length <= 25 && normalizeGrade(s))) hit++;
+                }
+                else if (field === 'cls') { if (s && s.length <= 30 && /[^\d\s]/.test(s) && normalizeGrade(s)) hit++; }
+                else if (field === 'father') { if (XL_FATHER_RE.test(n)) hit++; }
+                else if (field === 'address') { if (s && !isPhone && (XL_ADDR_RE.test(n) || (/\d/.test(s) && s.length > 10))) hit++; }
+            });
+            return hit / cells.length;
+        }
+
+        function xlDetectColumns(headers, rows, hasHeader) {
+            const sample = rows.slice(0, 60);
+            const fields = Object.keys(XL_FIELD_LABELS);
+            const hs = headers.map(h => fields.reduce((o, f) => { o[f] = hasHeader ? xlHeaderScore(f, h) : 0; return o; }, {}));
+            const cands = [];
+            headers.forEach((h, ci) => {
+                const vals = sample.map(r => r[ci]);
+                const strongField = fields.find(f => hs[ci][f] >= 1);
+                fields.forEach(f => {
+                    if (strongField && f !== strongField) return;
+                    const hScore = hs[ci][f];
+                    const cScore = xlContentScore(f, vals);
+                    if (hScore > 0 && hScore < 1 && cScore < 0.3) return;
+                    const total = hScore * 2 + cScore;
+                    if (total >= 0.6) cands.push({ f, ci, total });
+                });
+            });
+            cands.sort((a, b) => b.total - a.total);
+            const result = {};
+            const usedCols = new Set();
+            cands.forEach(c => {
+                if (result[c.f] !== undefined || usedCols.has(c.ci)) return;
+                result[c.f] = c.ci;
+                usedCols.add(c.ci);
+            });
+            if (result.name === undefined) {
+                const free = headers.findIndex((_, i) => !usedCols.has(i));
+                if (free >= 0) result.name = free;
+            }
+            return result;
+        }
+
         function loadExcelSheetData(sheetName) {
             if (!parsedExcelWorkbook) return;
             let aoa = [];
@@ -7844,77 +8012,171 @@
                 aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
             }
             const nonEmptyRows = aoa.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
-            if (nonEmptyRows.length < 2) {
+            if (!nonEmptyRows.length) {
                 parsedExcelHeaders = [];
                 parsedExcelRows = [];
-                showToast('⚠️ الملف فارغ', 'تأكد أن الملف يحتوي على صف عناوين وصفوف بيانات.');
+                renderExcelPreview();
+                showToast('⚠️ الملف فارغ', 'تأكد أن الملف يحتوي على بيانات المخدومين.');
                 return;
             }
-            const headerRow = nonEmptyRows[0].map((h, i) => String(h ?? '').trim() || `عمود ${i + 1}`);
+
+            // البحث عن صف العناوين (قد يسبقه عنوان للشيت أو صفوف فارغة)
+            let hdrIdx = -1, best = 0;
+            nonEmptyRows.slice(0, 8).forEach((r, i) => {
+                let hits = 0;
+                r.forEach(c => { if (Object.keys(XL_FIELD_LABELS).some(f => xlHeaderScore(f, c) >= 1)) hits++; });
+                if (hits > best) { best = hits; hdrIdx = i; }
+            });
+            const hasHeader = hdrIdx >= 0 && (best >= 2 || (best === 1 && hdrIdx === 0));
+            const maxCols = Math.max(...nonEmptyRows.map(r => r.length));
+            let headerRow, dataRows;
+            if (hasHeader) {
+                headerRow = Array.from({ length: maxCols }, (_, i) => String(nonEmptyRows[hdrIdx][i] ?? '').trim() || `عمود ${i + 1}`);
+                dataRows = nonEmptyRows.slice(hdrIdx + 1);
+            } else {
+                headerRow = Array.from({ length: maxCols }, (_, i) => `عمود ${i + 1}`);
+                dataRows = nonEmptyRows;
+            }
+            if (!dataRows.length) {
+                parsedExcelHeaders = [];
+                parsedExcelRows = [];
+                renderExcelPreview();
+                showToast('⚠️ لا توجد صفوف بيانات', 'الملف يحتوي على صف عناوين فقط.');
+                return;
+            }
+            xlHasHeader = hasHeader;
             parsedExcelHeaders = headerRow;
-            parsedExcelRows = nonEmptyRows.slice(1);
+            parsedExcelRows = dataRows;
             autoDetectExcelColumns(headerRow);
             renderExcelPreview();
         }
 
         function autoDetectExcelColumns(headers) {
+            const sampleOf = (i) => {
+                const row = parsedExcelRows.find(r => String(r[i] ?? '').trim() !== '');
+                if (!row) return '';
+                const v = row[i];
+                const t = (v instanceof Date) ? '' : String(v).trim();
+                return t.length > 18 ? t.slice(0, 18) + '…' : t;
+            };
             const optionsHtml = `<option value="-1">— غير مستخدم —</option>` +
-                headers.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join('');
-            ['excelColName', 'excelColPhone', 'excelColBirth', 'excelColFather', 'excelColAddress'].forEach(id => {
+                headers.map((h, i) => `<option value="${i}">${escapeHtml(xlHasHeader ? h : `${h} — ${sampleOf(i)}`)}</option>`).join('');
+            Object.values(XL_FIELD_SELECTS).forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = optionsHtml;
             });
 
-            const findIdx = (patterns) => headers.findIndex(h => {
-                const norm = h.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
-                return patterns.some(p => norm.includes(p));
+            const found = xlDetectColumns(headers, parsedExcelRows, xlHasHeader);
+            Object.keys(XL_FIELD_SELECTS).forEach(f => {
+                const el = document.getElementById(XL_FIELD_SELECTS[f]);
+                if (el) el.value = String(found[f] !== undefined ? found[f] : -1);
             });
 
-            const nameIdx = findIdx(['الاسم', 'اسم', 'name', 'طالب', 'مخدوم']);
-            const phoneIdx = findIdx(['موبايل', 'تليفون', 'هاتف', 'رقم', 'جوال', 'phone', 'mobile', 'tel']);
-            const birthIdx = findIdx(['ميلاد', 'تاريخ', 'birth', 'dob']);
-            const fatherIdx = findIdx(['اعتراف', 'ابونا', 'اب الاعتراف', 'confession', 'father', 'priest']);
-            const addrIdx = findIdx(['عنوان', 'سكن', 'منطقه', 'address']);
+            const note = document.getElementById('excelDetectNote');
+            if (note) {
+                const parts = Object.keys(found).map(f => `${XL_FIELD_LABELS[f]} ← «${headers[found[f]]}»`);
+                const missing = Object.keys(XL_FIELD_LABELS).filter(f => found[f] === undefined && f !== 'cls').map(f => XL_FIELD_LABELS[f]);
+                note.className = 'text-[11px] font-bold ' + (found.name === undefined ? 'text-red-700' : 'text-emerald-800');
+                note.textContent = (xlHasHeader ? '' : '(الملف بدون صف عناوين — تم التعرف من محتوى الأعمدة) ') +
+                    '✅ تم التعرف تلقائياً: ' + (parts.join('، ') || 'لا شيء') +
+                    (missing.length ? ` — غير موجود: ${missing.join('، ')}` : '');
+            }
+        }
 
-            document.getElementById('excelColName').value = String(nameIdx >= 0 ? nameIdx : 0);
-            document.getElementById('excelColPhone').value = String(phoneIdx);
-            document.getElementById('excelColBirth').value = String(birthIdx);
-            document.getElementById('excelColFather').value = String(fatherIdx);
-            document.getElementById('excelColAddress').value = String(addrIdx);
+        function xlResolveClass(text) {
+            const t = String(text ?? '').trim();
+            if (!t) return null;
+            const n = xlNorm(t);
+            const classes = ensureArray(state.classes);
+            const byName = classes.find(c => {
+                const cn = xlNorm(c.name);
+                return cn === n || cn.replace(/^فصل /, '') === n.replace(/^فصل /, '');
+            });
+            if (byName) return { cls: byName, stage: byName.stage };
+            const stage = normalizeGrade(t);
+            if (!stage || stage === 'كل المراحل') return null;
+            if (stage === GRADUATED_GRADE) return { cls: null, stage };
+            const cls = getClassById(getStageClassId(stage));
+            return cls ? { cls, stage } : null;
         }
 
         function getMappedExcelPreviewRows() {
-            const cName = parseInt(document.getElementById('excelColName')?.value ?? '-1', 10);
-            const cPhone = parseInt(document.getElementById('excelColPhone')?.value ?? '-1', 10);
-            const cBirth = parseInt(document.getElementById('excelColBirth')?.value ?? '-1', 10);
-            const cFather = parseInt(document.getElementById('excelColFather')?.value ?? '-1', 10);
-            const cAddress = parseInt(document.getElementById('excelColAddress')?.value ?? '-1', 10);
+            const col = (id) => parseInt(document.getElementById(id)?.value ?? '-1', 10);
+            const cName = col('excelColName'), cPhone = col('excelColPhone'), cBirth = col('excelColBirth');
+            const cFather = col('excelColFather'), cAddress = col('excelColAddress'), cClass = col('excelColClass');
             const dupMode = document.getElementById('excelDuplicateMode')?.value || 'update';
-            const targetClassId = document.getElementById('excelTargetClassSelect')?.value || '';
-            const targetClass = getClassById(targetClassId);
+            const targetClass = getClassById(document.getElementById('excelTargetClassSelect')?.value || '');
 
-            const existingYouths = ensureArray(state.users).filter(u => u.role === 'youth');
+            const allUsers = ensureArray(state.users);
+            const phoneMap = new Map();
+            const nameMap = new Map();
+            allUsers.forEach(u => {
+                const p = normalizePhone(u.phone);
+                if (p && !phoneMap.has(p)) phoneMap.set(p, u);
+                if (u.role === 'youth') {
+                    const k = xlNameKey(u.name);
+                    if (k) { if (!nameMap.has(k)) nameMap.set(k, []); nameMap.get(k).push(u); }
+                }
+            });
+
+            const seenPhone = new Map();
+            const seenName = new Map();
+
             return parsedExcelRows.map((row, idx) => {
-                const getCell = (colIdx) => (colIdx >= 0 && colIdx < row.length) ? row[colIdx] : '';
-                const name = String(getCell(cName) ?? '').trim();
-                const phone = normalizeExcelPhone(getCell(cPhone));
+                const getCell = (ci) => (ci >= 0 && ci < row.length) ? row[ci] : '';
+                const name = String(getCell(cName) ?? '').replace(/\s+/g, ' ').trim();
+                const rawPhone = getCell(cPhone);
+                let phone = normalizeExcelPhone(rawPhone);
+                let phoneInvalid = false;
+                if (phone && !/^01[0125]\d{8}$/.test(phone)) { phoneInvalid = true; phone = ''; }
                 const birthdate = normalizeExcelDate(getCell(cBirth));
                 const father = String(getCell(cFather) ?? '').trim();
                 const address = String(getCell(cAddress) ?? '').trim();
 
-                let match = null;
-                if (phone) {
-                    match = ensureArray(state.users).find(u => normalizePhone(u.phone) === phone);
-                } else if (name && targetClass) {
-                    match = existingYouths.find(u => (u.name || '').trim() === name && u.grade === targetClass.stage);
+                let rowClass = targetClass || null;
+                let rowStage = targetClass ? targetClass.stage : '';
+                let classFromSheet = false;
+                if (cClass >= 0) {
+                    const r = xlResolveClass(getCell(cClass));
+                    if (r) { rowClass = r.cls; rowStage = r.stage; classFromSheet = true; }
+                }
+
+                const nameKey = xlNameKey(name);
+                let match = null, matchBy = '';
+                if (phone && phoneMap.has(phone)) {
+                    match = phoneMap.get(phone); matchBy = 'phone';
+                } else if (nameKey) {
+                    const cands = nameMap.get(nameKey) || [];
+                    if (!phone && cands.length) {
+                        match = cands.find(u => u.grade === rowStage) || cands[0]; matchBy = 'name';
+                    } else if (phone) {
+                        const noPhone = cands.find(u => !normalizePhone(u.phone));
+                        if (noPhone) { match = noPhone; matchBy = 'name-fill'; }
+                    }
+                }
+
+                let dupOfRow = 0;
+                if (name) {
+                    if (phone) {
+                        if (seenPhone.has(phone)) dupOfRow = seenPhone.get(phone); else seenPhone.set(phone, idx + 1);
+                    } else if (nameKey && seenName.has(nameKey)) {
+                        dupOfRow = seenName.get(nameKey);
+                    }
+                    if (nameKey && !seenName.has(nameKey)) seenName.set(nameKey, idx + 1);
                 }
 
                 let status = 'new';
                 if (!name) status = 'invalid';
+                else if (dupOfRow) status = 'dupsheet';
                 else if (match && match.role !== 'youth') status = 'conflict';
                 else if (match) status = dupMode === 'skip' ? 'skip' : 'update';
 
-                return { rowIndex: idx + 1, name, phone, birthdate, father, address, match, status };
+                return {
+                    rowIndex: idx + 1, name, phone, phoneInvalid,
+                    phoneRaw: phoneInvalid ? String(rawPhone ?? '').trim() : '',
+                    birthdate, father, address, rowClass, rowStage, classFromSheet,
+                    match, matchBy, dupOfRow, status
+                };
             });
         }
 
@@ -7928,36 +8190,58 @@
                 return;
             }
             const mapped = getMappedExcelPreviewRows();
-            const newCnt = mapped.filter(r => r.status === 'new').length;
-            const updCnt = mapped.filter(r => r.status === 'update').length;
-            const skipCnt = mapped.filter(r => r.status === 'skip' || r.status === 'invalid' || r.status === 'conflict').length;
+            const cnt = (s) => mapped.filter(r => r.status === s).length;
+            const newCnt = cnt('new'), updCnt = cnt('update'), dupSheetCnt = cnt('dupsheet');
+            const otherSkip = cnt('skip') + cnt('invalid') + cnt('conflict');
+            const badPhones = mapped.filter(r => r.phoneInvalid).length;
 
             statsEl.innerHTML = `
                 <span class="bg-slate-100 text-slate-800 font-extrabold px-3 py-1 rounded-xl">الإجمالي: ${mapped.length}</span>
                 <span class="bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1 rounded-xl">جدد للإضافة: ${newCnt}</span>
-                <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-xl">تحديث وربط: ${updCnt}</span>
-                ${skipCnt ? `<span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl">سيتم تخطيها: ${skipCnt}</span>` : ''}
+                <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-xl">موجودون (تحديث وربط): ${updCnt}</span>
+                ${dupSheetCnt ? `<span class="bg-orange-100 text-orange-900 font-extrabold px-3 py-1 rounded-xl">مكرر داخل الملف: ${dupSheetCnt}</span>` : ''}
+                ${otherSkip ? `<span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl">سيتم تخطيها: ${otherSkip}</span>` : ''}
+                ${badPhones ? `<span class="bg-red-100 text-red-800 font-extrabold px-3 py-1 rounded-xl">أرقام غير صالحة: ${badPhones}</span>` : ''}
             `;
 
-            const statusBadge = {
-                new: `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">جديد</span>`,
-                update: `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">تحديث وربط</span>`,
-                skip: `<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">مكرر (تخطي)</span>`,
-                conflict: `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">رقم لخادم</span>`,
-                invalid: `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">بدون اسم</span>`
+            const statusBadge = (r) => {
+                switch (r.status) {
+                    case 'new': return `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">جديد</span>`;
+                    case 'update': {
+                        const why = r.matchBy === 'phone' ? 'نفس الرقم' : (r.matchBy === 'name-fill' ? 'نفس الاسم + إضافة الرقم' : 'نفس الاسم');
+                        return `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">موجود (${why}) ← تحديث</span>`;
+                    }
+                    case 'skip': return `<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">موجود ← تخطي</span>`;
+                    case 'dupsheet': return `<span class="bg-orange-100 text-orange-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">مكرر لصف ${r.dupOfRow} ← تخطي</span>`;
+                    case 'conflict': return `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">رقم لخادم ← تخطي</span>`;
+                    default: return `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">بدون اسم ← تخطي</span>`;
+                }
             };
 
-            tbody.innerHTML = mapped.slice(0, 30).map(r => `
-                <tr class="bg-white">
+            const filter = document.getElementById('excelPreviewFilter')?.value || 'all';
+            const visible = mapped.filter(r => {
+                if (filter === 'new') return r.status === 'new';
+                if (filter === 'update') return r.status === 'update';
+                if (filter === 'dups') return ['dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
+                return true;
+            });
+            const LIMIT = 200;
+            tbody.innerHTML = visible.slice(0, LIMIT).map(r => {
+                const dupRow = ['dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
+                const clsLabel = r.rowClass ? r.rowClass.name : (r.rowStage || '—');
+                return `
+                <tr class="${dupRow ? 'bg-orange-50/70' : 'bg-white'}">
                     <td class="p-2 text-slate-400 font-bold">${r.rowIndex}</td>
                     <td class="p-2 font-extrabold text-blue-950">${escapeHtml(r.name || '—')}</td>
-                    <td class="p-2 phone-input font-bold">${escapeHtml(r.phone || '—')}</td>
+                    <td class="p-2 phone-input font-bold">${r.phoneInvalid ? `<span class="text-red-600" title="رقم غير صالح">${escapeHtml(r.phoneRaw)} ⚠️</span>` : escapeHtml(r.phone || '—')}</td>
                     <td class="p-2">${escapeHtml(r.birthdate || '—')}</td>
                     <td class="p-2">${escapeHtml(r.father || '—')}</td>
                     <td class="p-2">${escapeHtml(r.address || '—')}</td>
-                    <td class="p-2">${statusBadge[r.status] || ''}</td>
-                </tr>
-            `).join('') + (mapped.length > 30 ? `<tr><td colspan="7" class="p-2 text-center text-slate-500 font-bold">... وعدد ${mapped.length - 30} صف إضافي جاهز للاستيراد</td></tr>` : '');
+                    <td class="p-2 ${r.classFromSheet ? 'font-bold text-emerald-800' : 'text-slate-500'}">${escapeHtml(clsLabel)}</td>
+                    <td class="p-2">${statusBadge(r)}</td>
+                </tr>`;
+            }).join('') + (visible.length > LIMIT ? `<tr><td colspan="8" class="p-2 text-center text-slate-500 font-bold">... وعدد ${visible.length - LIMIT} صف إضافي (غير معروض) سيُعالج عند الاستيراد</td></tr>` : '') +
+                (!visible.length ? `<tr><td colspan="8" class="p-3 text-center text-slate-400 font-bold">لا توجد صفوف في هذا التصنيف.</td></tr>` : '');
         }
 
         async function confirmExcelImport() {
@@ -7974,18 +8258,14 @@
             }
 
             const mapped = getMappedExcelPreviewRows();
-            let addedCount = 0;
-            let updatedCount = 0;
-            let skippedCount = 0;
+            let addedCount = 0, updatedCount = 0, skippedCount = 0, dupInFileCount = 0;
             const nowIso = new Date().toISOString();
             const baseStamp = Date.now();
 
             mapped.forEach((r, idx) => {
+                if (r.status === 'dupsheet') { dupInFileCount++; return; }
                 if (r.status === 'new') {
-                    if (r.phone && state.users.some(u => normalizePhone(u.phone) === r.phone)) {
-                        skippedCount++;
-                        return;
-                    }
+                    if (r.phone && state.users.some(u => normalizePhone(u.phone) === r.phone)) { skippedCount++; return; }
                     state.users.push({
                         id: `youth_xl_${baseStamp}_${idx}`,
                         name: r.name,
@@ -7993,8 +8273,8 @@
                         password: '',
                         hasLogin: false,
                         role: 'youth',
-                        grade: targetClass.stage,
-                        classId: targetClass.id,
+                        grade: r.rowStage || targetClass.stage,
+                        classId: r.rowClass ? r.rowClass.id : '',
                         avatar: '',
                         birthdate: r.birthdate,
                         father: r.father,
@@ -8015,8 +8295,8 @@
                     addedCount++;
                 } else if (r.status === 'update' && r.match) {
                     const u = r.match;
-                    u.classId = targetClass.id;
-                    u.grade = targetClass.stage;
+                    u.classId = r.rowClass ? r.rowClass.id : '';
+                    u.grade = r.rowStage || targetClass.stage;
                     if (!u.phone && r.phone) u.phone = r.phone;
                     if (!u.birthdate && r.birthdate) u.birthdate = r.birthdate;
                     if (!u.father && r.father) u.father = r.father;
@@ -8030,7 +8310,7 @@
             });
 
             if (addedCount === 0 && updatedCount === 0) {
-                showToast('ℹ️ لم يتم استيراد صفوف', `تم تخطي ${skippedCount} صف.`);
+                showToast('ℹ️ لم يتم استيراد صفوف', `تم تخطي ${skippedCount + dupInFileCount} صف (مكرر أو غير صالح).`);
                 return;
             }
 
@@ -8043,7 +8323,8 @@
             const fClass = document.getElementById('filterClass');
             if (fClass) fClass.value = 'الكل';
             renderYouthList();
-            showToast('🎉 تم الاستيراد بنجاح', `إضافة ${addedCount} وتحديث ${updatedCount} في "${targetClass.name}"${skippedCount ? ` (تخطي ${skippedCount})` : ''}.`);
+            const extra = [skippedCount ? `تخطي ${skippedCount}` : '', dupInFileCount ? `مكرر داخل الملف ${dupInFileCount}` : ''].filter(Boolean).join(' • ');
+            showToast('🎉 تم الاستيراد بنجاح', `إضافة ${addedCount} وتحديث ${updatedCount}${extra ? ` (${extra})` : ''}.`);
         }
 
         function resetExcelImport() {
@@ -8622,6 +8903,10 @@
         applySavedTheme();
         initPwaInstall();
         initDraftAutoSave();
+        (function () {
+            const rp = document.getElementById('regPhone');
+            if (rp) rp.addEventListener('input', onRegPhoneInput);
+        })();
         initFirebaseSync();
     </script>
 </body>
