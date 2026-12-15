@@ -416,6 +416,27 @@
             grid-template-columns: repeat(7, minmax(0, 1fr));
         }
 
+        /* شارات الإشعارات على أيقونات التبويبات */
+        .nav-badge {
+            position: absolute;
+            top: 2px;
+            inset-inline-end: calc(50% - 22px);
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #e11d48;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 18px;
+            text-align: center;
+            box-shadow: 0 0 0 2px #fff;
+            pointer-events: none;
+            z-index: 2;
+        }
+        body[data-theme="dark"] .nav-badge { box-shadow: 0 0 0 2px #0f172a; }
+
         .app-nav .nav-btn {
             display: flex;
             flex-direction: column;
@@ -1042,11 +1063,13 @@
                 <button onclick="switchTab('spiritual', this)" class="nav-btn">
                     <i class="fa-solid fa-music"></i><span>ترانيم</span>
                 </button>
-                <button onclick="switchTab('qa', this)" class="nav-btn">
+                <button onclick="switchTab('qa', this)" class="nav-btn relative">
                     <i class="fa-solid fa-circle-question"></i><span>سؤال سري</span>
+                    <span id="navBadgeQa" class="nav-badge hidden"></span>
                 </button>
                 <button onclick="switchTab('chat', this)" class="nav-btn relative">
                     <i class="fa-solid fa-comments"></i><span>شات سري</span>
+                    <span id="navBadgeChat" class="nav-badge hidden"></span>
                 </button>
                 <button id="navBtnAttendance" onclick="switchTab('attendance', this)" class="nav-btn">
                     <i class="fa-solid fa-clipboard-user"></i><span>الحضور</span>
@@ -1351,6 +1374,21 @@
 
                     <!-- TAB 5: SECRET CHAT -->
                     <section id="tab-chat" class="tab-content hidden space-y-4">
+                        <!-- الشات مقفول مثل شات الفيس: بيتفتح بالضغط على الشريط -->
+                        <button id="chatDockBtn" type="button" onclick="toggleChatDock()" class="w-full flex items-center justify-between gap-3 bg-gradient-to-l from-blue-950 to-blue-800 text-white px-4 py-3.5 rounded-3xl shadow-lg border border-amber-400/25 transition hover:shadow-xl">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0"><i class="fa-solid fa-lock text-amber-300"></i></span>
+                                <span class="min-w-0 text-right">
+                                    <span class="block font-extrabold text-sm">شات سري</span>
+                                    <span id="chatDockSub" class="block text-[11px] text-blue-100 truncate">مقفول — اضغط للفتح</span>
+                                </span>
+                            </span>
+                            <span class="flex items-center gap-2 shrink-0">
+                                <span id="chatDockCount" class="hidden min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-black text-center leading-[22px]"></span>
+                                <i id="chatDockChevron" class="fa-solid fa-chevron-down text-amber-200 transition-transform duration-200"></i>
+                            </span>
+                        </button>
+                        <div id="chatPanelWrap" class="hidden space-y-4">
                         <div class="youth-only patriarch-card p-4 rounded-3xl space-y-3">
                             <div class="flex justify-between items-center">
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-shield-halved text-amber-600 ml-1"></i> شات سري خاص مع الخادم</h3>
@@ -1402,6 +1440,7 @@
                                     إرسال <i class="fa-solid fa-paper-plane mr-1 text-amber-300"></i>
                                 </button>
                             </div>
+                        </div>
                         </div>
                     </section>
 
@@ -2671,6 +2710,9 @@
         let selectedSegmentId = null;
         let selectedChatThreadId = null;
         let pendingDeleteChatThreadId = null;
+        const UNREAD_SEEN_KEY = 'thanawy_unread_seen_v1';
+        let activeTabName = 'home';
+        let chatDockOpen = false;   // الشات مقفول (مطوي) لحد ما المستخدم يفتحه
         let activeReactionPickerMsgKey = null;
         let selectedTayoYouthId = null;
         let selectedDeleteYouthId = null;
@@ -4187,138 +4229,293 @@
         let quizScore = parseInt(localStorage.getItem('youth_quiz_score') || '0', 10);
         let answeredQuizzesLocal = JSON.parse(localStorage.getItem('answered_quizzes') || '{}');
 
-        function initFirebaseSync() {
-            const badge = document.getElementById('cloudStatusBadge');
-            try {
-                const cached = localStorage.getItem('thanawy_patriarchs_local_state');
-                if (cached) {
-                    state = normalizeState(JSON.parse(cached));
-                    if (!tryRestoreSavedSession()) {
-                        renderAll();
-                    }
-                    badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
-                }
-            } catch (cacheError) { console.warn('Local cache unavailable:', cacheError); }
-            if (typeof firebase !== 'undefined' && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("PASTE_YOUR")) {
-                try {
-                    firebase.initializeApp(firebaseConfig);
-                    db = firebase.database();
-                    isCloudConnected = true;
-                    badge.innerHTML = '⏳ جاري تحميل البيانات من السحابة...';
+        // ================= المزامنة مع السحابة والعمل أوفلاين =================
+        // الجهاز بيعرض آخر نسخة محفوظة عنده (localStorage). أي تعديل بيتحفظ عليه الأول
+        // ويفضل "معلّق" (syncPending) لحد ما يتأكد إنه وصل السحابة. قبل أي رفع بنقارن رقم
+        // مراجعة السحابة برقم آخر مزامنة عندنا: لو اتغير من جهاز تاني بنسأل الأول، ومبنكتبش فوقه بصمت.
+        const CLOUD_MASTER_PATH = 'thanawyPatriarchsMasterV10';
+        const LOCAL_STATE_KEY = 'thanawy_patriarchs_local_state';
+        const SYNC_META_KEY = 'thanawy_patriarchs_sync_meta_v1';
+        let cloudStateKnown = false;  // عرفنا حالة الاتصال ولا لسه
+        let cloudOnline = false;      // متصلين بالسحابة دلوقتي
+        let syncPending = false;      // فيه تعديلات على الجهاز لسه متأكدش إنها وصلت السحابة
+        let syncLastRev = null;       // رقم مراجعة آخر نسخة من السحابة اتفقنا عليها
+        let syncPushedRev = null;     // رقم مراجعة آخر رفع بعتناه
+        let syncPushInFlight = false;
+        let syncPushQueued = false;
+        let localSaveSeq = 0;         // بيزيد مع كل حفظ محلي عشان نعرف لو حصل تعديل أثناء الرفع
+        let syncRetryTimer = null;    // إعادة محاولة لو الرفع ما اتأكدش (النت وقع أثناء الرفع)
 
-                    db.ref('thanawyPatriarchsMasterV10').on('value', (snap) => {
-                        const cloudData = snap.val();
-                        isCloudDataLoaded = true;
-                        badge.innerHTML = '🟢 متصل بالسحابة (الحسابات والتعديلات محفوظة للجميع)';
-                        if (cloudData) {
-                            state = normalizeState(cloudData);
-                            if (currentUser) {
-                                const freshUser = state.users.find(u => String(u.id) === String(currentUser.id));
-                                if (freshUser) {
-                                    currentUser = freshUser;
-                                } else {
-                                    logout();
-                                    showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
-                                }
-                            } else {
-                                tryRestoreSavedSession();
-                            }
-                            if (currentUser) {
-                                const promoRes = checkAndRunAnnualPromotion();
-                                if (!promoRes || !promoRes.ran) renderAll();
-                            } else {
-                                renderAll();
-                            }
-                        } else {
-                            badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
-                            if (!currentUser) tryRestoreSavedSession();
-                        }
-                    }, (err) => {
-                        console.error('Firebase read error:', err);
-                        badge.innerHTML = '🔴 تعذر قراءة البيانات: ' + (err && err.code ? err.code : 'راجع صلاحيات Firebase');
-                    });
-                } catch (e) {
-                    badge.innerHTML = '🔴 خطأ في الاتصال بقاعدة البيانات';
+        function loadSyncMeta() {
+            try {
+                const m = JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null');
+                if (m) {
+                    syncPending = m.pending === true;
+                    syncLastRev = m.lastRev || null;
                 }
-            } else {
-                try {
-                    const cached = localStorage.getItem('thanawy_patriarchs_local_state');
-                    if (cached) state = normalizeState(JSON.parse(cached));
-                } catch (e) {}
-                isCloudDataLoaded = true;
-                badge.innerHTML = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
-                if (!tryRestoreSavedSession()) {
-                    renderAll();
-                }
-            }
+            } catch (e) {}
         }
 
-        async function ensureCloudLoaded() {
-            if (!isCloudConnected || !db || isCloudDataLoaded) return;
+        function saveSyncMeta() {
             try {
-                const snap = await db.ref('thanawyPatriarchsMasterV10').once('value');
-                const cloudData = snap.val();
-                if (cloudData) {
-                    state = normalizeState(cloudData);
-                }
-                isCloudDataLoaded = true;
-            } catch (e) {
-                console.error('ensureCloudLoaded error:', e);
-            }
+                localStorage.setItem(SYNC_META_KEY, JSON.stringify({ pending: syncPending, lastRev: syncLastRev }));
+            } catch (e) {}
         }
 
-        async function refreshUsersFromCloud() {
-            if (!isCloudConnected || !db) return;
-            try {
-                if (!isCloudDataLoaded) {
-                    await ensureCloudLoaded();
-                    return;
-                }
-                const snap = await db.ref('thanawyPatriarchsMasterV10/users').once('value');
-                const cloudUsers = snap.val();
-                if (cloudUsers) {
-                    state.users = ensureArray(cloudUsers).map(u => ({
-                        ...u,
-                        phone: u.phone ? normalizePhone(u.phone) : '',
-                        stage: u.role === 'servant' ? (u.stage === 'كل المراحل' ? 'كل المراحل' : (normalizeGrade(u.stage) || '')) : (u.stage || ''),
-                        classId: u.classId ? String(u.classId) : '',
-                        avatar: u.avatar || '',
-                        attendanceDates: ensureArray(u.attendanceDates),
-                        attendanceRecords: ensureArray(u.attendanceRecords),
-                        tayoHistory: ensureArray(u.tayoHistory),
-                        prepFiles: ensureArray(u.prepFiles),
-                        followupHistory: ensureArray(u.followupHistory),
-                        communionRecords: ensureArray(u.communionRecords),
-                        confessionRecords: ensureArray(u.confessionRecords),
-                        promotionHistory: ensureArray(u.promotionHistory),
-                        lastPromotedCycleYear: u.lastPromotedCycleYear ? Number(u.lastPromotedCycleYear) : 0,
-                        graduated: Boolean(u.graduated || normalizeGrade(u.grade) === GRADUATED_GRADE),
-                        graduatedYear: u.graduatedYear ? Number(u.graduatedYear) : null
-                    }));
-                }
-            } catch (e) {
-                console.error('refreshUsersFromCloud error:', e);
-            }
+        function newSyncRev() {
+            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
         }
 
-        function saveState() {
-            state = normalizeState(state);
-            const cleanState = JSON.parse(JSON.stringify(state));
+        function withTimeout(promise, ms) {
+            let timer = null;
+            const guard = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('timeout')), ms);
+            });
+            return Promise.race([promise, guard]).finally(() => clearTimeout(timer));
+        }
+
+        function cacheLocalState() {
             try {
-                localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(cleanState));
+                localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(JSON.parse(JSON.stringify(state))));
             } catch (e) {
                 try {
-                    const slimState = JSON.parse(JSON.stringify(cleanState));
-                    if (Array.isArray(slimState.users)) {
-                        slimState.users = slimState.users.map(u => ({
+                    const slim = JSON.parse(JSON.stringify(state));
+                    if (Array.isArray(slim.users)) {
+                        slim.users = slim.users.map(u => ({
                             ...u,
                             avatar: '',
                             prepFiles: ensureArray(u.prepFiles).map(p => ({ ...p, dataUrl: '' }))
                         }));
                     }
-                    localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(slimState));
+                    localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(slim));
                 } catch (e2) {}
             }
+        }
+
+        function stripSyncRev(data) {
+            if (!data || typeof data !== 'object') return data;
+            const copy = { ...data };
+            delete copy._rev;
+            return copy;
+        }
+
+        function updateSyncBadge(extra) {
+            const badge = document.getElementById('cloudStatusBadge');
+            if (!badge) return;
+            let text;
+            if (!isCloudConnected) {
+                text = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
+            } else if (!cloudStateKnown) {
+                text = '⏳ جاري الاتصال بالسحابة...';
+            } else if (!cloudOnline) {
+                text = syncPending
+                    ? '📴 أوفلاين — التعديلات محفوظة على الجهاز وهترفع لما النت يرجع'
+                    : '📴 أوفلاين — بتعرض آخر نسخة محفوظة على الجهاز';
+            } else if (syncPending) {
+                text = '⏳ جاري رفع التعديلات المحفوظة على الجهاز...';
+            } else if (!isCloudDataLoaded) {
+                text = '⏳ جاري تحميل البيانات من السحابة...';
+            } else {
+                text = '🟢 متصل بالسحابة (الحسابات والتعديلات محفوظة للجميع)';
+            }
+            badge.innerHTML = extra ? `${text} — ${extra}` : text;
+        }
+
+        // يعرض نسخة السحابة على الشاشة (بدون ما يلمس التعديلات المعلّقة)
+        function applyCloudSnapshot(cloudData) {
+            state = normalizeState(stripSyncRev(cloudData));
+            cacheLocalState();
+            if (currentUser) {
+                const freshUser = state.users.find(u => String(u.id) === String(currentUser.id));
+                if (freshUser) {
+                    currentUser = freshUser;
+                } else {
+                    logout();
+                    showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
+                }
+            } else {
+                tryRestoreSavedSession();
+            }
+            if (currentUser) {
+                const promoRes = checkAndRunAnnualPromotion();
+                if (!promoRes || !promoRes.ran) renderAll();
+            } else {
+                renderAll();
+            }
+        }
+
+        // تحديث هادي للبيانات من السحابة، بيتعمل بس لو مفيش تعديلات معلّقة على الجهاز
+        function adoptCloudQuietly(cloudData) {
+            if (!cloudData || syncPending) return;
+            syncLastRev = cloudData._rev || null;
+            saveSyncMeta();
+            state = normalizeState(stripSyncRev(cloudData));
+            cacheLocalState();
+        }
+
+        async function readRemoteRev() {
+            const snap = await withTimeout(db.ref(`${CLOUD_MASTER_PATH}/_rev`).once('value'), 8000);
+            return snap.val() || null;
+        }
+
+        async function writeLocalToCloud() {
+            const seq = localSaveSeq;
+            const rev = newSyncRev();
+            syncPushedRev = rev;
+            const payload = JSON.parse(JSON.stringify(normalizeState(state)));
+            payload._rev = rev;
+            await withTimeout(db.ref(CLOUD_MASTER_PATH).set(payload), 15000);
+            syncLastRev = rev;
+            if (seq === localSaveSeq) syncPending = false;
+            saveSyncMeta();
+            return true;
+        }
+
+        async function handleCloudConflict(remoteRev) {
+            const keepMine = confirm(
+                'في تعديلات جديدة على السحابة من جهاز آخر، وعندك على هذا الجهاز تعديلات لسه متترفعتش.\n\n' +
+                'اضغط "موافق" لرفع تعديلات هذا الجهاز فوق نسخة السحابة (ممكن تختفي التعديلات الجديدة اللي من الجهاز الآخر).\n' +
+                'اضغط "إلغاء" لاستخدام نسخة السحابة (تعديلات هذا الجهاز اللي لسه متترفعتش هتتمسح).'
+            );
+            if (keepMine) return writeLocalToCloud();
+            const snap = await withTimeout(db.ref(CLOUD_MASTER_PATH).once('value'), 15000);
+            const cloudData = snap.val();
+            syncPending = false;
+            syncLastRev = (cloudData && cloudData._rev) || remoteRev || null;
+            saveSyncMeta();
+            if (cloudData) applyCloudSnapshot(cloudData);
+            return true;
+        }
+
+        // الدالة الوحيدة اللي بترفع للسحابة. بتتأكد الأول إن السحابة مش اتغيرت من جهاز تاني.
+        async function pushLocalToCloud() {
+            if (!db || !isCloudConnected || !cloudOnline || !isCloudDataLoaded) return false;
+            if (!syncPending) return true;
+            if (syncPushInFlight) { syncPushQueued = true; return false; }
+            syncPushInFlight = true;
+            let ok = false;
+            try {
+                const remoteRev = await readRemoteRev();
+                if (remoteRev && remoteRev !== syncLastRev && remoteRev !== syncPushedRev) {
+                    ok = await handleCloudConflict(remoteRev);
+                } else {
+                    ok = await writeLocalToCloud();
+                }
+            } catch (e) {
+                console.warn('Cloud sync not confirmed yet:', e && e.message);
+                ok = false;
+                scheduleSyncRetry();
+            } finally {
+                syncPushInFlight = false;
+            }
+            updateSyncBadge();
+            if (syncPushQueued) {
+                syncPushQueued = false;
+                pushLocalToCloud().catch(() => {});
+            }
+            return ok;
+        }
+
+        function scheduleSyncRetry() {
+            if (syncRetryTimer || !syncPending) return;
+            syncRetryTimer = setTimeout(() => {
+                syncRetryTimer = null;
+                if (syncPending) pushLocalToCloud().catch(() => {});
+            }, 30000);
+        }
+
+        // لما السحابة تتغير أو النت يرجع
+        async function reconcileWithCloud(cloudData) {
+            if (!cloudData) {
+                if (syncPending) return pushLocalToCloud();
+                if (!currentUser) tryRestoreSavedSession();
+                const badge = document.getElementById('cloudStatusBadge');
+                if (badge) badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
+                return;
+            }
+            if (syncPending) {
+                // صدى كتابتنا نفسها: مستنيين تأكيد الرفع بس، مش محتاجين نرفع تاني
+                if (cloudData._rev && cloudData._rev === syncPushedRev) return;
+                return pushLocalToCloud();
+            }
+            syncLastRev = cloudData._rev || null;
+            saveSyncMeta();
+            applyCloudSnapshot(cloudData);
+            updateSyncBadge();
+        }
+
+        function startCloudListeners() {
+            db.ref('.info/connected').on('value', (snap) => {
+                const wasOnline = cloudOnline;
+                cloudStateKnown = true;
+                cloudOnline = snap.val() === true;
+                updateSyncBadge();
+                if (cloudOnline && !wasOnline && isCloudDataLoaded && syncPending) {
+                    pushLocalToCloud().catch(e => console.warn('Reconnect push failed:', e));
+                }
+            });
+
+            db.ref(CLOUD_MASTER_PATH).on('value', (snap) => {
+                isCloudDataLoaded = true;
+                reconcileWithCloud(snap.val()).catch(e => console.error('Cloud sync error:', e));
+            }, (err) => {
+                console.error('Firebase read error:', err);
+                const badge = document.getElementById('cloudStatusBadge');
+                if (badge) badge.innerHTML = '🔴 تعذر قراءة البيانات: ' + (err && err.code ? err.code : 'راجع صلاحيات Firebase');
+            });
+        }
+
+        function initFirebaseSync() {
+            loadSyncMeta();
+            const badge = document.getElementById('cloudStatusBadge');
+            try {
+                const cached = localStorage.getItem(LOCAL_STATE_KEY);
+                if (cached) {
+                    state = normalizeState(JSON.parse(cached));
+                    if (!tryRestoreSavedSession()) renderAll();
+                    if (badge) badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
+                }
+            } catch (cacheError) { console.warn('Local cache unavailable:', cacheError); }
+
+            if (typeof firebase !== 'undefined' && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("PASTE_YOUR")) {
+                try {
+                    firebase.initializeApp(firebaseConfig);
+                    db = firebase.database();
+                    isCloudConnected = true;
+                    updateSyncBadge();
+                    startCloudListeners();
+                } catch (e) {
+                    if (badge) badge.innerHTML = '🔴 خطأ في الاتصال بقاعدة البيانات';
+                }
+            } else {
+                isCloudDataLoaded = true;
+                if (!tryRestoreSavedSession()) renderAll();
+                updateSyncBadge();
+            }
+        }
+
+        async function refreshUsersFromCloud() {
+            if (!isCloudConnected || !db || !cloudOnline || syncPending) return;
+            try {
+                const snap = await withTimeout(db.ref(CLOUD_MASTER_PATH).once('value'), 8000);
+                isCloudDataLoaded = true;
+                adoptCloudQuietly(snap.val());
+            } catch (e) {
+                console.error('refreshUsersFromCloud error:', e);
+            }
+        }
+
+        async function ensureCloudLoaded() {
+            if (!isCloudConnected || !db || isCloudDataLoaded || !cloudOnline) return;
+            await refreshUsersFromCloud();
+        }
+
+        function saveState() {
+            state = normalizeState(state);
+            localSaveSeq++;
+            syncPending = true;
+            saveSyncMeta();
+            cacheLocalState();
             renderAll();
             // مزامنة المسودات بعد حفظ أي نموذج: لو النموذج أفرغ الحقول، نحذف المسودة الخاصة بها
             try {
@@ -4336,15 +4533,15 @@
                 });
                 if (draftChanged) writeDraftStore(draftStore);
             } catch (e) {}
-            if (isCloudConnected && db) {
-                return db.ref('thanawyPatriarchsMasterV10').set(cleanState)
-                    .then(() => true)
-                    .catch((err) => {
-                        console.error('Firebase save error:', err);
-                        showToast('⚠️ خطأ في الحفظ السحابي', 'تعذر حفظ التعديلات على السحابة، تأكد من اتصال الإنترنت.');
-                        return false;
-                    });
+            if (isCloudConnected && db && isCloudDataLoaded && cloudOnline) {
+                return pushLocalToCloud().then((ok) => {
+                    if (!ok && !syncPushInFlight && syncPending) {
+                        showToast('⚠️ محفوظ على الجهاز', 'مش قادر أوصل للسحابة دلوقتي، هيترفع تلقائياً لما يتوفر النت.');
+                    }
+                    return true;
+                }).catch(() => true);
             }
+            updateSyncBadge();
             return Promise.resolve(true);
         }
 
@@ -5005,6 +5202,8 @@
         function logout() {
             currentUser = null;
             selectedChatThreadId = null;
+            chatDockOpen = false;
+            activeTabName = 'home';
             try {
                 localStorage.removeItem(SESSION_UID_KEY);
                 localStorage.removeItem(SESSION_TAB_KEY);
@@ -5981,6 +6180,123 @@
             showToast('✅ تم تحديث بياناتك', 'تم حفظ بياناتك الشخصية وصورتك بنجاح.');
         }
 
+        // ================= الإشعارات: عدد الرسائل والأسئلة الجديدة + الشات المطوي =================
+        // "آخر مرة شاف فيها" بتتحفظ على الجهاز ده بس (مش بتتكتب على السحابة) ولكل حساب على حدة.
+        // أول مرة يتفتح فيها الحساب على جهاز، كل اللي موجود بيتعتبر مقروء.
+        function getUnreadEntry() {
+            if (!currentUser) return null;
+            let store = {};
+            try { store = JSON.parse(localStorage.getItem(UNREAD_SEEN_KEY) || '{}') || {}; } catch (e) { store = {}; }
+            const key = String(currentUser.id);
+            const created = !store[key];
+            if (created) {
+                const now = Date.now();
+                store[key] = { init: now, qa: now, chat: {} };
+            }
+            store[key].chat = store[key].chat || {};
+            const x = { store, entry: store[key] };
+            if (created) saveUnreadStore(x);
+            return x;
+        }
+
+        function saveUnreadStore(x) {
+            try { localStorage.setItem(UNREAD_SEEN_KEY, JSON.stringify(x.store)); } catch (e) {}
+        }
+
+        // رقم الرسالة بيبدأ بـ msg_ + وقت الإرسال بالمللي ثانية
+        function messageTimestamp(m) {
+            const match = /^msg_(\d+)_/.exec(String((m && m.id) || ''));
+            return match ? Number(match[1]) : 0;
+        }
+
+        function computeUnread() {
+            const out = { qa: 0, chat: 0, byThread: {} };
+            const x = getUnreadEntry();
+            if (!x) return out;
+            const e = x.entry;
+            const questions = ensureArray(state.secretQuestions);
+            const threads = state.chatThreads || {};
+            if (currentUser.role === 'youth') {
+                out.qa = questions.filter(q => q.answered && Date.parse(q.answeredAt || '') > e.qa).length;
+                const t = threads[currentUser.id];
+                if (t) {
+                    const seen = e.chat[String(t.threadId)] ?? e.init;
+                    const n = ensureArray(t.messages).filter(m => m.senderRole !== 'youth' && messageTimestamp(m) > seen).length;
+                    if (n) { out.byThread[String(t.threadId)] = n; out.chat += n; }
+                }
+            } else {
+                out.qa = questions.filter(q => !q.answered && Number(q.id) > e.qa).length;
+                Object.values(threads)
+                    .filter(t => canStaffAccessChatThread(t, currentUser))
+                    .forEach(t => {
+                        const seen = e.chat[String(t.threadId)] ?? e.init;
+                        const n = ensureArray(t.messages).filter(m => m.senderRole === 'youth' && messageTimestamp(m) > seen).length;
+                        if (n) { out.byThread[String(t.threadId)] = n; out.chat += n; }
+                    });
+            }
+            return out;
+        }
+
+        function markQaSeen() {
+            const x = getUnreadEntry();
+            if (!x) return;
+            x.entry.qa = Date.now();
+            saveUnreadStore(x);
+        }
+
+        function markOpenChatSeen() {
+            if (!currentUser) return;
+            const x = getUnreadEntry();
+            if (!x) return;
+            const threadKey = currentUser.role === 'youth'
+                ? String(currentUser.id)
+                : (selectedChatThreadId ? String(selectedChatThreadId) : '');
+            if (!threadKey) return;
+            x.entry.chat[threadKey] = Date.now();
+            saveUnreadStore(x);
+        }
+
+        function threadUnreadHtml(threadId, isSelected, unreadNow) {
+            const n = (isSelected && chatDockOpen) ? 0 : ((unreadNow && unreadNow.byThread[String(threadId)]) || 0);
+            return n ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black text-center leading-[18px] shrink-0">${n}</span>` : '';
+        }
+
+        function setBadgeEl(el, n) {
+            if (!el) return;
+            el.textContent = n > 99 ? '99+' : String(n);
+            el.classList.toggle('hidden', !n);
+        }
+
+        function updateUnreadBadges() {
+            if (!currentUser) return;
+            // لو الشاشة مفتوحة دلوقتي، اللي بيوصل فيها بيتعتبر مقروء على طول
+            if (activeTabName === 'qa') markQaSeen();
+            if (activeTabName === 'chat' && chatDockOpen) markOpenChatSeen();
+            const u = computeUnread();
+            setBadgeEl(document.getElementById('navBadgeQa'), u.qa);
+            setBadgeEl(document.getElementById('navBadgeChat'), u.chat);
+            setBadgeEl(document.getElementById('chatDockCount'), u.chat);
+            const sub = document.getElementById('chatDockSub');
+            if (sub) {
+                sub.textContent = chatDockOpen
+                    ? 'مفتوح — اضغط لقفله'
+                    : (u.chat > 0 ? `🔔 ${u.chat} رسالة جديدة — اضغط للفتح` : 'مقفول — اضغط للفتح');
+            }
+        }
+
+        function toggleChatDock(forceOpen) {
+            chatDockOpen = typeof forceOpen === 'boolean' ? forceOpen : !chatDockOpen;
+            const wrap = document.getElementById('chatPanelWrap');
+            if (wrap) wrap.classList.toggle('hidden', !chatDockOpen);
+            const chevron = document.getElementById('chatDockChevron');
+            if (chevron) chevron.classList.toggle('rotate-180', chatDockOpen);
+            if (chatDockOpen) {
+                markOpenChatSeen();
+                renderChatSection();
+            }
+            updateUnreadBadges();
+        }
+
         // ================= CHAT SECTION =================
         function canStaffAccessChatThread(thread, user = currentUser) {
             if (!thread || !user || user.role === 'youth') return false;
@@ -6135,6 +6451,7 @@
                 const allThreads = Object.values(state.chatThreads);
                 const visibleThreads = allThreads.filter(t => canStaffAccessChatThread(t, currentUser));
                 const lockedByOthersCount = allThreads.length - visibleThreads.length;
+                const unreadNow = computeUnread();
 
                 const badgeEl = document.getElementById('totalThreadsBadge');
                 if (badgeEl) {
@@ -6181,6 +6498,7 @@
                                     ${statusChip}
                                 </div>
                             </div>
+                            ${threadUnreadHtml(t.threadId, isSelected, unreadNow)}
                             ${needsReply ? `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>` : ''}
                         </button>
                     `;
@@ -6232,6 +6550,7 @@
             try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, threadId); } catch (e) {}
             renderChatSection();
             restoreChatDraft(true);
+            updateUnreadBadges();
         }
 
         function openDeleteChatThreadModal(threadId) {
@@ -6482,6 +6801,7 @@
         }
 
         function switchTab(tabName, btnElement) {
+            activeTabName = tabName;
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.remove('hidden');
@@ -6504,6 +6824,7 @@
             if (tabName === 'chat') {
                 restoreChatDraft(false);
             }
+            updateUnreadBadges();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -8797,6 +9118,7 @@
             renderAttendanceRecorderLog();
             renderYouthTayoLeaderboard();
             renderLeaderYouthFollowup();
+            updateUnreadBadges();
         }
 
         // ================= PWA INSTALL APP CONTROLLER =================
@@ -8888,7 +9210,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
                 });
             }
         }
