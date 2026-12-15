@@ -699,6 +699,179 @@
             color: #fde68a;
             border-color: #fbbf24;
         }
+
+        /* ================= Unread badges + collapsed chat (Facebook-style) ================= */
+        :root { --badge-ring: #ffffff; }
+        body[data-theme="dark"] { --badge-ring: #0e1b30; }
+
+        .nav-ico {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: -8px;
+            right: -11px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 18px;
+            text-align: center;
+            box-shadow: 0 0 0 2px var(--badge-ring);
+            pointer-events: none;
+            animation: badgePop 0.28s ease-out;
+        }
+
+        .nav-badge.is-off { display: none !important; }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .chat-off { display: none !important; }
+
+        .chat-pop {
+            animation: chatPop 0.22s ease-out;
+            transform-origin: bottom center;
+        }
+
+        @keyframes chatPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: none; }
+        }
+
+        /* ----- فقاعات المحادثات (زي الماسنجر) ----- */
+        .cbubble-dock {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 14px;
+            padding: 6px 2px;
+        }
+
+        .cbubble-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            width: 84px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .cbubble {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: #e6b85c;
+            background: linear-gradient(135deg, #1e4287, #08142b);
+            box-shadow: 0 6px 16px rgba(8, 20, 43, 0.35), inset 0 0 0 2px rgba(224, 173, 72, 0.55);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .cbubble-item:hover .cbubble { transform: translateY(-2px) scale(1.04); }
+        .cbubble-item:active .cbubble { transform: scale(0.94); }
+
+        .cbubble-item.is-open .cbubble {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px #e0ad48, 0 8px 20px rgba(8, 20, 43, 0.4);
+        }
+
+        .cbubble-item.has-unread .cbubble { animation: bubbleRing 1.8s ease-in-out infinite; }
+
+        @keyframes bubbleRing {
+            0%, 100% { box-shadow: 0 6px 16px rgba(8, 20, 43, 0.35), inset 0 0 0 2px rgba(224, 173, 72, 0.55), 0 0 0 0 rgba(239, 68, 68, 0); }
+            50% { box-shadow: 0 6px 16px rgba(8, 20, 43, 0.35), inset 0 0 0 2px rgba(224, 173, 72, 0.55), 0 0 0 7px rgba(239, 68, 68, 0.28); }
+        }
+
+        .cbubble-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 2px var(--card-bg);
+            animation: badgePop 0.28s ease-out;
+        }
+
+        .cbubble-dot {
+            position: absolute;
+            bottom: 1px;
+            left: 1px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 2px var(--card-bg);
+        }
+
+        .cbubble-name,
+        .cbubble-sub {
+            max-width: 84px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .cbubble-name { font-size: 11px; font-weight: 800; color: var(--text-main); }
+        .cbubble-sub { font-size: 10px; font-weight: 700; color: var(--text-sub); }
+        .cbubble-item.has-unread .cbubble-sub { color: #ef4444; font-weight: 900; }
+
+        /* ----- نافذة المحادثة العايمة ----- */
+        .chat-float {
+            position: fixed;
+            z-index: 45;
+            left: 8px;
+            right: 8px;
+            bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+            height: min(72vh, 520px);
+            border: 1px solid rgba(200, 150, 62, 0.4);
+            box-shadow: 0 18px 50px rgba(8, 20, 43, 0.35);
+        }
+
+        @media (min-width: 640px) {
+            .chat-float {
+                right: auto;
+                left: 16px;
+                width: 380px;
+                height: min(70vh, 540px);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .chat-float { bottom: 16px; }
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -1043,10 +1216,10 @@
                     <i class="fa-solid fa-music"></i><span>ترانيم</span>
                 </button>
                 <button onclick="switchTab('qa', this)" class="nav-btn">
-                    <i class="fa-solid fa-circle-question"></i><span>سؤال سري</span>
+                    <span class="nav-ico"><i class="fa-solid fa-circle-question"></i><span id="navBadgeQa" class="nav-badge is-off">0</span></span><span>سؤال سري</span>
                 </button>
                 <button onclick="switchTab('chat', this)" class="nav-btn relative">
-                    <i class="fa-solid fa-comments"></i><span>شات سري</span>
+                    <span class="nav-ico"><i class="fa-solid fa-comments"></i><span id="navBadgeChat" class="nav-badge is-off">0</span></span><span>شات سري</span>
                 </button>
                 <button id="navBtnAttendance" onclick="switchTab('attendance', this)" class="nav-btn">
                     <i class="fa-solid fa-clipboard-user"></i><span>الحضور</span>
@@ -1351,6 +1524,7 @@
 
                     <!-- TAB 5: SECRET CHAT -->
                     <section id="tab-chat" class="tab-content hidden space-y-4">
+                        <button id="chatNotifyEnable" type="button" onclick="enableChatNotifications()" class="chat-off w-full rounded-2xl px-4 py-2.5 text-xs font-bold bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-2 text-right"><i class="fa-solid fa-bell text-amber-600"></i><span>فعّل إشعارات الرسائل الجديدة</span><span class="text-[10px] font-normal text-slate-500 mr-auto">تظهر حتى لو الموقع في الخلفية</span></button>
                         <div class="youth-only patriarch-card p-4 rounded-3xl space-y-3">
                             <div class="flex justify-between items-center">
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-shield-halved text-amber-600 ml-1"></i> شات سري خاص مع الخادم</h3>
@@ -1379,13 +1553,27 @@
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-inbox text-amber-600 ml-1"></i> صندوق محادثات المخدومين</h3>
                                 <span id="totalThreadsBadge" class="text-xs bg-blue-100 text-blue-900 font-bold px-2.5 py-0.5 rounded-full">0 محادثات</span>
                             </div>
-                            <p class="text-xs text-slate-500">اضغط على اسم المخدوم أو الكود السري لفتح محادثته. بمجرد أن يبدأ خادم في الرد على محادثة، تُغلق تلقائياً عن باقي الخدام حفاظاً على السرية:</p>
-                            <div id="servantThreadsList" class="flex gap-2 overflow-x-auto pb-1.5 pt-1"></div>
+                            <p class="text-xs text-slate-500">اضغط على فقاعة المخدوم لفتح محادثته. بمجرد أن يبدأ خادم في الرد على محادثة، تُغلق تلقائياً عن باقي الخدام حفاظاً على السرية:</p>
+                            <div id="servantThreadsList" class="cbubble-dock"></div>
                         </div>
 
-                        <div class="patriarch-card rounded-3xl overflow-hidden flex flex-col h-[28rem] lg:h-[34rem]">
-                            <div id="activeChatHeader" class="bg-blue-950 text-amber-100 px-4 py-3 border-b border-amber-400/20 text-xs lg:text-sm font-extrabold flex flex-wrap justify-between items-center gap-2">
+                        <!-- فقاعة المحادثة (المخدوم) — زي فقاعة الماسنجر -->
+                        <div class="youth-only patriarch-card p-4 rounded-3xl space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-comment-dots text-amber-600 ml-1"></i> محادثتك السرية</h3>
+                                <span class="text-[11px] text-slate-400">اضغط على الفقاعة لفتح المحادثة</span>
+                            </div>
+                            <div id="youthBubbleDock" class="cbubble-dock"></div>
+                        </div>
+
+                        <div id="chatWindowCard" class="chat-off chat-float patriarch-card rounded-2xl overflow-hidden flex flex-col">
+                            <div class="bg-blue-950 border-b border-amber-400/20 flex items-stretch">
+                            <div id="activeChatHeader" class="flex-1 min-w-0 text-amber-100 px-4 py-3 text-xs lg:text-sm font-extrabold flex flex-wrap justify-between items-center gap-2">
                                 <span>المحادثة المباشرة</span>
+                            </div>
+                            <button type="button" onclick="closeChatWindow()" title="تصغير المحادثة" aria-label="تصغير المحادثة" class="shrink-0 w-12 flex items-center justify-center text-amber-200 hover:bg-white/10 transition border-r border-white/10">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
                             </div>
                             <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col bg-white/60"></div>
                             <div id="chatDraftBar" class="hidden px-3 pt-2 bg-white border-t border-amber-100">
@@ -2670,6 +2858,8 @@
         let regSelectedRole = 'youth';
         let selectedSegmentId = null;
         let selectedChatThreadId = null;
+        let chatWindowOpen = false;   // الشات مقفول افتراضياً (زي شات الفيس)
+        let currentTabName = 'home';
         let pendingDeleteChatThreadId = null;
         let activeReactionPickerMsgKey = null;
         let selectedTayoYouthId = null;
@@ -4187,293 +4377,138 @@
         let quizScore = parseInt(localStorage.getItem('youth_quiz_score') || '0', 10);
         let answeredQuizzesLocal = JSON.parse(localStorage.getItem('answered_quizzes') || '{}');
 
-        // ================= المزامنة مع السحابة والعمل أوفلاين =================
-        // الجهاز بيعرض آخر نسخة محفوظة عنده (localStorage). أي تعديل بيتحفظ عليه الأول
-        // ويفضل "معلّق" (syncPending) لحد ما يتأكد إنه وصل السحابة. قبل أي رفع بنقارن رقم
-        // مراجعة السحابة برقم آخر مزامنة عندنا: لو اتغير من جهاز تاني بنسأل الأول، ومبنكتبش فوقه بصمت.
-        const CLOUD_MASTER_PATH = 'thanawyPatriarchsMasterV10';
-        const LOCAL_STATE_KEY = 'thanawy_patriarchs_local_state';
-        const SYNC_META_KEY = 'thanawy_patriarchs_sync_meta_v1';
-        let cloudStateKnown = false;  // عرفنا حالة الاتصال ولا لسه
-        let cloudOnline = false;      // متصلين بالسحابة دلوقتي
-        let syncPending = false;      // فيه تعديلات على الجهاز لسه متأكدش إنها وصلت السحابة
-        let syncLastRev = null;       // رقم مراجعة آخر نسخة من السحابة اتفقنا عليها
-        let syncPushedRev = null;     // رقم مراجعة آخر رفع بعتناه
-        let syncPushInFlight = false;
-        let syncPushQueued = false;
-        let localSaveSeq = 0;         // بيزيد مع كل حفظ محلي عشان نعرف لو حصل تعديل أثناء الرفع
-        let syncRetryTimer = null;    // إعادة محاولة لو الرفع ما اتأكدش (النت وقع أثناء الرفع)
-
-        function loadSyncMeta() {
-            try {
-                const m = JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null');
-                if (m) {
-                    syncPending = m.pending === true;
-                    syncLastRev = m.lastRev || null;
-                }
-            } catch (e) {}
-        }
-
-        function saveSyncMeta() {
-            try {
-                localStorage.setItem(SYNC_META_KEY, JSON.stringify({ pending: syncPending, lastRev: syncLastRev }));
-            } catch (e) {}
-        }
-
-        function newSyncRev() {
-            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-        }
-
-        function withTimeout(promise, ms) {
-            let timer = null;
-            const guard = new Promise((_, reject) => {
-                timer = setTimeout(() => reject(new Error('timeout')), ms);
-            });
-            return Promise.race([promise, guard]).finally(() => clearTimeout(timer));
-        }
-
-        function cacheLocalState() {
-            try {
-                localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(JSON.parse(JSON.stringify(state))));
-            } catch (e) {
-                try {
-                    const slim = JSON.parse(JSON.stringify(state));
-                    if (Array.isArray(slim.users)) {
-                        slim.users = slim.users.map(u => ({
-                            ...u,
-                            avatar: '',
-                            prepFiles: ensureArray(u.prepFiles).map(p => ({ ...p, dataUrl: '' }))
-                        }));
-                    }
-                    localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(slim));
-                } catch (e2) {}
-            }
-        }
-
-        function stripSyncRev(data) {
-            if (!data || typeof data !== 'object') return data;
-            const copy = { ...data };
-            delete copy._rev;
-            return copy;
-        }
-
-        function updateSyncBadge(extra) {
-            const badge = document.getElementById('cloudStatusBadge');
-            if (!badge) return;
-            let text;
-            if (!isCloudConnected) {
-                text = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
-            } else if (!cloudStateKnown) {
-                text = '⏳ جاري الاتصال بالسحابة...';
-            } else if (!cloudOnline) {
-                text = syncPending
-                    ? '📴 أوفلاين — التعديلات محفوظة على الجهاز وهترفع لما النت يرجع'
-                    : '📴 أوفلاين — بتعرض آخر نسخة محفوظة على الجهاز';
-            } else if (syncPending) {
-                text = '⏳ جاري رفع التعديلات المحفوظة على الجهاز...';
-            } else if (!isCloudDataLoaded) {
-                text = '⏳ جاري تحميل البيانات من السحابة...';
-            } else {
-                text = '🟢 متصل بالسحابة (الحسابات والتعديلات محفوظة للجميع)';
-            }
-            badge.innerHTML = extra ? `${text} — ${extra}` : text;
-        }
-
-        // يعرض نسخة السحابة على الشاشة (بدون ما يلمس التعديلات المعلّقة)
-        function applyCloudSnapshot(cloudData) {
-            state = normalizeState(stripSyncRev(cloudData));
-            cacheLocalState();
-            if (currentUser) {
-                const freshUser = state.users.find(u => String(u.id) === String(currentUser.id));
-                if (freshUser) {
-                    currentUser = freshUser;
-                } else {
-                    logout();
-                    showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
-                }
-            } else {
-                tryRestoreSavedSession();
-            }
-            if (currentUser) {
-                const promoRes = checkAndRunAnnualPromotion();
-                if (!promoRes || !promoRes.ran) renderAll();
-            } else {
-                renderAll();
-            }
-        }
-
-        // تحديث هادي للبيانات من السحابة، بيتعمل بس لو مفيش تعديلات معلّقة على الجهاز
-        function adoptCloudQuietly(cloudData) {
-            if (!cloudData || syncPending) return;
-            syncLastRev = cloudData._rev || null;
-            saveSyncMeta();
-            state = normalizeState(stripSyncRev(cloudData));
-            cacheLocalState();
-        }
-
-        async function readRemoteRev() {
-            const snap = await withTimeout(db.ref(`${CLOUD_MASTER_PATH}/_rev`).once('value'), 8000);
-            return snap.val() || null;
-        }
-
-        async function writeLocalToCloud() {
-            const seq = localSaveSeq;
-            const rev = newSyncRev();
-            syncPushedRev = rev;
-            const payload = JSON.parse(JSON.stringify(normalizeState(state)));
-            payload._rev = rev;
-            await withTimeout(db.ref(CLOUD_MASTER_PATH).set(payload), 15000);
-            syncLastRev = rev;
-            if (seq === localSaveSeq) syncPending = false;
-            saveSyncMeta();
-            return true;
-        }
-
-        async function handleCloudConflict(remoteRev) {
-            const keepMine = confirm(
-                'في تعديلات جديدة على السحابة من جهاز آخر، وعندك على هذا الجهاز تعديلات لسه متترفعتش.\n\n' +
-                'اضغط "موافق" لرفع تعديلات هذا الجهاز فوق نسخة السحابة (ممكن تختفي التعديلات الجديدة اللي من الجهاز الآخر).\n' +
-                'اضغط "إلغاء" لاستخدام نسخة السحابة (تعديلات هذا الجهاز اللي لسه متترفعتش هتتمسح).'
-            );
-            if (keepMine) return writeLocalToCloud();
-            const snap = await withTimeout(db.ref(CLOUD_MASTER_PATH).once('value'), 15000);
-            const cloudData = snap.val();
-            syncPending = false;
-            syncLastRev = (cloudData && cloudData._rev) || remoteRev || null;
-            saveSyncMeta();
-            if (cloudData) applyCloudSnapshot(cloudData);
-            return true;
-        }
-
-        // الدالة الوحيدة اللي بترفع للسحابة. بتتأكد الأول إن السحابة مش اتغيرت من جهاز تاني.
-        async function pushLocalToCloud() {
-            if (!db || !isCloudConnected || !cloudOnline || !isCloudDataLoaded) return false;
-            if (!syncPending) return true;
-            if (syncPushInFlight) { syncPushQueued = true; return false; }
-            syncPushInFlight = true;
-            let ok = false;
-            try {
-                const remoteRev = await readRemoteRev();
-                if (remoteRev && remoteRev !== syncLastRev && remoteRev !== syncPushedRev) {
-                    ok = await handleCloudConflict(remoteRev);
-                } else {
-                    ok = await writeLocalToCloud();
-                }
-            } catch (e) {
-                console.warn('Cloud sync not confirmed yet:', e && e.message);
-                ok = false;
-                scheduleSyncRetry();
-            } finally {
-                syncPushInFlight = false;
-            }
-            updateSyncBadge();
-            if (syncPushQueued) {
-                syncPushQueued = false;
-                pushLocalToCloud().catch(() => {});
-            }
-            return ok;
-        }
-
-        function scheduleSyncRetry() {
-            if (syncRetryTimer || !syncPending) return;
-            syncRetryTimer = setTimeout(() => {
-                syncRetryTimer = null;
-                if (syncPending) pushLocalToCloud().catch(() => {});
-            }, 30000);
-        }
-
-        // لما السحابة تتغير أو النت يرجع
-        async function reconcileWithCloud(cloudData) {
-            if (!cloudData) {
-                if (syncPending) return pushLocalToCloud();
-                if (!currentUser) tryRestoreSavedSession();
-                const badge = document.getElementById('cloudStatusBadge');
-                if (badge) badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
-                return;
-            }
-            if (syncPending) {
-                // صدى كتابتنا نفسها: مستنيين تأكيد الرفع بس، مش محتاجين نرفع تاني
-                if (cloudData._rev && cloudData._rev === syncPushedRev) return;
-                return pushLocalToCloud();
-            }
-            syncLastRev = cloudData._rev || null;
-            saveSyncMeta();
-            applyCloudSnapshot(cloudData);
-            updateSyncBadge();
-        }
-
-        function startCloudListeners() {
-            db.ref('.info/connected').on('value', (snap) => {
-                const wasOnline = cloudOnline;
-                cloudStateKnown = true;
-                cloudOnline = snap.val() === true;
-                updateSyncBadge();
-                if (cloudOnline && !wasOnline && isCloudDataLoaded && syncPending) {
-                    pushLocalToCloud().catch(e => console.warn('Reconnect push failed:', e));
-                }
-            });
-
-            db.ref(CLOUD_MASTER_PATH).on('value', (snap) => {
-                isCloudDataLoaded = true;
-                reconcileWithCloud(snap.val()).catch(e => console.error('Cloud sync error:', e));
-            }, (err) => {
-                console.error('Firebase read error:', err);
-                const badge = document.getElementById('cloudStatusBadge');
-                if (badge) badge.innerHTML = '🔴 تعذر قراءة البيانات: ' + (err && err.code ? err.code : 'راجع صلاحيات Firebase');
-            });
-        }
-
         function initFirebaseSync() {
-            loadSyncMeta();
             const badge = document.getElementById('cloudStatusBadge');
             try {
-                const cached = localStorage.getItem(LOCAL_STATE_KEY);
+                const cached = localStorage.getItem('thanawy_patriarchs_local_state');
                 if (cached) {
                     state = normalizeState(JSON.parse(cached));
-                    if (!tryRestoreSavedSession()) renderAll();
-                    if (badge) badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
+                    if (!tryRestoreSavedSession()) {
+                        renderAll();
+                    }
+                    badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
                 }
             } catch (cacheError) { console.warn('Local cache unavailable:', cacheError); }
-
             if (typeof firebase !== 'undefined' && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("PASTE_YOUR")) {
                 try {
                     firebase.initializeApp(firebaseConfig);
                     db = firebase.database();
                     isCloudConnected = true;
-                    updateSyncBadge();
-                    startCloudListeners();
+                    badge.innerHTML = '⏳ جاري تحميل البيانات من السحابة...';
+
+                    db.ref('thanawyPatriarchsMasterV10').on('value', (snap) => {
+                        const cloudData = snap.val();
+                        isCloudDataLoaded = true;
+                        badge.innerHTML = '🟢 متصل بالسحابة (الحسابات والتعديلات محفوظة للجميع)';
+                        if (cloudData) {
+                            state = normalizeState(cloudData);
+                            if (currentUser) {
+                                const freshUser = state.users.find(u => String(u.id) === String(currentUser.id));
+                                if (freshUser) {
+                                    currentUser = freshUser;
+                                } else {
+                                    logout();
+                                    showToast('تنبيه', 'تم حذف هذا الحساب من قِبل إدارة الخدمة.');
+                                }
+                            } else {
+                                tryRestoreSavedSession();
+                            }
+                            if (currentUser) {
+                                const promoRes = checkAndRunAnnualPromotion();
+                                if (!promoRes || !promoRes.ran) renderAll();
+                            } else {
+                                renderAll();
+                            }
+                        } else {
+                            badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
+                            if (!currentUser) tryRestoreSavedSession();
+                        }
+                    }, (err) => {
+                        console.error('Firebase read error:', err);
+                        badge.innerHTML = '🔴 تعذر قراءة البيانات: ' + (err && err.code ? err.code : 'راجع صلاحيات Firebase');
+                    });
                 } catch (e) {
-                    if (badge) badge.innerHTML = '🔴 خطأ في الاتصال بقاعدة البيانات';
+                    badge.innerHTML = '🔴 خطأ في الاتصال بقاعدة البيانات';
                 }
             } else {
+                try {
+                    const cached = localStorage.getItem('thanawy_patriarchs_local_state');
+                    if (cached) state = normalizeState(JSON.parse(cached));
+                } catch (e) {}
                 isCloudDataLoaded = true;
-                if (!tryRestoreSavedSession()) renderAll();
-                updateSyncBadge();
+                badge.innerHTML = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
+                if (!tryRestoreSavedSession()) {
+                    renderAll();
+                }
+            }
+        }
+
+        async function ensureCloudLoaded() {
+            if (!isCloudConnected || !db || isCloudDataLoaded) return;
+            try {
+                const snap = await db.ref('thanawyPatriarchsMasterV10').once('value');
+                const cloudData = snap.val();
+                if (cloudData) {
+                    state = normalizeState(cloudData);
+                }
+                isCloudDataLoaded = true;
+            } catch (e) {
+                console.error('ensureCloudLoaded error:', e);
             }
         }
 
         async function refreshUsersFromCloud() {
-            if (!isCloudConnected || !db || !cloudOnline || syncPending) return;
+            if (!isCloudConnected || !db) return;
             try {
-                const snap = await withTimeout(db.ref(CLOUD_MASTER_PATH).once('value'), 8000);
-                isCloudDataLoaded = true;
-                adoptCloudQuietly(snap.val());
+                if (!isCloudDataLoaded) {
+                    await ensureCloudLoaded();
+                    return;
+                }
+                const snap = await db.ref('thanawyPatriarchsMasterV10/users').once('value');
+                const cloudUsers = snap.val();
+                if (cloudUsers) {
+                    state.users = ensureArray(cloudUsers).map(u => ({
+                        ...u,
+                        phone: u.phone ? normalizePhone(u.phone) : '',
+                        stage: u.role === 'servant' ? (u.stage === 'كل المراحل' ? 'كل المراحل' : (normalizeGrade(u.stage) || '')) : (u.stage || ''),
+                        classId: u.classId ? String(u.classId) : '',
+                        avatar: u.avatar || '',
+                        attendanceDates: ensureArray(u.attendanceDates),
+                        attendanceRecords: ensureArray(u.attendanceRecords),
+                        tayoHistory: ensureArray(u.tayoHistory),
+                        prepFiles: ensureArray(u.prepFiles),
+                        followupHistory: ensureArray(u.followupHistory),
+                        communionRecords: ensureArray(u.communionRecords),
+                        confessionRecords: ensureArray(u.confessionRecords),
+                        promotionHistory: ensureArray(u.promotionHistory),
+                        lastPromotedCycleYear: u.lastPromotedCycleYear ? Number(u.lastPromotedCycleYear) : 0,
+                        graduated: Boolean(u.graduated || normalizeGrade(u.grade) === GRADUATED_GRADE),
+                        graduatedYear: u.graduatedYear ? Number(u.graduatedYear) : null
+                    }));
+                }
             } catch (e) {
                 console.error('refreshUsersFromCloud error:', e);
             }
         }
 
-        async function ensureCloudLoaded() {
-            if (!isCloudConnected || !db || isCloudDataLoaded || !cloudOnline) return;
-            await refreshUsersFromCloud();
-        }
-
         function saveState() {
             state = normalizeState(state);
-            localSaveSeq++;
-            syncPending = true;
-            saveSyncMeta();
-            cacheLocalState();
+            const cleanState = JSON.parse(JSON.stringify(state));
+            try {
+                localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(cleanState));
+            } catch (e) {
+                try {
+                    const slimState = JSON.parse(JSON.stringify(cleanState));
+                    if (Array.isArray(slimState.users)) {
+                        slimState.users = slimState.users.map(u => ({
+                            ...u,
+                            avatar: '',
+                            prepFiles: ensureArray(u.prepFiles).map(p => ({ ...p, dataUrl: '' }))
+                        }));
+                    }
+                    localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(slimState));
+                } catch (e2) {}
+            }
             renderAll();
             // مزامنة المسودات بعد حفظ أي نموذج: لو النموذج أفرغ الحقول، نحذف المسودة الخاصة بها
             try {
@@ -4491,15 +4526,15 @@
                 });
                 if (draftChanged) writeDraftStore(draftStore);
             } catch (e) {}
-            if (isCloudConnected && db && isCloudDataLoaded && cloudOnline) {
-                return pushLocalToCloud().then((ok) => {
-                    if (!ok && !syncPushInFlight && syncPending) {
-                        showToast('⚠️ محفوظ على الجهاز', 'مش قادر أوصل للسحابة دلوقتي، هيترفع تلقائياً لما يتوفر النت.');
-                    }
-                    return true;
-                }).catch(() => true);
+            if (isCloudConnected && db) {
+                return db.ref('thanawyPatriarchsMasterV10').set(cleanState)
+                    .then(() => true)
+                    .catch((err) => {
+                        console.error('Firebase save error:', err);
+                        showToast('⚠️ خطأ في الحفظ السحابي', 'تعذر حفظ التعديلات على السحابة، تأكد من اتصال الإنترنت.');
+                        return false;
+                    });
             }
-            updateSyncBadge();
             return Promise.resolve(true);
         }
 
@@ -5108,6 +5143,8 @@
 
         function completeLogin(user, opts = {}) {
             currentUser = user;
+            chatNotifyKnown = null;
+            chatWindowOpen = false;
             try { localStorage.setItem(SESSION_UID_KEY, String(user.id)); } catch (e) {}
             document.getElementById('authScreen').classList.add('hidden');
 
@@ -5160,6 +5197,12 @@
         function logout() {
             currentUser = null;
             selectedChatThreadId = null;
+            chatWindowOpen = false;
+            chatNotifyKnown = null;
+            currentTabName = 'home';
+            setNavBadge('navBadgeQa', 0);
+            setNavBadge('navBadgeChat', 0);
+            syncAppIconBadge(0);
             try {
                 localStorage.removeItem(SESSION_UID_KEY);
                 localStorage.removeItem(SESSION_TAB_KEY);
@@ -6255,12 +6298,18 @@
             if (!currentUser) return;
             if (!state.chatThreads) state.chatThreads = {};
 
+            const winCard = document.getElementById('chatWindowCard');
+            const unreadStore = loadUnreadStore();
+            if (winCard) winCard.classList.toggle('chat-off', !chatWindowOpen);
+            refreshChatNotifyButton();
+
             const messagesBox = document.getElementById('chatMessagesBox');
             const header = document.getElementById('activeChatHeader');
             const chatInput = document.getElementById('chatInput');
 
             if (currentUser.role === 'youth') {
                 const myThread = state.chatThreads[currentUser.id];
+                renderYouthBubble(myThread, unreadStore);
                 const recipientSelect = document.getElementById('youthChatRecipient');
                 if (recipientSelect) [...recipientSelect.options].forEach(o => { if (o.value === 'أبونا كاهن الخدمة') o.remove(); });
                 const mode = document.getElementById('youthChatIdentityMode').value;
@@ -6298,6 +6347,8 @@
                 const listContainer = document.getElementById('servantThreadsList');
 
                 if (visibleThreads.length === 0) {
+                    chatWindowOpen = false;
+                    if (winCard) winCard.classList.add('chat-off');
                     selectedChatThreadId = null;
                     listContainer.innerHTML = lockedByOthersCount > 0
                         ? `<span class="text-xs text-slate-500"><i class="fa-solid fa-lock text-amber-600 ml-1"></i> لا توجد محادثات مفتوحة لك حالياً (المحادثات الأخرى مغلقة مع الخدام الذين بدأوا الرد عليها).</span>`
@@ -6314,29 +6365,33 @@
                 }
 
                 if (!selectedChatThreadId || !state.chatThreads[selectedChatThreadId] || !canStaffAccessChatThread(state.chatThreads[selectedChatThreadId], currentUser)) {
+                    if (chatWindowOpen) {
+                        // المحادثة المفتوحة اتقفلت مع خادم تاني: نقفل النافذة بدل ما نفتح محادثة مختلفة فجأة
+                        chatWindowOpen = false;
+                        if (winCard) winCard.classList.add('chat-off');
+                    }
                     selectedChatThreadId = visibleThreads[0].threadId;
                     try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, selectedChatThreadId); } catch (e) {}
                 }
 
-                listContainer.innerHTML = visibleThreads.map(t => {
-                    const isSelected = String(t.threadId) === String(selectedChatThreadId);
+                listContainer.innerHTML = visibleThreads.slice().sort((a, b) => getThreadUnreadCount(b, unreadStore) - getThreadUnreadCount(a, unreadStore)).map(t => {
+                    const isOpen = chatWindowOpen && String(t.threadId) === String(selectedChatThreadId);
                     const msgs = ensureArray(t.messages);
                     const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
                     const needsReply = lastMsg && lastMsg.senderRole === 'youth';
+                    const unread = getThreadUnreadCount(t, unreadStore);
                     const isClaimedByMe = Boolean(t.claimedById && String(t.claimedById) === String(currentUser.id));
-                    const statusChip = isClaimedByMe
-                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800'}"><i class="fa-solid fa-lock text-[9px]"></i> خاص بك</span>`
-                        : `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-amber-400/25 text-amber-200' : 'bg-amber-100 text-amber-800'}"><i class="fa-solid fa-circle-dot text-[9px]"></i> متاحة للرد</span>`;
+                    const nameStr = String(t.displayName || '');
+                    const avatarInner = (!nameStr || nameStr.startsWith('كود سري'))
+                        ? '<i class="fa-solid fa-user-secret"></i>'
+                        : escapeHtml(nameStr.trim().charAt(0));
+                    const sub = unread > 0 ? 'رسالة جديدة' : (isClaimedByMe ? '🔒 خاصة بك' : (needsReply ? 'بانتظار ردك' : 'متاحة للرد'));
+                    const badgeHtml = unread > 0 ? `<span class="cbubble-badge">${unread > 99 ? '99+' : unread}</span>` : '';
                     return `
-                        <button type="button" onclick="selectServantThread('${escapeHtml(t.threadId)}')" class="shrink-0 px-3.5 py-2.5 rounded-xl border text-right transition flex items-center gap-2 ${isSelected ? 'coptic-gradient text-white border-blue-900 shadow' : 'bg-slate-50 text-slate-700 border-slate-200'}">
-                            <div class="space-y-0.5">
-                                <p class="text-xs font-extrabold">${escapeHtml(t.displayName)}</p>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] ${isSelected ? 'text-amber-300' : 'text-slate-400'}">إلى: ${escapeHtml(t.recipient)}</span>
-                                    ${statusChip}
-                                </div>
-                            </div>
-                            ${needsReply ? `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>` : ''}
+                        <button type="button" onclick="selectServantThread('${escapeHtml(t.threadId)}')" title="${escapeHtml(nameStr)}" aria-label="محادثة ${escapeHtml(nameStr)}" class="cbubble-item ${isOpen ? 'is-open' : ''} ${unread > 0 ? 'has-unread' : ''}">
+                            <span class="cbubble">${avatarInner}${badgeHtml}</span>
+                            <span class="cbubble-name">${escapeHtml(nameStr)}</span>
+                            <span class="cbubble-sub">${sub}</span>
                         </button>
                     `;
                 }).join('');
@@ -6381,12 +6436,19 @@
                 renderChatSection();
                 return;
             }
+            if (chatWindowOpen && String(selectedChatThreadId) === String(threadId)) {
+                closeChatWindow();
+                return;
+            }
             flushAllDraftsToStorage();
             selectedChatThreadId = threadId;
+            chatWindowOpen = true;
             activeReactionPickerMsgKey = null;
             try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, threadId); } catch (e) {}
             renderChatSection();
             restoreChatDraft(true);
+            chatWindowAfterOpen();
+            updateUnreadBadges();
         }
 
         function openDeleteChatThreadModal(threadId) {
@@ -6537,6 +6599,324 @@
             saveState();
         }
 
+        // ================= UNREAD BADGES (سؤال سري + شات سري) =================
+        // العدّادات بتتحسب لكل مستخدم على جهازه: اللي اتشاف قبل كده بيتسجّل في localStorage
+        const UNREAD_STORE_PREFIX = 'thanawy_patriarchs_unread_v1_';
+
+        function unreadStoreKey() {
+            return currentUser ? UNREAD_STORE_PREFIX + String(currentUser.id) : '';
+        }
+
+        function loadUnreadStore() {
+            const key = unreadStoreKey();
+            if (!key) return null;
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                parsed.q = Array.isArray(parsed.q) ? parsed.q.map(String) : [];
+                parsed.c = (parsed.c && typeof parsed.c === 'object') ? parsed.c : {};
+                return parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveUnreadStore(store) {
+            const key = unreadStoreKey();
+            if (!key) return;
+            try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) {}
+        }
+
+        // المخدوم يهمه الأسئلة اللي اتجاوب عليها، والخادم يهمه الأسئلة اللي لسه مستنية رد
+        function getRelevantQuestionIds() {
+            if (!currentUser) return [];
+            const isYouth = currentUser.role === 'youth';
+            return ensureArray(state.secretQuestions)
+                .filter(q => q && (isYouth ? q.answered : !q.answered))
+                .map(q => String(q.id));
+        }
+
+        function buildBaselineUnreadStore() {
+            const store = { v: 1, q: getRelevantQuestionIds(), c: {} };
+            Object.values(state.chatThreads || {}).forEach(t => {
+                const msgs = ensureArray(t && t.messages);
+                if (msgs.length) store.c[String(t.threadId)] = String(msgs[msgs.length - 1].id);
+            });
+            return store;
+        }
+
+        function unreadInThread(thread, store) {
+            if (!thread || !currentUser || !store) return 0;
+            const msgs = ensureArray(thread.messages);
+            const lastSeen = store.c ? store.c[String(thread.threadId)] : '';
+            let start = 0;
+            if (lastSeen) {
+                const idx = msgs.findIndex(m => String(m.id) === String(lastSeen));
+                start = idx >= 0 ? idx + 1 : 0;
+            }
+            const isYouth = currentUser.role === 'youth';
+            return msgs.slice(start).filter(m => isYouth ? m.senderRole !== 'youth' : m.senderRole === 'youth').length;
+        }
+
+        function isChatThreadBeingViewed(threadId) {
+            if (!currentUser || currentTabName !== 'chat' || !chatWindowOpen || document.hidden) return false;
+            if (currentUser.role === 'youth') return String(threadId) === String(currentUser.id);
+            return String(threadId) === String(selectedChatThreadId);
+        }
+
+        function getThreadUnreadCount(thread, store) {
+            if (!thread || !currentUser || !store) return 0;
+            if (isChatThreadBeingViewed(thread.threadId)) return 0;
+            if (currentUser.role !== 'youth' && !canStaffAccessChatThread(thread, currentUser)) return 0;
+            return unreadInThread(thread, store);
+        }
+
+        function markQuestionsSeen(store) {
+            const relevant = getRelevantQuestionIds();
+            const existing = new Set(ensureArray(state.secretQuestions).map(q => String(q.id)));
+            const seen = new Set(store.q.filter(id => existing.has(id)));
+            let changed = seen.size !== store.q.length;
+            relevant.forEach(id => {
+                if (!seen.has(id)) { seen.add(id); changed = true; }
+            });
+            if (changed) store.q = Array.from(seen);
+            return changed;
+        }
+
+        function markOpenChatThreadSeen(store) {
+            const tid = currentUser.role === 'youth'
+                ? String(currentUser.id)
+                : (selectedChatThreadId ? String(selectedChatThreadId) : '');
+            if (!tid) return false;
+            const thread = state.chatThreads && state.chatThreads[tid];
+            const msgs = ensureArray(thread && thread.messages);
+            if (!msgs.length) return false;
+            const lastId = String(msgs[msgs.length - 1].id);
+            if (store.c[tid] === lastId) return false;
+            store.c[tid] = lastId;
+            return true;
+        }
+
+        function setNavBadge(id, count) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (count > 0) {
+                el.textContent = count > 99 ? '99+' : String(count);
+                el.classList.remove('is-off');
+            } else {
+                el.classList.add('is-off');
+            }
+        }
+
+        function syncAppIconBadge(total) {
+            try {
+                if (total > 0 && navigator.setAppBadge) {
+                    Promise.resolve(navigator.setAppBadge(total)).catch(() => {});
+                } else if (navigator.clearAppBadge) {
+                    Promise.resolve(navigator.clearAppBadge()).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function updateUnreadBadges() {
+            if (!currentUser) {
+                setNavBadge('navBadgeQa', 0);
+                setNavBadge('navBadgeChat', 0);
+                return;
+            }
+            let store = loadUnreadStore();
+            if (!store) {
+                // أول مرة على الجهاز: نعتبر الموجود حالياً متشاف، ونعدّ اللي بيوصل بعد كده فقط
+                if (!isCloudDataLoaded) {
+                    setNavBadge('navBadgeQa', 0);
+                    setNavBadge('navBadgeChat', 0);
+                    return;
+                }
+                store = buildBaselineUnreadStore();
+                saveUnreadStore(store);
+            }
+
+            const pageVisible = !document.hidden;
+            let changed = false;
+            if (pageVisible && currentTabName === 'qa') changed = markQuestionsSeen(store) || changed;
+            if (pageVisible && currentTabName === 'chat' && chatWindowOpen) changed = markOpenChatThreadSeen(store) || changed;
+            if (changed) saveUnreadStore(store);
+
+            const seenQ = new Set(store.q);
+            const qCount = getRelevantQuestionIds().filter(id => !seenQ.has(id)).length;
+
+            let cCount = 0;
+            Object.values(state.chatThreads || {}).forEach(t => {
+                if (!t) return;
+                if (currentUser.role === 'youth') {
+                    if (String(t.threadId) !== String(currentUser.id)) return;
+                } else if (!canStaffAccessChatThread(t, currentUser)) {
+                    return;
+                }
+                cCount += unreadInThread(t, store);
+            });
+
+            setNavBadge('navBadgeQa', qCount);
+            setNavBadge('navBadgeChat', cCount);
+            syncAppIconBadge(qCount + cCount);
+        }
+
+        function renderYouthBubble(myThread, store) {
+            const dock = document.getElementById('youthBubbleDock');
+            if (!dock) return;
+            const unread = getThreadUnreadCount(myThread, store);
+            const hasMsgs = ensureArray(myThread && myThread.messages).length > 0;
+            const recipient = (myThread && myThread.recipient) ? myThread.recipient : 'الخادم';
+            const sub = unread > 0
+                ? 'رسالة جديدة'
+                : (myThread && myThread.claimedById ? '🔒 سرية ومغلقة' : (hasMsgs ? 'بانتظار الرد' : 'ابدأ محادثة'));
+            const badgeHtml = unread > 0 ? `<span class="cbubble-badge">${unread > 99 ? '99+' : unread}</span>` : '';
+            dock.innerHTML = `
+                <button type="button" onclick="toggleYouthChat()" aria-label="محادثتك السرية مع ${escapeHtml(recipient)}" class="cbubble-item ${chatWindowOpen ? 'is-open' : ''} ${unread > 0 ? 'has-unread' : ''}">
+                    <span class="cbubble"><i class="fa-solid fa-user-shield"></i>${badgeHtml}<span class="cbubble-dot"></span></span>
+                    <span class="cbubble-name">${escapeHtml(recipient)}</span>
+                    <span class="cbubble-sub">${sub}</span>
+                </button>
+            `;
+        }
+
+        function toggleYouthChat() {
+            if (chatWindowOpen) closeChatWindow(); else openChatWindow();
+        }
+
+        function chatWindowAfterOpen() {
+            const card = document.getElementById('chatWindowCard');
+            if (card) {
+                card.classList.remove('chat-pop');
+                void card.offsetWidth;
+                card.classList.add('chat-pop');
+            }
+            const box = document.getElementById('chatMessagesBox');
+            if (box) box.scrollTop = box.scrollHeight;
+            const input = document.getElementById('chatInput');
+            const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            if (input && !input.disabled && !isTouch) input.focus();
+        }
+
+        // فتح الشات للمخدوم (الخادم بيفتح من قايمة المحادثات عن طريق selectServantThread)
+        function openChatWindow() {
+            if (!currentUser) return;
+            chatWindowOpen = true;
+            renderChatSection();
+            chatWindowAfterOpen();
+            updateUnreadBadges();
+        }
+
+        function closeChatWindow() {
+            flushAllDraftsToStorage();
+            chatWindowOpen = false;
+            activeReactionPickerMsgKey = null;
+            renderChatSection();
+            updateUnreadBadges();
+        }
+
+                // ================= إشعارات الرسايل الجديدة =================
+        // الإشعار مفيهوش نص الرسالة ولا اسم الخادم: المخدوم بيوصله "وصلك رد" فقط،
+        // والخادم بيشوف اسم المحادثة زي ما المخدوم اختاره (كود سري أو اسمه الحقيقي) من غير أي بيانات تانية.
+        let chatNotifyKnown = null;   // آخر رسالة معروفة لكل محادثة (في الذاكرة بس)
+
+        function snapshotChatLastIds() {
+            const snap = {};
+            Object.values(state.chatThreads || {}).forEach(t => {
+                const msgs = ensureArray(t && t.messages);
+                if (t && msgs.length) snap[String(t.threadId)] = String(msgs[msgs.length - 1].id);
+            });
+            return snap;
+        }
+
+        function detectIncomingChatMessages() {
+            if (!currentUser || !isCloudDataLoaded) return;
+            if (!chatNotifyKnown) {
+                chatNotifyKnown = snapshotChatLastIds();
+                return;
+            }
+            const isYouth = currentUser.role === 'youth';
+            Object.values(state.chatThreads || {}).forEach(t => {
+                if (!t) return;
+                const tid = String(t.threadId);
+                if (isYouth ? tid !== String(currentUser.id) : !canStaffAccessChatThread(t, currentUser)) return;
+                const msgs = ensureArray(t.messages);
+                if (!msgs.length) return;
+                const lastId = String(msgs[msgs.length - 1].id);
+                const known = chatNotifyKnown[tid];
+                if (known === lastId) return;
+                let start = 0;
+                if (known) {
+                    const idx = msgs.findIndex(m => String(m.id) === known);
+                    start = idx >= 0 ? idx + 1 : 0;
+                }
+                chatNotifyKnown[tid] = lastId;
+                const incoming = msgs.slice(start).filter(m => isYouth ? m.senderRole !== 'youth' : m.senderRole === 'youth');
+                if (!incoming.length) return;
+                if (isChatThreadBeingViewed(tid)) return;
+                notifyIncomingChat(t, incoming.length);
+            });
+        }
+
+        function notifyIncomingChat(thread, count) {
+            const isYouth = currentUser.role === 'youth';
+            const title = isYouth ? '💬 وصلك رد على محادثتك السرية' : `💬 رسالة جديدة من ${thread.displayName || 'مخدوم'}`;
+            const body = isYouth
+                ? 'افتح الشات السري لقراءة الرد.'
+                : (count > 1 ? `${count} رسائل جديدة — افتح الشات للرد.` : 'افتح الشات السري للرد.');
+            showToast(title, body, () => openChatFromNotification(thread.threadId));
+            try { if (navigator.vibrate) navigator.vibrate([90, 40, 90]); } catch (e) {}
+            if (document.hidden) showSystemNotification(title, body, 'chat-' + thread.threadId);
+        }
+
+        function openChatFromNotification(threadId) {
+            if (!currentUser) return;
+            if (currentTabName !== 'chat') switchTab('chat');
+            if (currentUser.role === 'youth') {
+                if (!chatWindowOpen) openChatWindow();
+            } else if (!(chatWindowOpen && String(selectedChatThreadId) === String(threadId))) {
+                selectServantThread(String(threadId));
+            }
+        }
+
+        async function showSystemNotification(title, body, tag) {
+            try {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                const opts = { body, tag, renotify: true, dir: 'rtl', lang: 'ar' };
+                let reg = null;
+                if ('serviceWorker' in navigator) {
+                    try { reg = await navigator.serviceWorker.getRegistration(); } catch (e) {}
+                }
+                if (reg && reg.showNotification) {
+                    await reg.showNotification(title, opts);
+                } else {
+                    const n = new Notification(title, opts);
+                    n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
+                }
+            } catch (e) {}
+        }
+
+        function refreshChatNotifyButton() {
+            const btn = document.getElementById('chatNotifyEnable');
+            if (!btn) return;
+            const show = ('Notification' in window) && Notification.permission === 'default';
+            btn.classList.toggle('chat-off', !show);
+        }
+
+        function enableChatNotifications() {
+            if (!('Notification' in window)) return;
+            const done = (perm) => {
+                refreshChatNotifyButton();
+                if (perm === 'granted') showToast('🔔 تم تفعيل الإشعارات', 'هيوصلك تنبيه لما تيجي رسالة جديدة.');
+            };
+            try {
+                const r = Notification.requestPermission(done);
+                if (r && typeof r.then === 'function') r.then(done);
+            } catch (e) {}
+        }
+
         // ================= SETTINGS & NAVIGATION =================
         function applyChurchSettings() {
             document.getElementById('loginChurchName').textContent = state.appSettings.churchName;
@@ -6637,6 +7017,14 @@
         }
 
         function switchTab(tabName, btnElement) {
+            if (tabName) currentTabName = tabName;
+            if (tabName !== 'chat' && chatWindowOpen) {
+                // لما تسيب تبويب الشات، النافذة تتقفل تاني (زي شات الفيس)
+                flushAllDraftsToStorage();
+                chatWindowOpen = false;
+                activeReactionPickerMsgKey = null;
+                if (currentUser) renderChatSection();
+            }
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.remove('hidden');
@@ -6659,6 +7047,7 @@
             if (tabName === 'chat') {
                 restoreChatDraft(false);
             }
+            updateUnreadBadges();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -6669,17 +7058,23 @@
             document.getElementById('btnSubQuiz').className = sub === 'quiz' ? 'flex-1 py-2.5 rounded-xl text-xs font-extrabold coptic-gradient text-white shadow' : 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600';
         }
 
-        function showToast(title, body) {
+        function showToast(title, body, onTap) {
             document.getElementById('toastTitle').textContent = title;
             document.getElementById('toastBody').textContent = body;
             const toast = document.getElementById('pushToast');
             toast.classList.remove('-translate-y-36', 'opacity-0');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(hideToast, 4000);
+            toast.onclick = onTap ? (e) => { if (e.target.closest('button')) return; hideToast(); onTap(); } : null;
+            toast.classList.toggle('pointer-events-none', !onTap);
+            toast.classList.toggle('cursor-pointer', Boolean(onTap));
+            toastTimer = setTimeout(hideToast, onTap ? 6000 : 4000);
         }
 
         function hideToast() {
-            document.getElementById('pushToast').classList.add('-translate-y-36', 'opacity-0');
+            const t = document.getElementById('pushToast');
+            t.classList.add('-translate-y-36', 'opacity-0', 'pointer-events-none');
+            t.classList.remove('cursor-pointer');
+            t.onclick = null;
         }
 
         // ================= SEGMENTS & PARTICIPATION REQUESTS =================
@@ -8952,6 +9347,8 @@
             renderAttendanceRecorderLog();
             renderYouthTayoLeaderboard();
             renderLeaderYouthFollowup();
+        detectIncomingChatMessages();
+            updateUnreadBadges();
         }
 
         // ================= PWA INSTALL APP CONTROLLER =================
@@ -9043,7 +9440,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
                 });
             }
         }
@@ -9051,6 +9448,13 @@
         document.addEventListener('click', (e) => {
             if (activeReactionPickerMsgKey && !e.target.closest('.chat-reaction-picker') && !e.target.closest('.chat-reaction-trigger')) {
                 activeReactionPickerMsgKey = null;
+                renderChatSection();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && currentUser) {
+                updateUnreadBadges();
                 renderChatSection();
             }
         });
