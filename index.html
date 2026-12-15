@@ -416,27 +416,6 @@
             grid-template-columns: repeat(7, minmax(0, 1fr));
         }
 
-        /* شارات الإشعارات على أيقونات التبويبات */
-        .nav-badge {
-            position: absolute;
-            top: 2px;
-            inset-inline-end: calc(50% - 22px);
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            border-radius: 999px;
-            background: #e11d48;
-            color: #fff;
-            font-size: 10px;
-            font-weight: 900;
-            line-height: 18px;
-            text-align: center;
-            box-shadow: 0 0 0 2px #fff;
-            pointer-events: none;
-            z-index: 2;
-        }
-        body[data-theme="dark"] .nav-badge { box-shadow: 0 0 0 2px #0f172a; }
-
         .app-nav .nav-btn {
             display: flex;
             flex-direction: column;
@@ -1063,13 +1042,11 @@
                 <button onclick="switchTab('spiritual', this)" class="nav-btn">
                     <i class="fa-solid fa-music"></i><span>ترانيم</span>
                 </button>
-                <button onclick="switchTab('qa', this)" class="nav-btn relative">
+                <button onclick="switchTab('qa', this)" class="nav-btn">
                     <i class="fa-solid fa-circle-question"></i><span>سؤال سري</span>
-                    <span id="navBadgeQa" class="nav-badge hidden"></span>
                 </button>
                 <button onclick="switchTab('chat', this)" class="nav-btn relative">
                     <i class="fa-solid fa-comments"></i><span>شات سري</span>
-                    <span id="navBadgeChat" class="nav-badge hidden"></span>
                 </button>
                 <button id="navBtnAttendance" onclick="switchTab('attendance', this)" class="nav-btn">
                     <i class="fa-solid fa-clipboard-user"></i><span>الحضور</span>
@@ -1374,21 +1351,6 @@
 
                     <!-- TAB 5: SECRET CHAT -->
                     <section id="tab-chat" class="tab-content hidden space-y-4">
-                        <!-- الشات مقفول مثل شات الفيس: بيتفتح بالضغط على الشريط -->
-                        <button id="chatDockBtn" type="button" onclick="toggleChatDock()" class="w-full flex items-center justify-between gap-3 bg-gradient-to-l from-blue-950 to-blue-800 text-white px-4 py-3.5 rounded-3xl shadow-lg border border-amber-400/25 transition hover:shadow-xl">
-                            <span class="flex items-center gap-3 min-w-0">
-                                <span class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0"><i class="fa-solid fa-lock text-amber-300"></i></span>
-                                <span class="min-w-0 text-right">
-                                    <span class="block font-extrabold text-sm">شات سري</span>
-                                    <span id="chatDockSub" class="block text-[11px] text-blue-100 truncate">مقفول — اضغط للفتح</span>
-                                </span>
-                            </span>
-                            <span class="flex items-center gap-2 shrink-0">
-                                <span id="chatDockCount" class="hidden min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-black text-center leading-[22px]"></span>
-                                <i id="chatDockChevron" class="fa-solid fa-chevron-down text-amber-200 transition-transform duration-200"></i>
-                            </span>
-                        </button>
-                        <div id="chatPanelWrap" class="hidden space-y-4">
                         <div class="youth-only patriarch-card p-4 rounded-3xl space-y-3">
                             <div class="flex justify-between items-center">
                                 <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-shield-halved text-amber-600 ml-1"></i> شات سري خاص مع الخادم</h3>
@@ -1440,7 +1402,6 @@
                                     إرسال <i class="fa-solid fa-paper-plane mr-1 text-amber-300"></i>
                                 </button>
                             </div>
-                        </div>
                         </div>
                     </section>
 
@@ -2710,9 +2671,6 @@
         let selectedSegmentId = null;
         let selectedChatThreadId = null;
         let pendingDeleteChatThreadId = null;
-        const UNREAD_SEEN_KEY = 'thanawy_unread_seen_v1';
-        let activeTabName = 'home';
-        let chatDockOpen = false;   // الشات مقفول (مطوي) لحد ما المستخدم يفتحه
         let activeReactionPickerMsgKey = null;
         let selectedTayoYouthId = null;
         let selectedDeleteYouthId = null;
@@ -5202,8 +5160,6 @@
         function logout() {
             currentUser = null;
             selectedChatThreadId = null;
-            chatDockOpen = false;
-            activeTabName = 'home';
             try {
                 localStorage.removeItem(SESSION_UID_KEY);
                 localStorage.removeItem(SESSION_TAB_KEY);
@@ -6180,123 +6136,6 @@
             showToast('✅ تم تحديث بياناتك', 'تم حفظ بياناتك الشخصية وصورتك بنجاح.');
         }
 
-        // ================= الإشعارات: عدد الرسائل والأسئلة الجديدة + الشات المطوي =================
-        // "آخر مرة شاف فيها" بتتحفظ على الجهاز ده بس (مش بتتكتب على السحابة) ولكل حساب على حدة.
-        // أول مرة يتفتح فيها الحساب على جهاز، كل اللي موجود بيتعتبر مقروء.
-        function getUnreadEntry() {
-            if (!currentUser) return null;
-            let store = {};
-            try { store = JSON.parse(localStorage.getItem(UNREAD_SEEN_KEY) || '{}') || {}; } catch (e) { store = {}; }
-            const key = String(currentUser.id);
-            const created = !store[key];
-            if (created) {
-                const now = Date.now();
-                store[key] = { init: now, qa: now, chat: {} };
-            }
-            store[key].chat = store[key].chat || {};
-            const x = { store, entry: store[key] };
-            if (created) saveUnreadStore(x);
-            return x;
-        }
-
-        function saveUnreadStore(x) {
-            try { localStorage.setItem(UNREAD_SEEN_KEY, JSON.stringify(x.store)); } catch (e) {}
-        }
-
-        // رقم الرسالة بيبدأ بـ msg_ + وقت الإرسال بالمللي ثانية
-        function messageTimestamp(m) {
-            const match = /^msg_(\d+)_/.exec(String((m && m.id) || ''));
-            return match ? Number(match[1]) : 0;
-        }
-
-        function computeUnread() {
-            const out = { qa: 0, chat: 0, byThread: {} };
-            const x = getUnreadEntry();
-            if (!x) return out;
-            const e = x.entry;
-            const questions = ensureArray(state.secretQuestions);
-            const threads = state.chatThreads || {};
-            if (currentUser.role === 'youth') {
-                out.qa = questions.filter(q => q.answered && Date.parse(q.answeredAt || '') > e.qa).length;
-                const t = threads[currentUser.id];
-                if (t) {
-                    const seen = e.chat[String(t.threadId)] ?? e.init;
-                    const n = ensureArray(t.messages).filter(m => m.senderRole !== 'youth' && messageTimestamp(m) > seen).length;
-                    if (n) { out.byThread[String(t.threadId)] = n; out.chat += n; }
-                }
-            } else {
-                out.qa = questions.filter(q => !q.answered && Number(q.id) > e.qa).length;
-                Object.values(threads)
-                    .filter(t => canStaffAccessChatThread(t, currentUser))
-                    .forEach(t => {
-                        const seen = e.chat[String(t.threadId)] ?? e.init;
-                        const n = ensureArray(t.messages).filter(m => m.senderRole === 'youth' && messageTimestamp(m) > seen).length;
-                        if (n) { out.byThread[String(t.threadId)] = n; out.chat += n; }
-                    });
-            }
-            return out;
-        }
-
-        function markQaSeen() {
-            const x = getUnreadEntry();
-            if (!x) return;
-            x.entry.qa = Date.now();
-            saveUnreadStore(x);
-        }
-
-        function markOpenChatSeen() {
-            if (!currentUser) return;
-            const x = getUnreadEntry();
-            if (!x) return;
-            const threadKey = currentUser.role === 'youth'
-                ? String(currentUser.id)
-                : (selectedChatThreadId ? String(selectedChatThreadId) : '');
-            if (!threadKey) return;
-            x.entry.chat[threadKey] = Date.now();
-            saveUnreadStore(x);
-        }
-
-        function threadUnreadHtml(threadId, isSelected, unreadNow) {
-            const n = (isSelected && chatDockOpen) ? 0 : ((unreadNow && unreadNow.byThread[String(threadId)]) || 0);
-            return n ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black text-center leading-[18px] shrink-0">${n}</span>` : '';
-        }
-
-        function setBadgeEl(el, n) {
-            if (!el) return;
-            el.textContent = n > 99 ? '99+' : String(n);
-            el.classList.toggle('hidden', !n);
-        }
-
-        function updateUnreadBadges() {
-            if (!currentUser) return;
-            // لو الشاشة مفتوحة دلوقتي، اللي بيوصل فيها بيتعتبر مقروء على طول
-            if (activeTabName === 'qa') markQaSeen();
-            if (activeTabName === 'chat' && chatDockOpen) markOpenChatSeen();
-            const u = computeUnread();
-            setBadgeEl(document.getElementById('navBadgeQa'), u.qa);
-            setBadgeEl(document.getElementById('navBadgeChat'), u.chat);
-            setBadgeEl(document.getElementById('chatDockCount'), u.chat);
-            const sub = document.getElementById('chatDockSub');
-            if (sub) {
-                sub.textContent = chatDockOpen
-                    ? 'مفتوح — اضغط لقفله'
-                    : (u.chat > 0 ? `🔔 ${u.chat} رسالة جديدة — اضغط للفتح` : 'مقفول — اضغط للفتح');
-            }
-        }
-
-        function toggleChatDock(forceOpen) {
-            chatDockOpen = typeof forceOpen === 'boolean' ? forceOpen : !chatDockOpen;
-            const wrap = document.getElementById('chatPanelWrap');
-            if (wrap) wrap.classList.toggle('hidden', !chatDockOpen);
-            const chevron = document.getElementById('chatDockChevron');
-            if (chevron) chevron.classList.toggle('rotate-180', chatDockOpen);
-            if (chatDockOpen) {
-                markOpenChatSeen();
-                renderChatSection();
-            }
-            updateUnreadBadges();
-        }
-
         // ================= CHAT SECTION =================
         function canStaffAccessChatThread(thread, user = currentUser) {
             if (!thread || !user || user.role === 'youth') return false;
@@ -6451,7 +6290,6 @@
                 const allThreads = Object.values(state.chatThreads);
                 const visibleThreads = allThreads.filter(t => canStaffAccessChatThread(t, currentUser));
                 const lockedByOthersCount = allThreads.length - visibleThreads.length;
-                const unreadNow = computeUnread();
 
                 const badgeEl = document.getElementById('totalThreadsBadge');
                 if (badgeEl) {
@@ -6498,7 +6336,6 @@
                                     ${statusChip}
                                 </div>
                             </div>
-                            ${threadUnreadHtml(t.threadId, isSelected, unreadNow)}
                             ${needsReply ? `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>` : ''}
                         </button>
                     `;
@@ -6550,7 +6387,6 @@
             try { localStorage.setItem(SESSION_CHAT_THREAD_KEY, threadId); } catch (e) {}
             renderChatSection();
             restoreChatDraft(true);
-            updateUnreadBadges();
         }
 
         function openDeleteChatThreadModal(threadId) {
@@ -6801,7 +6637,6 @@
         }
 
         function switchTab(tabName, btnElement) {
-            activeTabName = tabName;
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.remove('hidden');
@@ -6824,7 +6659,6 @@
             if (tabName === 'chat') {
                 restoreChatDraft(false);
             }
-            updateUnreadBadges();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -9118,7 +8952,6 @@
             renderAttendanceRecorderLog();
             renderYouthTayoLeaderboard();
             renderLeaderYouthFollowup();
-            updateUnreadBadges();
         }
 
         // ================= PWA INSTALL APP CONTROLLER =================
