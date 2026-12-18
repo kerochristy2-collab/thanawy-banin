@@ -4250,6 +4250,20 @@
             });
             safe.attendanceSessions = ensureArray(safe.attendanceSessions);
             safe.attendanceAudit = ensureArray(safe.attendanceAudit);
+            if (!safe.attendanceLedger || typeof safe.attendanceLedger !== 'object' || Array.isArray(safe.attendanceLedger)) {
+                safe.attendanceLedger = {};
+            }
+            if (typeof applyAttendanceLedgerToState === 'function') {
+                applyAttendanceLedgerToState(safe);
+            }
+            const activeDateForPresent = safe.appSettings.currentSessionDate || getCurrentWeekFridayISO();
+            if (typeof isYouthPresentForDate === 'function') {
+                safe.users.forEach(u => {
+                    if (u.role === 'youth') {
+                        u.present = isYouthPresentForDate(u, activeDateForPresent, safe);
+                    }
+                });
+            }
             if (!safe.announcementComments || typeof safe.announcementComments !== 'object' || Array.isArray(safe.announcementComments)) {
                 safe.announcementComments = {};
             }
@@ -4569,10 +4583,41 @@
             return true;
         }
 
+        function attendanceYouthKey(youthId) {
+            return 'u_' + String(youthId || '').replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        function applyAttendanceLedgerToState(targetState) {
+            if (!targetState || !targetState.attendanceLedger || typeof targetState.attendanceLedger !== 'object') return 0;
+            const allEvents = [];
+            Object.entries(targetState.attendanceLedger).forEach(([sessionDate, youthMap]) => {
+                if (!youthMap || typeof youthMap !== 'object') return;
+                Object.values(youthMap).forEach(ev => {
+                    if (!ev || !ev.youthId) return;
+                    allEvents.push({ ...ev, sessionDate: ev.sessionDate || sessionDate });
+                });
+            });
+            allEvents.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+            allEvents.forEach(ev => applyAttendanceDeltaToState(targetState, ev));
+            return allEvents.length;
+        }
+
         function applyPendingAttendanceQueueToState(targetState) {
             const queue = readOfflineAttendanceQueue();
             const entries = Object.values(queue).sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
-            entries.forEach(ev => applyAttendanceDeltaToState(targetState, ev));
+            if (entries.length) {
+                if (!targetState.attendanceLedger || typeof targetState.attendanceLedger !== 'object') {
+                    targetState.attendanceLedger = {};
+                }
+                entries.forEach(ev => {
+                    if (!ev || !ev.sessionDate || !ev.youthId) return;
+                    if (!targetState.attendanceLedger[ev.sessionDate] || typeof targetState.attendanceLedger[ev.sessionDate] !== 'object') {
+                        targetState.attendanceLedger[ev.sessionDate] = {};
+                    }
+                    targetState.attendanceLedger[ev.sessionDate][attendanceYouthKey(ev.youthId)] = ev;
+                    applyAttendanceDeltaToState(targetState, ev);
+                });
+            }
             return entries.length;
         }
 
@@ -4609,7 +4654,7 @@
                     bar.classList.add('bg-blue-50', 'border-blue-200');
                     dot.classList.add('bg-blue-500', 'animate-pulse');
                     textEl.classList.add('text-blue-900');
-                    textEl.textContent = `متصل — جاري تجهيز مزامنة ${pendingCount} تسجيل حضور بدون مسح عمل باقي الخدام`;
+                    textEl.textContent = `متصل — جاري مزامنة ${pendingCount} تسجيل حضور بدون مسح عمل باقي الخدام`;
                 } else {
                     bar.classList.add('bg-emerald-50/70', 'border-emerald-200');
                     dot.classList.add('bg-emerald-500');
@@ -4638,7 +4683,7 @@
             }
         }
 
-        function scheduleAttendanceQueueSync(delayMs = 350) {
+        function scheduleAttendanceQueueSync(delayMs = 80) {
             clearTimeout(attendanceSyncTimer);
             attendanceSyncTimer = setTimeout(() => {
                 syncOfflineAttendanceQueue(false);
@@ -4652,15 +4697,11 @@
                 updateAttendanceSyncUI();
                 return true;
             }
-            if (!isCloudConnected || !db || !isFirebaseOnline || !navigator.onLine) {
+            if (!isCloudConnected || !db || !navigator.onLine) {
                 updateAttendanceSyncUI();
                 if (manualTrigger) {
                     showToast('🟠 لا يوجد إنترنت حالياً', `تم حفظ ${keys.length} تسجيل حضور على جهازك وستتم المزامنة تلقائياً فور عودة النت.`);
                 }
-                return false;
-            }
-            if (!isCloudDataLoaded) {
-                scheduleAttendanceQueueSync(1000);
                 return false;
             }
             if (isSyncingAttendanceQueue) return false;
@@ -4672,47 +4713,57 @@
             const batchEntries = keys
                 .map(k => ({ key: k, ev: queue[k] }))
                 .sort((a, b) => (Number(a.ev.ts) || 0) - (Number(b.ev.ts) || 0));
-            batchEntries.forEach(item => { batchMap[item.key] = item.ev; });
+            const updates = {};
+            batchEntries.forEach(item => {
+                batchMap[item.key] = item.ev;
+                const safeEv = {
+                    sessionDate: String(item.ev.sessionDate || ''),
+                    youthId: String(item.ev.youthId || ''),
+                    youthName: String(item.ev.youthName || ''),
+                    present: Boolean(item.ev.present),
+                    recordedBy: String(item.ev.recordedBy || 'خادم'),
+                    recordedById: String(item.ev.recordedById || ''),
+                    deviceId: String(item.ev.deviceId || getDeviceId()),
+                    at: String(item.ev.at || new Date().toISOString()),
+                    tayoDateLabel: String(item.ev.tayoDateLabel || ''),
+                    ts: Number(item.ev.ts) || Date.now()
+                };
+                if (safeEv.sessionDate && safeEv.youthId) {
+                    updates[`${safeEv.sessionDate}/${attendanceYouthKey(safeEv.youthId)}`] = safeEv;
+                }
+            });
 
             try {
-                const res = await db.ref('thanawyPatriarchsMasterV10').transaction((currentCloud) => {
-                    if (!currentCloud) {
-                        // لو السحابة لسه لم تصل للكاش الداخلي لـ Firebase، نرجع النسخة الحالية المدمجة
-                        const fallback = JSON.parse(JSON.stringify(state));
-                        batchEntries.forEach(({ ev }) => applyAttendanceDeltaToState(fallback, ev));
-                        return fallback;
-                    }
-                    const nextCloud = normalizeState(currentCloud);
-                    batchEntries.forEach(({ ev }) => applyAttendanceDeltaToState(nextCloud, ev));
-                    return nextCloud;
-                });
-
-                if (res && res.committed) {
-                    // نحذف فقط العناصر التي لم تتغير أثناء المزامنة
-                    const latestQueue = readOfflineAttendanceQueue();
-                    let remaining = 0;
-                    Object.keys(batchMap).forEach(k => {
-                        if (latestQueue[k] && (Number(latestQueue[k].ts) || 0) <= (Number(batchMap[k].ts) || 0)) {
-                            delete latestQueue[k];
-                        }
-                    });
-                    remaining = Object.keys(latestQueue).length;
-                    writeOfflineAttendanceQueue(latestQueue);
-                    isSyncingAttendanceQueue = false;
-                    updateAttendanceSyncUI();
-
-                    if (manualTrigger || batchEntries.length >= 2) {
-                        showToast('✅ تمت مزامنة الحضور', `تم دمج ${batchEntries.length} تسجيل حضور مع السحابة وباقي الخدام بنجاح.`);
-                    }
-                    if (remaining > 0) {
-                        scheduleAttendanceQueueSync(250);
-                    }
-                    return true;
+                // كتابة مباشرة وسريعة جداً (~200 بايت لكل مخدوم) على فرع attendanceLedger بدون لمس باقي قاعدة البيانات
+                // كل خادم يكتب على مفاتيح المخدومين الذين سجلهم فقط -> مستحيل خادم يمسح عمل خادم آخر!
+                if (Object.keys(updates).length > 0) {
+                    await db.ref('thanawyPatriarchsMasterV10/attendanceLedger').update(updates);
                 }
+
+                // نحذف من الطابور المحلي فقط العناصر التي تم تأكيد حفظها على السحابة ولم تتغير أثناء الإرسال
+                const latestQueue = readOfflineAttendanceQueue();
+                Object.keys(batchMap).forEach(k => {
+                    if (latestQueue[k] && (Number(latestQueue[k].ts) || 0) <= (Number(batchMap[k].ts) || 0)) {
+                        delete latestQueue[k];
+                    }
+                });
+                const remaining = Object.keys(latestQueue).length;
+                writeOfflineAttendanceQueue(latestQueue);
+                isFirebaseOnline = true;
+                isSyncingAttendanceQueue = false;
+                updateAttendanceSyncUI();
+
+                if (manualTrigger || batchEntries.length >= 2) {
+                    showToast('✅ تمت مزامنة الحضور', `تم حفظ ودمج ${batchEntries.length} تسجيل حضور على السحابة بنجاح.`);
+                }
+                if (remaining > 0) {
+                    scheduleAttendanceQueueSync(120);
+                }
+                return true;
             } catch (err) {
-                console.warn('Offline attendance sync deferred:', err);
+                console.warn('Attendance ledger sync deferred:', err);
                 if (manualTrigger) {
-                    showToast('⚠️ تعذرت المزامنة الآن', 'الحضور محفوظ على جهازك وسيعاد المحاولة تلقائياً.');
+                    showToast('⚠️ تعذرت المزامنة الآن', 'الحضور محفوظ على جهازك وسيعاد المحاولة تلقائياً عند توفر الاتصال.');
                 }
             }
             isSyncingAttendanceQueue = false;
@@ -4723,7 +4774,7 @@
         window.addEventListener('online', () => {
             isFirebaseOnline = true;
             updateAttendanceSyncUI();
-            scheduleAttendanceQueueSync(500);
+            scheduleAttendanceQueueSync(250);
         });
         window.addEventListener('offline', () => {
             isFirebaseOnline = false;
@@ -4759,14 +4810,15 @@
                     db.ref('.info/connected').on('value', (connSnap) => {
                         isFirebaseOnline = Boolean(connSnap.val());
                         updateAttendanceSyncUI();
-                        if (isFirebaseOnline && isCloudDataLoaded) {
-                            scheduleAttendanceQueueSync(400);
+                        if (isFirebaseOnline) {
+                            scheduleAttendanceQueueSync(150);
                         }
                     });
 
                     db.ref('thanawyPatriarchsMasterV10').on('value', (snap) => {
                         const cloudData = snap.val();
                         isCloudDataLoaded = true;
+                        if (navigator.onLine) isFirebaseOnline = true;
                         if (cloudData && (saveTimer || inFlightCloudSaves > 0)) {
                             // تعديلات محلية لم تُرسل أو قيد الإرسال: لا نستبدلها ببيانات أقدم
                             updateAttendanceSyncUI();
@@ -4937,7 +4989,10 @@
                     return Promise.resolve(false);
                 }
                 inFlightCloudSaves++;
-                return db.ref('thanawyPatriarchsMasterV10').set(cleanState)
+                const rootPatch = { ...cleanState };
+                delete rootPatch.attendanceLedger;
+                delete rootPatch.announcementComments;
+                return db.ref('thanawyPatriarchsMasterV10').update(rootPatch)
                     .then(() => true)
                     .catch((err) => {
                         console.error('Firebase save error:', err);
@@ -8572,6 +8627,9 @@
             };
 
             // 1. تطبيق التغيير محلياً فوراً وتحديث كارت المخدوم فقط (أقل من 5 مللي ثانية بدون أي تعليق)
+            if (!state.attendanceLedger || typeof state.attendanceLedger !== 'object') state.attendanceLedger = {};
+            if (!state.attendanceLedger[sessionDate] || typeof state.attendanceLedger[sessionDate] !== 'object') state.attendanceLedger[sessionDate] = {};
+            state.attendanceLedger[sessionDate][attendanceYouthKey(y.id)] = ev;
             applyAttendanceDeltaToState(state, ev);
             patchYouthAttendanceCardUI(y, sessionDate);
 
@@ -8581,10 +8639,10 @@
             writeOfflineAttendanceQueue(queue);
             updateAttendanceSyncUI();
 
-            // 3. جدولة تحديث التقارير الفرعية في الخلفية والمزامنة الذرية مع السحابة
+            // 3. جدولة تحديث التقارير الفرعية في الخلفية والمزامنة السريعة على فرع الحضور المستقل
             scheduleSecondaryAttendanceRenders();
-            if (isCloudConnected && db && isFirebaseOnline && navigator.onLine) {
-                scheduleAttendanceQueueSync(350);
+            if (isCloudConnected && db && navigator.onLine) {
+                scheduleAttendanceQueueSync(80);
             }
         }
 
