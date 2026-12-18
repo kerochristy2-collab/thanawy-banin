@@ -4270,7 +4270,8 @@
             const rawAnnouncements = ensureArray(safe.announcements);
             safe.announcements = rawAnnouncements.filter(a => {
                 if (isExpiredBirthdayGreeting(a)) {
-                    if (typeof annKey === 'function') delete safe.announcementComments[annKey(a.id)];
+                    const k = 'a_' + String(a.id).replace(/[.#$\[\]\/]/g, '_');
+                    delete safe.announcementComments[k];
                     return false;
                 }
                 return true;
@@ -8470,15 +8471,18 @@
 
         function patchYouthAttendanceCardUI(youth, sessionDate) {
             const idStr = String(youth.id);
+            const escId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+                ? CSS.escape(idStr)
+                : idStr.replace(/(["\\])/g, '\\$1');
             const isPresentNow = isYouthPresentForDate(youth, sessionDate);
-            const card = document.querySelector(`[data-youth-card="${CSS.escape(idStr)}"]`);
+            const card = document.querySelector(`[data-youth-card="${escId}"]`);
             if (card) {
                 card.classList.toggle('bg-white', isPresentNow);
                 card.classList.toggle('border-emerald-200', isPresentNow);
                 card.classList.toggle('bg-red-50/40', !isPresentNow);
                 card.classList.toggle('border-red-200', !isPresentNow);
             }
-            const btn = document.querySelector(`[data-att-btn="${CSS.escape(idStr)}"]`);
+            const btn = document.querySelector(`[data-att-btn="${escId}"]`);
             if (btn) {
                 btn.textContent = isPresentNow ? '✓ حاضر' : 'تسجيل حضور';
                 btn.classList.toggle('bg-emerald-600', isPresentNow);
@@ -8489,17 +8493,17 @@
                 btn.classList.toggle('border', !isPresentNow);
                 btn.classList.toggle('border-red-300', !isPresentNow);
             }
-            const cnt = document.querySelector(`[data-att-count="${CSS.escape(idStr)}"]`);
+            const cnt = document.querySelector(`[data-att-count="${escId}"]`);
             if (cnt) {
                 cnt.textContent = String(ensureArray(youth.attendanceDates).length);
             }
-            const tayoBadge = document.querySelector(`[data-tayo-badge="${CSS.escape(idStr)}"]`);
+            const tayoBadge = document.querySelector(`[data-tayo-badge="${escId}"]`);
             if (tayoBadge) {
                 tayoBadge.innerHTML = `<i class="fa-solid fa-coins text-amber-600 ml-0.5"></i> ${youth.tayoBalance || 0} طايو`;
             }
 
             // تحديث عدادات الحضور والغياب أعلى الصفحة فوراً بدون إعادة رسم الكروت
-            const youths = getVisibleYouthsForStaff();
+            const youths = ensureArray(state.users).filter(u => u.role === 'youth');
             const filterEl = document.getElementById('filterGrade');
             const filterClassEl = document.getElementById('filterClass');
             const filter = filterEl ? filterEl.value : 'الكل';
@@ -8626,17 +8630,23 @@
                 ts: Date.now()
             };
 
-            // 1. تطبيق التغيير محلياً فوراً وتحديث كارت المخدوم فقط (أقل من 5 مللي ثانية بدون أي تعليق)
+            // 1. تطبيق التغيير في الذاكرة وحفظه فوراً في طابور الأوفلاين الخفيف قبل أي تحديث للواجهة
             if (!state.attendanceLedger || typeof state.attendanceLedger !== 'object') state.attendanceLedger = {};
             if (!state.attendanceLedger[sessionDate] || typeof state.attendanceLedger[sessionDate] !== 'object') state.attendanceLedger[sessionDate] = {};
             state.attendanceLedger[sessionDate][attendanceYouthKey(y.id)] = ev;
             applyAttendanceDeltaToState(state, ev);
-            patchYouthAttendanceCardUI(y, sessionDate);
 
-            // 2. حفظ التغيير في طابور الأوفلاين الخفيف (يعمل بدون إنترنت ويدمج عمل عدة خدام بأمان)
             const queue = readOfflineAttendanceQueue();
             queue[`${sessionDate}__${String(y.id)}`] = ev;
             writeOfflineAttendanceQueue(queue);
+
+            // 2. تحديث كارت المخدوم وعدادات الحضور فوراً (أقل من 5 مللي ثانية بدون أي تعليق)
+            try {
+                patchYouthAttendanceCardUI(y, sessionDate);
+            } catch (uiErr) {
+                console.warn('Fast card patch fallback:', uiErr);
+                renderYouthList();
+            }
             updateAttendanceSyncUI();
 
             // 3. جدولة تحديث التقارير الفرعية في الخلفية والمزامنة السريعة على فرع الحضور المستقل
