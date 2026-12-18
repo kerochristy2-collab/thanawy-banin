@@ -1733,7 +1733,19 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <input id="youthSearchInput" oninput="renderYouthList()" type="text" placeholder="ابحث باسم المخدوم أو رقم تليفونه..." class="app-input w-full text-xs p-3 rounded-xl">
+                                    <div id="attendanceSyncBar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl border bg-emerald-50/70 border-emerald-200 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span id="attendanceNetDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                            <span id="attendanceSyncText" class="font-bold text-emerald-900 truncate">متصل بالسحابة — تسجيل الحضور فوري ومشترك بين الخدام</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <span id="attendancePendingBadge" class="hidden bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">0 في الانتظار</span>
+                                            <button id="attendanceSyncNowBtn" type="button" onclick="syncOfflineAttendanceQueue(true)" class="hidden bg-blue-950 hover:bg-blue-900 text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-xl transition">
+                                                <i class="fa-solid fa-rotate ml-1"></i> مزامنة الآن
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <input id="youthSearchInput" oninput="onYouthSearchInput()" type="text" placeholder="ابحث باسم المخدوم أو رقم تليفونه..." class="app-input w-full text-xs p-3 rounded-xl">
                                     <div id="youthDirectoryList" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
                                 </div>
 
@@ -2241,15 +2253,15 @@
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             <div class="patriarch-card p-5 rounded-3xl space-y-3">
-                                <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> 3. رفع التحضير الخاص بك (ملف PDF)</h3>
+                                <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> 3. رفع التحضير الخاص بك (PDF أو صور)</h3>
                                 <div>
                                     <label class="text-xs font-bold text-slate-600 block mb-1"><i class="fa-solid fa-calendar-day text-amber-600 ml-1"></i> تاريخ اجتماع هذا التحضير:</label>
                                     <select id="servantPrepMeetingDate" class="app-input w-full text-xs p-2.5 rounded-xl font-bold text-blue-950"></select>
                                 </div>
                                 <input id="servantPrepTitle" type="text" placeholder="عنوان الدرس أو الفقرة المحضرة..." class="app-input w-full text-xs p-2.5 rounded-xl">
                                 <div class="bg-amber-50/40 p-3 rounded-2xl border border-dashed border-amber-300 space-y-1.5">
-                                    <input id="servantPrepPdfInput" type="file" accept="application/pdf" class="w-full text-xs text-slate-600">
-                                    <p class="text-[11px] text-slate-500">اختر ملف التحضير بصيغة PDF (يفضل أقل من 3 ميجابايت لسرعة الرفع).</p>
+                                    <input id="servantPrepPdfInput" type="file" multiple accept="application/pdf,image/*" class="w-full text-xs text-slate-600">
+                                    <p class="text-[11px] text-slate-500">اختر ملف PDF (حتى 25 ميجابايت) أو صورة/عدة صور للتحضير؛ الصور بتتصغّر تلقائياً.</p>
                                 </div>
                                 <button onclick="uploadServantPrepPdf()" class="w-full coptic-gradient text-white font-extrabold text-xs py-3 rounded-xl shadow">
                                     <i class="fa-solid fa-cloud-arrow-up ml-1 text-amber-300"></i> رفع وحفظ ملف التحضير PDF
@@ -4238,7 +4250,17 @@
             });
             safe.attendanceSessions = ensureArray(safe.attendanceSessions);
             safe.attendanceAudit = ensureArray(safe.attendanceAudit);
-            safe.announcements = ensureArray(safe.announcements);
+            if (!safe.announcementComments || typeof safe.announcementComments !== 'object' || Array.isArray(safe.announcementComments)) {
+                safe.announcementComments = {};
+            }
+            const rawAnnouncements = ensureArray(safe.announcements);
+            safe.announcements = rawAnnouncements.filter(a => {
+                if (isExpiredBirthdayGreeting(a)) {
+                    if (typeof annKey === 'function') delete safe.announcementComments[annKey(a.id)];
+                    return false;
+                }
+                return true;
+            });
             safe.leaderAlerts = ensureArray(safe.leaderAlerts);
             safe.segments = ensureArray(safe.segments);
             safe.segmentRequests = ensureArray(safe.segmentRequests);
@@ -4377,31 +4399,383 @@
         let quizScore = parseInt(localStorage.getItem('youth_quiz_score') || '0', 10);
         let answeredQuizzesLocal = JSON.parse(localStorage.getItem('answered_quizzes') || '{}');
 
+        const OFFLINE_ATT_QUEUE_KEY = 'thanawy_patriarchs_offline_att_queue_v1';
+        const DEVICE_ID_KEY = 'thanawy_patriarchs_device_id_v1';
+        let isFirebaseOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        let inFlightCloudSaves = 0;
+        let isSyncingAttendanceQueue = false;
+        let attendanceSyncTimer = null;
+
+        function getDeviceId() {
+            try {
+                let id = localStorage.getItem(DEVICE_ID_KEY);
+                if (!id) {
+                    id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                    localStorage.setItem(DEVICE_ID_KEY, id);
+                }
+                return id;
+            } catch (e) {
+                return 'dev_mem';
+            }
+        }
+
+        function readOfflineAttendanceQueue() {
+            try {
+                const raw = localStorage.getItem(OFFLINE_ATT_QUEUE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeOfflineAttendanceQueue(queueObj) {
+            try {
+                localStorage.setItem(OFFLINE_ATT_QUEUE_KEY, JSON.stringify(queueObj || {}));
+            } catch (e) {
+                console.warn('Could not persist offline attendance queue:', e);
+            }
+        }
+
+        function saveStateToLocalCache(snapshotState) {
+            try {
+                localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(snapshotState));
+            } catch (e) {
+                try {
+                    const slimState = JSON.parse(JSON.stringify(snapshotState));
+                    if (Array.isArray(slimState.users)) {
+                        slimState.users = slimState.users.map(u => ({
+                            ...u,
+                            avatar: '',
+                            prepFiles: ensureArray(u.prepFiles).map(p => ({ ...p, dataUrl: '' }))
+                        }));
+                    }
+                    localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(slimState));
+                } catch (e2) {}
+            }
+        }
+
+        function isYouthPresentForDate(youth, sessionDate, targetState) {
+            if (!youth) return false;
+            const st = targetState || state;
+            const d = sessionDate || (st.appSettings && st.appSettings.currentSessionDate) || getCurrentWeekFridayISO();
+            if (ensureArray(youth.attendanceDates).includes(d)) return true;
+            const sess = ensureArray(st.attendanceSessions).find(s => s && s.date === d);
+            if (sess && ensureArray(sess.presentIds).map(String).includes(String(youth.id))) return true;
+            return false;
+        }
+
+        function applyAttendanceDeltaToState(targetState, ev) {
+            if (!targetState || !ev || !ev.youthId || !ev.sessionDate) return false;
+            targetState.users = ensureArray(targetState.users);
+            const y = targetState.users.find(u => String(u.id) === String(ev.youthId));
+            if (!y) return false;
+
+            const sessionDate = String(ev.sessionDate);
+            targetState.attendanceSessions = ensureArray(targetState.attendanceSessions);
+            let session = targetState.attendanceSessions.find(x => x && x.date === sessionDate);
+            if (!session) {
+                session = {
+                    id: 'session_' + sessionDate.replace(/-/g, ''),
+                    date: sessionDate,
+                    presentIds: [],
+                    createdBy: ev.recordedBy || 'خادم',
+                    createdAt: ev.at || new Date().toISOString()
+                };
+                targetState.attendanceSessions.unshift(session);
+            }
+            session.presentIds = ensureArray(session.presentIds).map(String);
+            y.attendanceDates = ensureArray(y.attendanceDates);
+            y.attendanceRecords = ensureArray(y.attendanceRecords);
+            y.tayoHistory = ensureArray(y.tayoHistory);
+            if (typeof y.tayoBalance !== 'number') y.tayoBalance = Number(y.tayoBalance) || 0;
+            targetState.attendanceAudit = ensureArray(targetState.attendanceAudit);
+
+            const yIdStr = String(y.id);
+            const activeDate = (targetState.appSettings && targetState.appSettings.currentSessionDate) || sessionDate;
+            const attTayoMatch = item => item && (
+                item.attSessionDate === sessionDate ||
+                (String(item.reason || '').includes(sessionDate) && String(item.reason || '').includes('تسجيل حضور'))
+            );
+
+            if (ev.present) {
+                if (!y.attendanceDates.includes(sessionDate)) {
+                    y.attendanceDates.unshift(sessionDate);
+                }
+                if (!y.attendanceRecords.some(r => r && r.date === sessionDate)) {
+                    y.attendanceRecords.unshift({
+                        date: sessionDate,
+                        recordedBy: ev.recordedBy || 'خادم',
+                        recordedById: ev.recordedById || '',
+                        recordedAt: ev.at || new Date().toISOString()
+                    });
+                }
+                if (!session.presentIds.includes(yIdStr)) {
+                    session.presentIds.push(yIdStr);
+                }
+                if (activeDate === sessionDate) y.present = true;
+
+                // إضافة +10 طايو مرة واحدة فقط لنفس تاريخ الاجتماع (منع التكرار)
+                if (!y.tayoHistory.some(attTayoMatch)) {
+                    const displayDate = ev.tayoDateLabel || new Date(ev.at || Date.now()).toLocaleString('ar-EG', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+                    y.tayoBalance += 10;
+                    y.tayoHistory.unshift({
+                        id: 't_att_' + sessionDate + '_' + yIdStr,
+                        points: 10,
+                        reason: `تسجيل حضور اجتماع الجمعة (${sessionDate})`,
+                        by: ev.recordedBy || 'خادم',
+                        date: displayDate,
+                        attSessionDate: sessionDate
+                    });
+                }
+                if (!targetState.attendanceAudit.some(a => a && String(a.youthId) === yIdStr && a.date === sessionDate && a.action === 'حضور' && a.at === ev.at)) {
+                    targetState.attendanceAudit.unshift({
+                        youthId: y.id,
+                        youthName: y.name,
+                        date: sessionDate,
+                        action: 'حضور',
+                        by: ev.recordedBy || 'خادم',
+                        byId: ev.recordedById || '',
+                        at: ev.at || new Date().toISOString()
+                    });
+                }
+            } else {
+                y.attendanceDates = y.attendanceDates.filter(d => d !== sessionDate);
+                y.attendanceRecords = y.attendanceRecords.filter(r => !r || r.date !== sessionDate);
+                session.presentIds = session.presentIds.filter(v => String(v) !== yIdStr);
+                if (activeDate === sessionDate) y.present = false;
+
+                const tayoIdx = y.tayoHistory.findIndex(attTayoMatch);
+                if (tayoIdx >= 0) {
+                    const removed = y.tayoHistory.splice(tayoIdx, 1)[0];
+                    const pts = Number(removed && removed.points) || 10;
+                    y.tayoBalance = Math.max(0, y.tayoBalance - pts);
+                }
+                if (!targetState.attendanceAudit.some(a => a && String(a.youthId) === yIdStr && a.date === sessionDate && a.action === 'إلغاء حضور' && a.at === ev.at)) {
+                    targetState.attendanceAudit.unshift({
+                        youthId: y.id,
+                        youthName: y.name,
+                        date: sessionDate,
+                        action: 'إلغاء حضور',
+                        by: ev.recordedBy || 'خادم',
+                        byId: ev.recordedById || '',
+                        at: ev.at || new Date().toISOString()
+                    });
+                }
+            }
+            if (targetState.attendanceAudit.length > 500) {
+                targetState.attendanceAudit = targetState.attendanceAudit.slice(0, 500);
+            }
+            return true;
+        }
+
+        function applyPendingAttendanceQueueToState(targetState) {
+            const queue = readOfflineAttendanceQueue();
+            const entries = Object.values(queue).sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+            entries.forEach(ev => applyAttendanceDeltaToState(targetState, ev));
+            return entries.length;
+        }
+
+        function updateAttendanceSyncUI() {
+            const queue = readOfflineAttendanceQueue();
+            const pendingCount = Object.keys(queue).length;
+            const online = Boolean(isCloudConnected && isFirebaseOnline && navigator.onLine);
+
+            const bar = document.getElementById('attendanceSyncBar');
+            const dot = document.getElementById('attendanceNetDot');
+            const textEl = document.getElementById('attendanceSyncText');
+            const badgeEl = document.getElementById('attendancePendingBadge');
+            const btnEl = document.getElementById('attendanceSyncNowBtn');
+            const cloudBadge = document.getElementById('cloudStatusBadge');
+
+            if (bar && dot && textEl) {
+                bar.classList.remove('bg-emerald-50/70', 'border-emerald-200', 'bg-amber-50', 'border-amber-300', 'bg-blue-50', 'border-blue-200');
+                dot.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-blue-500', 'animate-pulse');
+                textEl.classList.remove('text-emerald-900', 'text-amber-900', 'text-blue-900');
+
+                if (isSyncingAttendanceQueue) {
+                    bar.classList.add('bg-blue-50', 'border-blue-200');
+                    dot.classList.add('bg-blue-500', 'animate-pulse');
+                    textEl.classList.add('text-blue-900');
+                    textEl.textContent = `جاري مزامنة ${pendingCount} تسجيل حضور مع السحابة ودمجها مع باقي الخدام...`;
+                } else if (!online) {
+                    bar.classList.add('bg-amber-50', 'border-amber-300');
+                    dot.classList.add('bg-amber-500', 'animate-pulse');
+                    textEl.classList.add('text-amber-900');
+                    textEl.textContent = pendingCount > 0
+                        ? `وضع أوفلاين — تم حفظ ${pendingCount} تسجيل حضور على جهازك وسيتم دمجها تلقائياً فور عودة النت`
+                        : 'وضع أوفلاين — يمكنك تسجيل الحضور بحرية وسيتم دمجها تلقائياً مع باقي الخدام عند عودة النت';
+                } else if (pendingCount > 0) {
+                    bar.classList.add('bg-blue-50', 'border-blue-200');
+                    dot.classList.add('bg-blue-500', 'animate-pulse');
+                    textEl.classList.add('text-blue-900');
+                    textEl.textContent = `متصل — جاري تجهيز مزامنة ${pendingCount} تسجيل حضور بدون مسح عمل باقي الخدام`;
+                } else {
+                    bar.classList.add('bg-emerald-50/70', 'border-emerald-200');
+                    dot.classList.add('bg-emerald-500');
+                    textEl.classList.add('text-emerald-900');
+                    textEl.textContent = 'متصل بالسحابة — تسجيل الحضور فوري ومشترك وآمن لعدة خدام معاً';
+                }
+            }
+
+            if (badgeEl) {
+                badgeEl.textContent = `${pendingCount} في انتظار المزامنة`;
+                badgeEl.classList.toggle('hidden', pendingCount === 0);
+            }
+            if (btnEl) {
+                btnEl.classList.toggle('hidden', pendingCount === 0 || isSyncingAttendanceQueue);
+            }
+            if (cloudBadge && isCloudConnected) {
+                if (!online) {
+                    cloudBadge.innerHTML = pendingCount > 0
+                        ? `🟠 وضع أوفلاين (${pendingCount} تسجيل حضور محفوظ محلياً بانتظار النت)`
+                        : '🟠 وضع أوفلاين (تسجيل الحضور يعمل محلياً وسيتم رفعه فور عودة النت)';
+                } else if (isCloudDataLoaded) {
+                    cloudBadge.innerHTML = pendingCount > 0
+                        ? `🔄 متصل بالسحابة (جاري دمج ${pendingCount} تسجيل حضور...)`
+                        : '🟢 متصل بالسحابة (الحسابات والحضور محفوظ ومشترك للجميع)';
+                }
+            }
+        }
+
+        function scheduleAttendanceQueueSync(delayMs = 350) {
+            clearTimeout(attendanceSyncTimer);
+            attendanceSyncTimer = setTimeout(() => {
+                syncOfflineAttendanceQueue(false);
+            }, delayMs);
+        }
+
+        async function syncOfflineAttendanceQueue(manualTrigger = false) {
+            const queue = readOfflineAttendanceQueue();
+            const keys = Object.keys(queue);
+            if (!keys.length) {
+                updateAttendanceSyncUI();
+                return true;
+            }
+            if (!isCloudConnected || !db || !isFirebaseOnline || !navigator.onLine) {
+                updateAttendanceSyncUI();
+                if (manualTrigger) {
+                    showToast('🟠 لا يوجد إنترنت حالياً', `تم حفظ ${keys.length} تسجيل حضور على جهازك وستتم المزامنة تلقائياً فور عودة النت.`);
+                }
+                return false;
+            }
+            if (!isCloudDataLoaded) {
+                scheduleAttendanceQueueSync(1000);
+                return false;
+            }
+            if (isSyncingAttendanceQueue) return false;
+
+            isSyncingAttendanceQueue = true;
+            updateAttendanceSyncUI();
+
+            const batchMap = {};
+            const batchEntries = keys
+                .map(k => ({ key: k, ev: queue[k] }))
+                .sort((a, b) => (Number(a.ev.ts) || 0) - (Number(b.ev.ts) || 0));
+            batchEntries.forEach(item => { batchMap[item.key] = item.ev; });
+
+            try {
+                const res = await db.ref('thanawyPatriarchsMasterV10').transaction((currentCloud) => {
+                    if (!currentCloud) {
+                        // لو السحابة لسه لم تصل للكاش الداخلي لـ Firebase، نرجع النسخة الحالية المدمجة
+                        const fallback = JSON.parse(JSON.stringify(state));
+                        batchEntries.forEach(({ ev }) => applyAttendanceDeltaToState(fallback, ev));
+                        return fallback;
+                    }
+                    const nextCloud = normalizeState(currentCloud);
+                    batchEntries.forEach(({ ev }) => applyAttendanceDeltaToState(nextCloud, ev));
+                    return nextCloud;
+                });
+
+                if (res && res.committed) {
+                    // نحذف فقط العناصر التي لم تتغير أثناء المزامنة
+                    const latestQueue = readOfflineAttendanceQueue();
+                    let remaining = 0;
+                    Object.keys(batchMap).forEach(k => {
+                        if (latestQueue[k] && (Number(latestQueue[k].ts) || 0) <= (Number(batchMap[k].ts) || 0)) {
+                            delete latestQueue[k];
+                        }
+                    });
+                    remaining = Object.keys(latestQueue).length;
+                    writeOfflineAttendanceQueue(latestQueue);
+                    isSyncingAttendanceQueue = false;
+                    updateAttendanceSyncUI();
+
+                    if (manualTrigger || batchEntries.length >= 2) {
+                        showToast('✅ تمت مزامنة الحضور', `تم دمج ${batchEntries.length} تسجيل حضور مع السحابة وباقي الخدام بنجاح.`);
+                    }
+                    if (remaining > 0) {
+                        scheduleAttendanceQueueSync(250);
+                    }
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Offline attendance sync deferred:', err);
+                if (manualTrigger) {
+                    showToast('⚠️ تعذرت المزامنة الآن', 'الحضور محفوظ على جهازك وسيعاد المحاولة تلقائياً.');
+                }
+            }
+            isSyncingAttendanceQueue = false;
+            updateAttendanceSyncUI();
+            return false;
+        }
+
+        window.addEventListener('online', () => {
+            isFirebaseOnline = true;
+            updateAttendanceSyncUI();
+            scheduleAttendanceQueueSync(500);
+        });
+        window.addEventListener('offline', () => {
+            isFirebaseOnline = false;
+            updateAttendanceSyncUI();
+        });
+
         function initFirebaseSync() {
             const badge = document.getElementById('cloudStatusBadge');
             try {
                 const cached = localStorage.getItem('thanawy_patriarchs_local_state');
                 if (cached) {
                     state = normalizeState(JSON.parse(cached));
+                    applyPendingAttendanceQueueToState(state);
                     if (!tryRestoreSavedSession()) {
                         renderAll();
                     }
-                    badge.innerHTML = '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...';
+                    badge.innerHTML = navigator.onLine
+                        ? '⏳ عرضنا آخر نسخة محفوظة — جاري مزامنة السحابة...'
+                        : '🟠 وضع أوفلاين (تسجيل الحضور يعمل محلياً وسيتم رفعه فور عودة النت)';
                 }
             } catch (cacheError) { console.warn('Local cache unavailable:', cacheError); }
+            updateAttendanceSyncUI();
+
             if (typeof firebase !== 'undefined' && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("PASTE_YOUR")) {
                 try {
                     firebase.initializeApp(firebaseConfig);
                     db = firebase.database();
                     isCloudConnected = true;
-                    badge.innerHTML = '⏳ جاري تحميل البيانات من السحابة...';
+                    badge.innerHTML = navigator.onLine
+                        ? '⏳ جاري تحميل البيانات من السحابة...'
+                        : '🟠 وضع أوفلاين (تسجيل الحضور يعمل محلياً وسيتم رفعه فور عودة النت)';
+
+                    db.ref('.info/connected').on('value', (connSnap) => {
+                        isFirebaseOnline = Boolean(connSnap.val());
+                        updateAttendanceSyncUI();
+                        if (isFirebaseOnline && isCloudDataLoaded) {
+                            scheduleAttendanceQueueSync(400);
+                        }
+                    });
 
                     db.ref('thanawyPatriarchsMasterV10').on('value', (snap) => {
                         const cloudData = snap.val();
                         isCloudDataLoaded = true;
-                        badge.innerHTML = '🟢 متصل بالسحابة (الحسابات والتعديلات محفوظة للجميع)';
+                        if (cloudData && (saveTimer || inFlightCloudSaves > 0)) {
+                            // تعديلات محلية لم تُرسل أو قيد الإرسال: لا نستبدلها ببيانات أقدم
+                            updateAttendanceSyncUI();
+                            return;
+                        }
                         if (cloudData) {
                             state = normalizeState(cloudData);
+                            applyPendingAttendanceQueueToState(state);
+                            saveStateToLocalCache(state);
                             if (currentUser) {
                                 const freshUser = state.users.find(u => String(u.id) === String(currentUser.id));
                                 if (freshUser) {
@@ -4419,10 +4793,14 @@
                             } else {
                                 renderAll();
                             }
+                            if (isFirebaseOnline && Object.keys(readOfflineAttendanceQueue()).length > 0) {
+                                scheduleAttendanceQueueSync(400);
+                            }
                         } else {
                             badge.innerHTML = '🟡 قاعدة البيانات متاحة لكنها فارغة؛ لم يتم استبدال أي بيانات.';
                             if (!currentUser) tryRestoreSavedSession();
                         }
+                        updateAttendanceSyncUI();
                     }, (err) => {
                         console.error('Firebase read error:', err);
                         badge.innerHTML = '🔴 تعذر قراءة البيانات: ' + (err && err.code ? err.code : 'راجع صلاحيات Firebase');
@@ -4433,13 +4811,17 @@
             } else {
                 try {
                     const cached = localStorage.getItem('thanawy_patriarchs_local_state');
-                    if (cached) state = normalizeState(JSON.parse(cached));
+                    if (cached) {
+                        state = normalizeState(JSON.parse(cached));
+                        applyPendingAttendanceQueueToState(state);
+                    }
                 } catch (e) {}
                 isCloudDataLoaded = true;
                 badge.innerHTML = '⚠️ وضع محلي (تأكد من الاتصال بـ Firebase)';
                 if (!tryRestoreSavedSession()) {
                     renderAll();
                 }
+                updateAttendanceSyncUI();
             }
         }
 
@@ -4450,6 +4832,7 @@
                 const cloudData = snap.val();
                 if (cloudData) {
                     state = normalizeState(cloudData);
+                    applyPendingAttendanceQueueToState(state);
                 }
                 isCloudDataLoaded = true;
             } catch (e) {
@@ -4485,31 +4868,51 @@
                         graduated: Boolean(u.graduated || normalizeGrade(u.grade) === GRADUATED_GRADE),
                         graduatedYear: u.graduatedYear ? Number(u.graduatedYear) : null
                     }));
+                    applyPendingAttendanceQueueToState(state);
                 }
             } catch (e) {
                 console.error('refreshUsersFromCloud error:', e);
             }
         }
 
+        var saveTimer = null, saveWaiters = [];
+
         function saveState() {
             state = normalizeState(state);
-            const cleanState = JSON.parse(JSON.stringify(state));
-            try {
-                localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(cleanState));
-            } catch (e) {
-                try {
-                    const slimState = JSON.parse(JSON.stringify(cleanState));
-                    if (Array.isArray(slimState.users)) {
-                        slimState.users = slimState.users.map(u => ({
-                            ...u,
-                            avatar: '',
-                            prepFiles: ensureArray(u.prepFiles).map(p => ({ ...p, dataUrl: '' }))
-                        }));
-                    }
-                    localStorage.setItem('thanawy_patriarchs_local_state', JSON.stringify(slimState));
-                } catch (e2) {}
-            }
             renderAll();
+            clearTimeout(saveTimer);
+            return new Promise(resolve => {
+                saveWaiters.push(resolve);
+                saveTimer = setTimeout(flushSave, 500);
+            });
+        }
+
+        function flushSave() {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            const waiters = saveWaiters;
+            saveWaiters = [];
+            persistState().then(ok => waiters.forEach(resolve => resolve(ok)));
+        }
+
+        window.addEventListener('pagehide', () => {
+            if (saveTimer) flushSave();
+            if (Object.keys(readOfflineAttendanceQueue()).length > 0 && isFirebaseOnline) {
+                syncOfflineAttendanceQueue(false);
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && saveTimer) flushSave();
+            if (!document.hidden && isFirebaseOnline && Object.keys(readOfflineAttendanceQueue()).length > 0) {
+                scheduleAttendanceQueueSync(200);
+            }
+        });
+
+        function persistState() {
+            state = normalizeState(state);
+            const cleanState = JSON.parse(JSON.stringify(state));
+            saveStateToLocalCache(cleanState);
+
             // مزامنة المسودات بعد حفظ أي نموذج: لو النموذج أفرغ الحقول، نحذف المسودة الخاصة بها
             try {
                 const draftStore = readDraftStore();
@@ -4526,13 +4929,23 @@
                 });
                 if (draftChanged) writeDraftStore(draftStore);
             } catch (e) {}
+
             if (isCloudConnected && db) {
+                if (!navigator.onLine || !isFirebaseOnline) {
+                    updateAttendanceSyncUI();
+                    showToast('🟠 وضع أوفلاين', 'تم حفظ التعديل محلياً؛ يُفضّل إعادة حفظه عند عودة الإنترنت.');
+                    return Promise.resolve(false);
+                }
+                inFlightCloudSaves++;
                 return db.ref('thanawyPatriarchsMasterV10').set(cleanState)
                     .then(() => true)
                     .catch((err) => {
                         console.error('Firebase save error:', err);
                         showToast('⚠️ خطأ في الحفظ السحابي', 'تعذر حفظ التعديلات على السحابة، تأكد من اتصال الإنترنت.');
                         return false;
+                    })
+                    .finally(() => {
+                        inFlightCloudSaves = Math.max(0, inFlightCloudSaves - 1);
                     });
             }
             return Promise.resolve(true);
@@ -5226,11 +5639,11 @@
 
         function checkBirthdays() {
             const youths = ensureArray(state.users).filter(u => u.role === 'youth');
-            const todayBdays = youths.filter(y => isBirthdayToday(y.birthdate));
+            const todayBdays = youths.filter(y => isBirthdayToday(y.birthdate) && y.bdayGreetedOn !== formatLocalDateISO(new Date()));
 
             const youthBanner = document.getElementById('youthBirthdayBanner');
             if (currentUser && currentUser.role === 'youth') {
-                const me = youths.find(y => y.id === currentUser.id) || currentUser;
+                const me = youths.find(y => String(y.id) === String(currentUser.id)) || currentUser;
                 if (isBirthdayToday(me.birthdate)) {
                     youthBanner.classList.remove('hidden');
                     document.getElementById('youthBirthdayTitle').textContent = `🎂 عيد ميلاد سعيد يا ${me.name}!`;
@@ -5267,8 +5680,10 @@
         }
 
         function sendDirectBirthdayGreeting(youthId) {
-            const youth = state.users.find(u => u.id === youthId);
-            if (!youth) return;
+            const youth = state.users.find(u => String(u.id) === String(youthId));
+            if (!youth || !currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            if (youth.bdayGreetedOn === formatLocalDateISO(new Date())) return;
+            youth.bdayGreetedOn = formatLocalDateISO(new Date());
             const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
             const title = `🎂 تهنئة عيد ميلاد خاصة لـ ${youth.name}!`;
             const body = `أسرة البطاركة وخادمك (${currentUser.name}) يهنئونك بعيد ميلادك السعيد! كل سنة وأنت في حضن المسيح ❤️`;
@@ -5276,12 +5691,14 @@
             state.announcements.unshift({
                 id: String(Date.now()),
                 tag: 'تهنئة عيد ميلاد 🎉',
+                birthdayDate: formatLocalDateISO(new Date()),
                 title,
                 body,
                 image: '',
                 time: now
             });
             awardTayoQuick(youthId, 25, 'هدية عيد ميلادك من أسرة البطاركة 🎂');
+            checkBirthdays();
             showToast('🎂 تم إرسال التهنئة!', `تم نشر تهنئة مباشرة وإضافة +25 طايو لـ ${youth.name}`);
         }
 
@@ -5327,15 +5744,68 @@
             document.getElementById('annImagePreviewBox').classList.add('hidden');
         }
 
+        var commentDrafts = {};
+        const annKey = id => 'a_' + String(id).replace(/[.#$\[\]\/]/g, '_');
+
+        function isExpiredBirthdayGreeting(a) {
+            if (!a || !String(a.tag || '').includes('تهنئة عيد ميلاد')) return false;
+            const day = a.birthdayDate || (Number(a.id) > 1e12 ? formatLocalDateISO(new Date(Number(a.id))) : '');
+            return Boolean(day) && day !== formatLocalDateISO(new Date());
+        }
+
+        function renderAnnComments(a) {
+            const list = Object.entries((state.announcementComments || {})[annKey(a.id)] || {})
+                .sort((x, y) => String(x[1].at).localeCompare(String(y[1].at)));
+            const staff = currentUser && ['servant', 'leader'].includes(currentUser.role);
+            return `<div class="border-t border-slate-100 pt-2 space-y-1.5">
+                <p class="text-[11px] font-extrabold text-blue-950">💬 التعليقات (${list.length})</p>
+                ${list.map(([cid, c]) => `<div class="bg-slate-50 rounded-xl px-3 py-1.5 text-xs">
+                    <div class="flex justify-between gap-2"><b class="text-blue-950">${escapeHtml(c.by || '')}</b>
+                    ${staff || (currentUser && String(c.byId) === String(currentUser.id)) ? `<button type="button" onclick="deleteAnnComment('${a.id}','${cid}')" class="text-red-600">🗑</button>` : ''}</div>
+                    <p class="text-slate-600 break-words">${escapeHtml(c.text || '')}</p></div>`).join('')}
+                ${currentUser ? `<div class="flex gap-2">
+                    <input id="cmt-${a.id}" type="text" maxlength="300" placeholder="اكتب تعليقك..." value="${escapeHtml(commentDrafts[a.id] || '').replace(/"/g, '&quot;')}" oninput="commentDrafts['${a.id}']=this.value" onkeydown="if(event.key==='Enter')addAnnComment('${a.id}')" class="app-input flex-1 min-w-0 text-xs p-2 rounded-xl">
+                    <button type="button" onclick="addAnnComment('${a.id}')" class="coptic-gradient text-white text-xs font-bold px-3 rounded-xl">إرسال</button>
+                </div>` : ''}
+            </div>`;
+        }
+
+        function writeAnnComment(annId, cid, value) {
+            const key = annKey(annId);
+            state.announcementComments = state.announcementComments || {};
+            const box = state.announcementComments[key] = state.announcementComments[key] || {};
+            if (value) box[cid] = value; else delete box[cid];
+            saveStateToLocalCache(state);
+            renderAnnouncements();
+            if (isCloudConnected && db) {
+                db.ref(`thanawyPatriarchsMasterV10/announcementComments/${key}/${cid}`).set(value)
+                    .catch(() => showToast('⚠️ خطأ', 'تعذر حفظ التعليق على السحابة.'));
+            }
+        }
+
+        function addAnnComment(annId) {
+            const text = (commentDrafts[annId] || '').trim();
+            if (!currentUser || !text) return;
+            delete commentDrafts[annId];
+            writeAnnComment(annId, 'c' + Date.now() + Math.random().toString(36).slice(2, 6),
+                { text, by: currentUser.name, byId: String(currentUser.id), at: new Date().toISOString() });
+        }
+
+        function deleteAnnComment(annId, cid) {
+            if (confirm('حذف التعليق؟')) writeAnnComment(annId, cid, null);
+        }
+
         function renderAnnouncements() {
             const filterDate = document.getElementById('annFilterMeetingDate')?.value || '';
             const visibleAnnouncements = ensureArray(state.announcements).filter(a => {
+                if (isExpiredBirthdayGreeting(a)) return false;
                 if (filterDate && a.meetingDate !== filterDate) return false;
                 if (!currentUser || !a.audience || a.audience === 'الجميع') return true;
                 return (a.audience === 'الخدام' && ['servant','leader'].includes(currentUser.role)) ||
                        (a.audience === 'المخدومين' && currentUser.role === 'youth');
             });
             const annContainer = document.getElementById('announcementsList');
+            const focused = document.activeElement?.id?.startsWith('cmt-') ? document.activeElement.id : '';
             annContainer.innerHTML = visibleAnnouncements.length === 0
                 ? `<div class="patriarch-card md:col-span-2 p-6 rounded-3xl text-center text-xs text-slate-400">لا توجد تنبيهات مسجلة لهذا التاريخ حالياً.</div>`
                 : visibleAnnouncements.map(a => `
@@ -5346,7 +5816,7 @@
                                 <span class="bg-blue-950 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${a.tag}</span>
                                 ${a.audience && a.audience !== 'الجميع' ? `<span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${a.audience}</span>` : ''}
                             </div>
-                            <span class="text-[11px] text-slate-400">${a.time}</span>
+                            <span class="text-[11px] text-slate-400">${postedDate(a) ? '📅 ' + postedDate(a) + ' • ' : ''}${a.time}</span>
                         </div>
                         ${a.meetingDate ? `<div class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-extrabold px-2.5 py-1 rounded-xl"><i class="fa-solid fa-calendar-days text-amber-600"></i> اجتماع ${formatMeetingDateWithTime(a.meetingDate, a.meetingTime)}</div>` : ''}
                         <h3 class="font-extrabold text-sm lg:text-base text-blue-950 leading-snug">${a.title}</h3>
@@ -5362,8 +5832,11 @@
                       <button onclick="copyAnnouncementLink('${a.id}')" class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 rounded-xl px-3 py-1.5 hover:opacity-90 transition">🔗 نسخ رابط الإعلان</button>
                       ${currentUser && ['servant','leader'].includes(currentUser.role) ? `<button onclick="deleteAnnouncement('${a.id}')" class="text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 rounded-xl px-3 py-1.5 hover:opacity-90 transition">🗑 حذف الإعلان</button>` : ''}
                     </div>
+                    ${renderAnnComments(a)}
                 </div>
             `).join('');
+
+            if (focused) document.getElementById(focused)?.focus();
 
             const leaderFeed = document.getElementById('leaderAlertsFeed');
             if (leaderFeed) {
@@ -5394,6 +5867,7 @@
             if (!before.some(a => String(a.id) === String(id))) return;
             if (!confirm('هل تريد حذف هذا الإعلان نهائياً؟')) return;
             state.announcements = before.filter(a => String(a.id) !== String(id));
+            if (state.announcementComments) delete state.announcementComments[annKey(id)];
             if (await saveState()) { renderAnnouncements(); showToast('تم حذف الإعلان', 'تم حفظ الحذف.'); }
             else { state.announcements = before; renderAnnouncements(); }
         }
@@ -5535,7 +6009,7 @@
                             ${p.meetingDate ? `<p class="text-[11px] font-extrabold text-blue-900 mt-0.5"><i class="fa-solid fa-calendar-day text-amber-600 ml-1"></i> لاجتماع: ${formatMeetingDateWithTime(p.meetingDate, p.meetingTime)}</p>` : ''}
                             <p class="text-[11px] text-slate-400 truncate">${p.fileName} • رُفع بتاريخ ${p.date}</p>
                         </div>
-                        <a href="${p.dataUrl}" download="${p.fileName}" class="coptic-gradient text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0">تحميل</a>
+                        <a ${prepLinkAttrs(p)} class="coptic-gradient text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0">تحميل</a>
                     </div>
                 `}).join('');
 
@@ -5675,44 +6149,137 @@
             showToast('✅ تم حفظ ملاحظات الافتقاد', `تم تحديث تقرير الافتقاد لاجتماع ${formatArabicDateLabel(selectedDate)}.`);
         }
 
-        function uploadServantPrepPdf() {
+        const FILES_ROOT = 'thanawyPatriarchsFilesV1';
+
+        const readAsDataUrl = file => new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+        });
+
+        const compressImage = file => new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * k);
+                c.height = Math.round(img.height * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                resolve(c.toDataURL('image/jpeg', 0.75));
+            };
+            img.onerror = reject;
+            img.src = url;
+        });
+
+        async function storePrepData(id, dataUrl) {
+            const parts = dataUrl.match(/[\s\S]{1,900000}/g) || [];
+            await Promise.all(parts.map((part, i) => db.ref(`${FILES_ROOT}/${id}/${i}`).set(part)));
+            return parts.length;
+        }
+
+        async function loadPrepData(p) {
+            if (p.dataUrl) return p.dataUrl;
+            const snaps = await Promise.all(Array.from({ length: p.chunks || 0 }, (_, i) => db.ref(`${FILES_ROOT}/${p.id}/${i}`).once('value')));
+            return snaps.map(sn => sn.val() || '').join('');
+        }
+
+        function prepLinkAttrs(p) {
+            return p.dataUrl
+                ? `href="${p.dataUrl}" download="${escapeHtml(p.fileName || 'prep')}"`
+                : `href="#" onclick="openPrepFile('${escapeHtml(p.id)}');return false"`;
+        }
+
+        async function openPrepFile(id) {
+            const p = state.users.flatMap(u => ensureArray(u.prepFiles)).find(x => x.id === id);
+            if (!p) return;
+            try {
+                showToast('⏳ جاري التحميل', p.fileName || '');
+                const blob = await (await fetch(await loadPrepData(p))).blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = p.fileName || 'prep';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            } catch (e) {
+                showToast('⚠️ تعذر فتح الملف', 'تأكد من الاتصال بالإنترنت.');
+            }
+        }
+
+        async function uploadServantPrepPdf() {
             const title = document.getElementById('servantPrepTitle').value.trim();
             const prepMeetingDate = document.getElementById('servantPrepMeetingDate')?.value || getActiveServantMeetingDate();
             const fileInput = document.getElementById('servantPrepPdfInput');
-            const file = fileInput.files[0];
-
-            if (!title || !file) {
-                showToast('⚠️ تنبيه', 'من فضلك اكتب عنوان التحضير واختر ملف PDF أولاً.');
+            const files = Array.from(fileInput.files || []);
+            if (!title || !files.length) {
+                showToast('⚠️ تنبيه', 'من فضلك اكتب عنوان التحضير واختر ملف PDF أو صور أولاً.');
                 return;
             }
-            if (file.size > 4 * 1024 * 1024) {
-                showToast('⚠️ حجم الملف كبير', 'يرجى اختيار ملف PDF أقل من 4 ميجابايت.');
+            if (files.some(f => f.type !== 'application/pdf' && !f.type.startsWith('image/'))) {
+                showToast('⚠️ نوع غير مدعوم', 'اختر ملف PDF أو صوراً فقط.');
                 return;
             }
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
+            if (files.some(f => f.size > 25 * 1024 * 1024)) {
+                showToast('⚠️ حجم الملف كبير', 'الحد الأقصى 25 ميجابايت للملف الواحد.');
+                return;
+            }
+            const btn = document.querySelector('[onclick="uploadServantPrepPdf()"]');
+            if (btn) btn.disabled = true;
+            showToast('⏳ جاري الرفع', 'لا تغلق الصفحة حتى يظهر تأكيد الرفع.');
+            try {
+                const stamp = Date.now();
+                const added = [];
+                for (let i = 0; i < files.length; i++) {
+                    const f = files[i];
+                    const isPdf = f.type === 'application/pdf';
+                    const dataUrl = isPdf ? await readAsDataUrl(f) : await compressImage(f);
+                    const id = `prep_${stamp}_${i}`;
+                    const entry = {
+                        id,
+                        title: files.length > 1 ? `${title} (${i + 1})` : title,
+                        meetingDate: prepMeetingDate,
+                        meetingTime: getMeetingHourLabel(),
+                        fileName: isPdf ? f.name : f.name.replace(/\.\w+$/, '') + '.jpg',
+                        date: new Date().toLocaleDateString('ar-EG')
+                    };
+                    if (isCloudConnected && db) entry.chunks = await storePrepData(id, dataUrl); else entry.dataUrl = dataUrl;
+                    added.push(entry);
+                }
                 const me = state.users.find(u => String(u.id) === String(currentUser.id));
                 if (!me) return;
-                me.prepFiles = ensureArray(me.prepFiles);
-                const now = new Date().toLocaleDateString('ar-EG');
-                me.prepFiles.unshift({
-                    id: 'prep_' + Date.now(),
-                    title,
-                    meetingDate: prepMeetingDate,
-                    meetingTime: getMeetingHourLabel(),
-                    fileName: file.name,
-                    date: now,
-                    dataUrl: e.target.result
-                });
+                me.prepFiles = added.concat(ensureArray(me.prepFiles));
                 ensureServantRecordForDate(me, prepMeetingDate).updatedAt = new Date().toISOString();
                 document.getElementById('servantPrepTitle').value = '';
                 fileInput.value = '';
                 saveState();
                 showToast('📄 تم رفع التحضير بنجاح', `مرتبط باجتماع ${formatArabicDateLabel(prepMeetingDate)}`);
-            };
-            reader.readAsDataURL(file);
+            } catch (e) {
+                console.error(e);
+                showToast('⚠️ تعذر الرفع', 'تأكد من الإنترنت ومن أن قواعد Firebase تسمح بالكتابة في thanawyPatriarchsFilesV1.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
+
+        // نقل ملفات التحضير القديمة (المخزنة داخل البيانات الرئيسية) لمكان منفصل مرة واحدة لتسريع الموقع
+        var prepMigrated = false;
+        setInterval(async () => {
+            if (prepMigrated || !isCloudConnected || !db || !isCloudDataLoaded || saveTimer || !currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            prepMigrated = true;
+            try {
+                const old = state.users.flatMap(u => ensureArray(u.prepFiles)).filter(p => p.dataUrl && p.dataUrl.length > 100000);
+                for (const p of old) {
+                    const n = await storePrepData(p.id, p.dataUrl);
+                    const cur = state.users.flatMap(u => ensureArray(u.prepFiles)).find(x => x.id === p.id);
+                    if (cur) { cur.chunks = n; delete cur.dataUrl; }
+                }
+                if (old.length) saveState();
+            } catch (e) { console.warn('prep migration skipped', e); }
+        }, 6000);
 
         // ================= SERVICE LEADER DASHBOARD =================
         function renderLeaderDashboard() {
@@ -5824,12 +6391,12 @@
                                         ${latestForDate ? escapeHtml(latestForDate.title) + ' (' + escapeHtml(latestForDate.date) + ')' : 'لم يرفع تحضير لهذا التاريخ بعد'}
                                     </span>
                                 </div>
-                                ${latestForDate ? `<a href="${latestForDate.dataUrl}" download="${escapeHtml(latestForDate.fileName)}" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0"><i class="fa-solid fa-file-pdf ml-1"></i> فتح PDF</a>` : ''}
+                                ${latestForDate ? `<a ${prepLinkAttrs(latestForDate)} class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0"><i class="fa-solid fa-file-pdf ml-1"></i> فتح PDF</a>` : ''}
                             </div>
                             ${prepsForDate.length > 1 ? prepsForDate.slice(1).map(extra => `
                                 <div class="flex justify-between items-center pt-1.5 border-t border-slate-100 text-xs">
                                     <span class="font-bold text-blue-900 truncate"><i class="fa-solid fa-file-pdf text-red-500 ml-1"></i>${escapeHtml(extra.title)}</span>
-                                    <a href="${extra.dataUrl}" download="${escapeHtml(extra.fileName)}" class="text-red-700 font-extrabold underline shrink-0">فتح</a>
+                                    <a ${prepLinkAttrs(extra)} class="text-red-700 font-extrabold underline shrink-0">فتح</a>
                                 </div>
                             `).join('') : ''}
                             ${fallbackPrep ? `<p class="text-[11px] text-slate-400 pt-1.5 border-t border-slate-100">آخر تحضير سابق: ${escapeHtml(fallbackPrep.title)}${fallbackPrep.meetingDate ? ' (لاجتماع ' + fallbackPrep.meetingDate + ')' : ''}</p>` : ''}
@@ -6633,7 +7200,7 @@
         function getRelevantQuestionIds() {
             if (!currentUser) return [];
             const isYouth = currentUser.role === 'youth';
-            return ensureArray(state.secretQuestions)
+            return ensureArray(state.secretQuestions).filter(q => !q.hidden)
                 .filter(q => q && (isYouth ? q.answered : !q.answered))
                 .map(q => String(q.id));
         }
@@ -7078,6 +7645,21 @@
         }
 
         // ================= SEGMENTS & PARTICIPATION REQUESTS =================
+        function getOldSegmentIds() {
+            const today = formatLocalDateISO(new Date());
+            return ensureArray(state.segments).filter(s => s.meetingDate && s.meetingDate < today).map(s => s.id);
+        }
+
+        function removeSegments(ids, message) {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role) || !ids.length || !confirm(message)) return;
+            const removed = new Set(ids.map(String));
+            state.segments = ensureArray(state.segments).filter(s => !removed.has(String(s.id)));
+            state.segmentRequests = ensureArray(state.segmentRequests).filter(r => !removed.has(String(r.segmentId)));
+            saveState();
+            renderSegments();
+            showToast('🗑 تم الحذف', `عدد الفقرات المحذوفة: ${removed.size}`);
+        }
+
         function renderSegments() {
             const filterDate = document.getElementById('segFilterMeetingDate')?.value || '';
             const reqs = ensureArray(state.segmentRequests);
@@ -7099,7 +7681,9 @@
                                 </div>
                                 ${s.meetingDate ? `<div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-blue-950 text-[11px] font-extrabold px-2.5 py-1 rounded-xl"><i class="fa-solid fa-calendar-day text-amber-600"></i> اجتماع ${formatMeetingDateWithTime(s.meetingDate, s.meetingTime)}</div>` : ''}
                                 <p class="text-xs lg:text-sm text-slate-600 leading-relaxed">${s.desc || ''}</p>
+                                ${postedDate(s) ? `<p class="text-[11px] text-slate-400">📅 نزلت: ${postedDate(s)}</p>` : ''}
                             </div>
+                            ${currentUser && ['servant', 'leader'].includes(currentUser.role) ? `<button type="button" onclick="removeSegments(['${s.id}'], 'حذف الفقرة وطلبات الاشتراك فيها نهائياً؟')" class="self-start text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 rounded-xl px-3 py-1.5">🗑 حذف الفقرة</button>` : ''}
                             ${currentUser && currentUser.role === 'youth' ? (
                                 existingReq
                                     ? `<div class="w-full mt-3 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs py-2.5 rounded-xl text-center">✓ تم إرسال طلب اشتراكك (${existingReq.status})</div>`
@@ -7108,6 +7692,11 @@
                         </div>
                     `;
                 }).join('');
+
+            const oldCount = getOldSegmentIds().length;
+            if (oldCount && currentUser && ['servant', 'leader'].includes(currentUser.role)) {
+                document.getElementById('segmentsList').insertAdjacentHTML('afterbegin', `<button type="button" onclick="removeSegments(getOldSegmentIds(), 'حذف كل فقرات الاجتماعات اللي فاتت وطلبات الاشتراك فيها؟')" class="md:col-span-2 text-xs font-bold bg-red-50 text-red-700 border border-red-200 rounded-xl py-2">🗑 حذف كل الفقرات القديمة (${oldCount})</button>`);
+            }
 
             if (currentUser && currentUser.role === 'youth') {
                 const myReqs = reqs.filter(r => String(r.youthId) === String(currentUser.id));
@@ -7428,9 +8017,43 @@
             await saveState();
         }
 
+        var showHiddenQuestions = false;
+
+        function postedDate(item) {
+            const ts = Number(String(item.id).match(/\d{13}/)?.[0]);
+            return ts ? new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        }
+
+        function toggleQuestionInMeeting(qId) {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            const q = ensureArray(state.secretQuestions).find(item => String(item.id) === String(qId));
+            if (!q) return;
+            q.inMeeting = !q.inMeeting;
+            saveState();
+            renderQuestions();
+        }
+
+        function questionMeetingControl(q) {
+            const staff = currentUser && ['servant', 'leader'].includes(currentUser.role);
+            const badge = q.inMeeting ? '<span class="text-[11px] font-bold text-emerald-700">✅ تمت الإجابة عنه في الاجتماع</span>' : '';
+            const btn = staff ? `<button type="button" onclick="toggleQuestionInMeeting('${q.id}')" class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl px-2.5 py-1">${q.inMeeting ? 'إلغاء: أُجيب في الاجتماع' : 'تمت الإجابة عنه في الاجتماع'}</button>` : '';
+            return `<div class="flex flex-wrap items-center gap-2">${badge}${btn}</div>`;
+        }
+
+        function toggleQuestionHidden(qId) {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            const q = ensureArray(state.secretQuestions).find(item => String(item.id) === String(qId));
+            if (!q) return;
+            q.hidden = !q.hidden;
+            saveState();
+            renderQuestions();
+        }
+
         function renderQuestions() {
             const list = ensureArray(state.secretQuestions);
-            const answered = list.filter(q => q.answered);
+            const staff = currentUser && ['servant', 'leader'].includes(currentUser.role);
+            const hiddenCount = list.filter(q => q.answered && q.hidden).length;
+            const answered = list.filter(q => q.answered && (!q.hidden || (staff && showHiddenQuestions)));
             const pending = list.filter(q => !q.answered);
 
             document.getElementById('answeredQuestionsList').innerHTML = answered.length === 0
@@ -7445,11 +8068,14 @@
                     return `
                     <div class="patriarch-card p-5 rounded-3xl space-y-2.5 flex flex-col justify-between">
                         <div class="space-y-2.5">
-                            <span class="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block">${q.category}</span>
-                            <p class="font-extrabold text-sm text-blue-950">س: ${q.text}</p>
+                            <span class="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block">${escapeHtml(q.category)}</span>
+                            <span class="text-[11px] text-slate-400 block">${postedDate(q) ? '📅 أُرسل: ' + postedDate(q) : ''}${q.hidden ? ' • مخفي عن المخدومين' : ''}</span>
+                            ${questionMeetingControl(q)}
+                            <p class="font-extrabold text-sm text-blue-950">س: ${escapeHtml(q.text)}</p>
                             <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 text-xs lg:text-sm text-emerald-950 leading-relaxed">
-                                <span class="font-extrabold text-emerald-800 block mb-1">✙ إجابة الخادم (${responderName}):</span>${q.answer}
+                                <span class="font-extrabold text-emerald-800 block mb-1">✙ إجابة الخادم (${escapeHtml(responderName)}):</span>${escapeHtml(q.answer)}
                             </div>
+                            ${staff ? `<button type="button" onclick="toggleQuestionHidden('${q.id}')" class="text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5">${q.hidden ? '👁 إظهار السؤال' : '🙈 إخفاء السؤال'}</button>` : ''}
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-2.5 mt-1 border-t border-slate-100">
                             <button type="button" onclick="toggleQuestionLike('${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-xl border transition ${isLiked ? 'bg-rose-50 text-rose-600 border-rose-200 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-rose-300 hover:text-rose-600'}">
@@ -7463,10 +8089,16 @@
                 `;
                 }).join('');
 
+            if (staff && hiddenCount) {
+                document.getElementById('answeredQuestionsList').insertAdjacentHTML('afterbegin', `<button type="button" onclick="showHiddenQuestions=!showHiddenQuestions;renderQuestions()" class="md:col-span-2 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-2">${showHiddenQuestions ? '🙈 طي الأسئلة المخفية' : '👁 عرض الأسئلة المخفية'} (${hiddenCount})</button>`);
+            }
+
             document.getElementById('pendingQuestionsList').innerHTML = pending.length === 0 ? `<p class="text-xs text-slate-400 md:col-span-2">لا توجد أسئلة معلقة.</p>` : pending.map(q => `
                 <div class="p-3.5 rounded-2xl bg-amber-50/40 border border-amber-100 space-y-2">
-                    <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${q.category}</span>
-                    <p class="font-bold text-xs lg:text-sm text-blue-950">${q.text}</p>
+                    <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(q.category)}</span>
+                    <span class="text-[11px] text-slate-400 block">${postedDate(q) ? '📅 أُرسل: ' + postedDate(q) : ''}</span>
+                    ${questionMeetingControl(q)}
+                    <p class="font-bold text-xs lg:text-sm text-blue-950">${escapeHtml(q.text)}</p>
                     <div class="flex gap-2">
                         <input id="ansInput-${q.id}" type="text" placeholder="اكتب الإجابة..." class="app-input flex-1 text-xs p-2.5 rounded-xl">
                         <button onclick="answerQuestion('${q.id}')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">نشر</button>
@@ -7673,9 +8305,10 @@
             const statTotalEl = document.getElementById('statTotal');
             const statPresEl = document.getElementById('statPresent');
             const statAbsEl = document.getElementById('statAbsent');
+            const presentCount = scoped.filter(y => isYouthPresentForDate(y, sessionDate)).length;
             if (statTotalEl) statTotalEl.textContent = scoped.length;
-            if (statPresEl) statPresEl.textContent = scoped.filter(y => y.present).length;
-            if (statAbsEl) statAbsEl.textContent = scoped.filter(y => !y.present).length;
+            if (statPresEl) statPresEl.textContent = presentCount;
+            if (statAbsEl) statAbsEl.textContent = scoped.length - presentCount;
 
             const dirList = document.getElementById('youthDirectoryList');
             if (!dirList) return;
@@ -7685,6 +8318,7 @@
             }
 
             dirList.innerHTML = filtered.map(y => {
+                const isPresentNow = isYouthPresentForDate(y, sessionDate);
                 const attCount = ensureArray(y.attendanceDates).length;
                 const bdayBadge = isBirthdayToday(y.birthdate) ? `<span class="bg-pink-100 text-pink-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">🎂 عيد ميلاده اليوم!</span>` : '';
                 const classLabel = formatStageAsClass(y.grade);
@@ -7694,18 +8328,18 @@
 
                 const hasCommunion = ensureArray(y.communionRecords).some(r => r.date === sessionDate);
                 const hasConfession = ensureArray(y.confessionRecords).some(r => r.date === sessionDate);
-                const recentFollowup = y.lastFollowupAt && (Date.now() - new Date(y.lastFollowupAt).getTime()) <= 7 * 86400000;
+                const recentFollowup = isFollowedThisWeek(y);
                 const lastFollowLabel = y.lastFollowupAt ? formatLocalDateISO(new Date(y.lastFollowupAt)) : '';
 
                 return `
-                <div class="p-4 rounded-2xl border ${y.present ? 'bg-white border-emerald-200' : 'bg-red-50/40 border-red-200'} space-y-3 shadow-sm flex flex-col justify-between">
+                <div data-youth-card="${escapeHtml(String(y.id))}" class="p-4 rounded-2xl border ${isPresentNow ? 'bg-white border-emerald-200' : 'bg-red-50/40 border-red-200'} space-y-3 shadow-sm flex flex-col justify-between">
                     <div class="flex justify-between items-start gap-2.5">
                         <div class="flex items-start gap-2.5 min-w-0">
                             ${renderUserAvatar(y, 'w-11 h-11', 'text-sm', Boolean(y.avatar))}
                             <div class="space-y-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <p class="font-extrabold text-sm text-blue-950">${escapeHtml(y.name)}</p>
-                                    <span class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300">
+                                    <span data-tayo-badge="${escapeHtml(String(y.id))}" class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300">
                                         <i class="fa-solid fa-coins text-amber-600 ml-0.5"></i> ${y.tayoBalance || 0} طايو
                                     </span>
                                     ${classBadge}
@@ -7714,7 +8348,7 @@
                                 </div>
                                 <p class="text-xs text-slate-600">أب الاعتراف: <b>${escapeHtml(y.father || 'غير مسجل')}</b></p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-red-500 ml-1"></i>${escapeHtml(y.address || 'العنوان غير مسجل')}</p>
-                                <p class="text-xs text-slate-600"><i class="fa-solid fa-cake-candles text-pink-500 ml-1"></i>تاريخ الميلاد: ${escapeHtml(y.birthdate || 'غير مسجل')} • حضور: <b>${attCount}</b> مرة</p>
+                                <p class="text-xs text-slate-600"><i class="fa-solid fa-cake-candles text-pink-500 ml-1"></i>تاريخ الميلاد: ${escapeHtml(y.birthdate || 'غير مسجل')} • حضور: <b data-att-count="${escapeHtml(String(y.id))}">${attCount}</b> مرة</p>
                                 ${y.phone ? `<a href="tel:${escapeHtml(y.phone)}" class="inline-block text-xs text-blue-800 font-extrabold mt-0.5"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(y.phone)}</a>` : `<span class="inline-block text-[11px] text-slate-400">رقم التليفون غير مسجل</span>`}
                                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
                                     <button onclick="editYouthRecord('${y.id}')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-pen ml-1"></i> تعديل الملف</button>
@@ -7722,8 +8356,8 @@
                                 </div>
                             </div>
                         </div>
-                        <button onclick="toggleAttendance('${y.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${y.present ? 'bg-emerald-600 text-white shadow' : 'bg-red-100 text-red-700 border border-red-300'}">
-                            ${y.present ? '✓ حاضر' : 'تسجيل حضور'}
+                        <button type="button" data-att-btn="${escapeHtml(String(y.id))}" onclick="toggleAttendance('${y.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isPresentNow ? 'bg-emerald-600 text-white shadow' : 'bg-red-100 text-red-700 border border-red-300'}">
+                            ${isPresentNow ? '✓ حاضر' : 'تسجيل حضور'}
                         </button>
                     </div>
 
@@ -7756,6 +8390,78 @@
                     </div>
                 </div>
             `}).join('');
+            updateAttendanceSyncUI();
+        }
+
+        let youthSearchDebounceTimer = null;
+        function onYouthSearchInput() {
+            clearTimeout(youthSearchDebounceTimer);
+            youthSearchDebounceTimer = setTimeout(() => {
+                renderYouthList();
+            }, 120);
+        }
+
+        let secondaryAttendanceRenderTimer = null;
+        function scheduleSecondaryAttendanceRenders() {
+            clearTimeout(secondaryAttendanceRenderTimer);
+            secondaryAttendanceRenderTimer = setTimeout(() => {
+                saveStateToLocalCache(state);
+                renderAttendanceReports();
+                renderAttendanceRecorderLog();
+                renderClassReports();
+                renderYouthTayoLeaderboard();
+            }, 1200);
+        }
+
+        function patchYouthAttendanceCardUI(youth, sessionDate) {
+            const idStr = String(youth.id);
+            const isPresentNow = isYouthPresentForDate(youth, sessionDate);
+            const card = document.querySelector(`[data-youth-card="${CSS.escape(idStr)}"]`);
+            if (card) {
+                card.classList.toggle('bg-white', isPresentNow);
+                card.classList.toggle('border-emerald-200', isPresentNow);
+                card.classList.toggle('bg-red-50/40', !isPresentNow);
+                card.classList.toggle('border-red-200', !isPresentNow);
+            }
+            const btn = document.querySelector(`[data-att-btn="${CSS.escape(idStr)}"]`);
+            if (btn) {
+                btn.textContent = isPresentNow ? '✓ حاضر' : 'تسجيل حضور';
+                btn.classList.toggle('bg-emerald-600', isPresentNow);
+                btn.classList.toggle('text-white', isPresentNow);
+                btn.classList.toggle('shadow', isPresentNow);
+                btn.classList.toggle('bg-red-100', !isPresentNow);
+                btn.classList.toggle('text-red-700', !isPresentNow);
+                btn.classList.toggle('border', !isPresentNow);
+                btn.classList.toggle('border-red-300', !isPresentNow);
+            }
+            const cnt = document.querySelector(`[data-att-count="${CSS.escape(idStr)}"]`);
+            if (cnt) {
+                cnt.textContent = String(ensureArray(youth.attendanceDates).length);
+            }
+            const tayoBadge = document.querySelector(`[data-tayo-badge="${CSS.escape(idStr)}"]`);
+            if (tayoBadge) {
+                tayoBadge.innerHTML = `<i class="fa-solid fa-coins text-amber-600 ml-0.5"></i> ${youth.tayoBalance || 0} طايو`;
+            }
+
+            // تحديث عدادات الحضور والغياب أعلى الصفحة فوراً بدون إعادة رسم الكروت
+            const youths = getVisibleYouthsForStaff();
+            const filterEl = document.getElementById('filterGrade');
+            const filterClassEl = document.getElementById('filterClass');
+            const filter = filterEl ? filterEl.value : 'الكل';
+            const classFilter = filterClassEl ? filterClassEl.value : 'الكل';
+            let scoped = filter === 'الكل' ? youths : youths.filter(y => y.grade === filter);
+            if (classFilter === 'unassigned') {
+                scoped = scoped.filter(y => !y.classId || !getClassById(y.classId));
+            } else if (classFilter && classFilter !== 'الكل') {
+                scoped = scoped.filter(y => String(y.classId) === String(classFilter));
+            }
+            const pres = scoped.filter(y => isYouthPresentForDate(y, sessionDate)).length;
+            const statTotalEl = document.getElementById('statTotal');
+            const statPresEl = document.getElementById('statPresent');
+            const statAbsEl = document.getElementById('statAbsent');
+            if (statTotalEl) statTotalEl.textContent = scoped.length;
+            if (statPresEl) statPresEl.textContent = pres;
+            if (statAbsEl) statAbsEl.textContent = scoped.length - pres;
         }
 
         function toggleYouthSpiritual(youthId, type) {
@@ -7839,45 +8545,46 @@
             clearFieldDraft('visitationNotesInput', { focusAfter: false });
             closeVisitationModal();
             saveState();
-            showToast('🏠 تم تسجيل الافتقاد', `تم تسجيل افتقاد ${y.name} (${method}).`);
+            renderClassReports();
+            showToast('✅ تم الافتقاد', `تم تسجيل افتقاد ${y.name} (${method}).`);
         }
 
         function toggleAttendance(id) {
             if (!currentUser || (currentUser.role !== 'servant' && currentUser.role !== 'leader')) return;
             const y = state.users.find(u => String(u.id) === String(id));
-            if (y) {
-                const sessionDate = state.appSettings.currentSessionDate || getCurrentWeekFridayISO();
-                state.appSettings.currentSessionDate = sessionDate;
-                state.attendanceSessions = ensureArray(state.attendanceSessions);
-                let session = state.attendanceSessions.find(x => x.date === sessionDate);
-                if (!session) {
-                    session = { id: 'session_' + Date.now(), date: sessionDate, presentIds: [], createdBy: currentUser.name, createdAt: new Date().toISOString() };
-                    state.attendanceSessions.unshift(session);
-                }
-                session.presentIds = ensureArray(session.presentIds);
+            if (!y) return;
 
-                y.attendanceDates = ensureArray(y.attendanceDates);
-                y.present = !y.present;
-                y.attendanceRecords = ensureArray(y.attendanceRecords);
-                if (y.present) {
-                    y.attendanceRecords.unshift({date:sessionDate, recordedBy:currentUser.name, recordedById:currentUser.id, recordedAt:new Date().toISOString()});
-                    state.attendanceAudit = ensureArray(state.attendanceAudit);
-                    state.attendanceAudit.unshift({youthId:y.id, youthName:y.name, date:sessionDate, action:'حضور', by:currentUser.name, byId:currentUser.id, at:new Date().toISOString()});
-                    if (!y.attendanceDates.includes(sessionDate)) {
-                        y.attendanceDates.unshift(sessionDate);
-                    }
-                    if (!session.presentIds.map(String).includes(String(id))) {
-                        session.presentIds.push(String(id));
-                    }
-                    awardTayoQuick(id, 10, `تسجيل حضور اجتماع الجمعة (${sessionDate})`);
-                } else {
-                    y.attendanceDates = y.attendanceDates.filter(d => d !== sessionDate);
-                    y.attendanceRecords = y.attendanceRecords.filter(r => r.date !== sessionDate);
-                    state.attendanceAudit = ensureArray(state.attendanceAudit);
-                    state.attendanceAudit.unshift({youthId:y.id, youthName:y.name, date:sessionDate, action:'إلغاء حضور', by:currentUser.name, byId:currentUser.id, at:new Date().toISOString()});
-                    session.presentIds = session.presentIds.filter(v => String(v) !== String(id));
-                    saveState();
-                }
+            const sessionDate = state.appSettings.currentSessionDate || getCurrentWeekFridayISO();
+            state.appSettings.currentSessionDate = sessionDate;
+            const nextPresent = !isYouthPresentForDate(y, sessionDate);
+            const now = new Date();
+            const ev = {
+                sessionDate,
+                youthId: String(y.id),
+                youthName: y.name,
+                present: nextPresent,
+                recordedBy: currentUser.name,
+                recordedById: String(currentUser.id),
+                deviceId: getDeviceId(),
+                at: now.toISOString(),
+                tayoDateLabel: now.toLocaleString('ar-EG', { weekday: 'short', hour: '2-digit', minute: '2-digit' }),
+                ts: Date.now()
+            };
+
+            // 1. تطبيق التغيير محلياً فوراً وتحديث كارت المخدوم فقط (أقل من 5 مللي ثانية بدون أي تعليق)
+            applyAttendanceDeltaToState(state, ev);
+            patchYouthAttendanceCardUI(y, sessionDate);
+
+            // 2. حفظ التغيير في طابور الأوفلاين الخفيف (يعمل بدون إنترنت ويدمج عمل عدة خدام بأمان)
+            const queue = readOfflineAttendanceQueue();
+            queue[`${sessionDate}__${String(y.id)}`] = ev;
+            writeOfflineAttendanceQueue(queue);
+            updateAttendanceSyncUI();
+
+            // 3. جدولة تحديث التقارير الفرعية في الخلفية والمزامنة الذرية مع السحابة
+            scheduleSecondaryAttendanceRenders();
+            if (isCloudConnected && db && isFirebaseOnline && navigator.onLine) {
+                scheduleAttendanceQueueSync(350);
             }
         }
 
@@ -7897,14 +8604,16 @@
                         u.present = presentSet.has(String(u.id)) || ensureArray(u.attendanceDates).includes(chosenDate);
                     }
                 });
-                saveState();
+                saveStateToLocalCache(state);
+                renderYouthList();
                 renderAttendanceReports();
+                if (isFirebaseOnline && navigator.onLine) saveState();
                 showToast('📅 تم فتح كشف حضور مسجل', `${formatArabicDateLabel(chosenDate)} (${chosenDate})`);
                 return;
             }
 
             state.attendanceSessions.unshift({
-                id: 'session_' + Date.now(),
+                id: 'session_' + chosenDate.replace(/-/g, ''),
                 date: chosenDate,
                 presentIds: [],
                 createdBy: currentUser ? currentUser.name : '',
@@ -7912,12 +8621,14 @@
             });
             ensureArray(state.users).forEach(u => {
                 if (u.role === 'youth') {
-                    u.present = false;
+                    u.present = ensureArray(u.attendanceDates).includes(chosenDate);
                 }
             });
-            saveState();
+            saveStateToLocalCache(state);
+            renderYouthList();
             renderAttendanceReports();
-            showToast('📅 تم بدء كشف حضور الجمعة', `${formatArabicDateLabel(chosenDate)} - جاهز لتسجيل الحضور.`);
+            if (isFirebaseOnline && navigator.onLine) saveState();
+            showToast('📅 تم بدء كشف حضور الجمعة', `${formatArabicDateLabel(chosenDate)} - جاهز لتسجيل الحضور${(!isFirebaseOnline || !navigator.onLine) ? ' (وضع أوفلاين)' : ''}.`);
         }
 
         // ================ إضافات إدارة المخدومين والحضور والتقارير ================
@@ -8996,6 +9707,10 @@
                     statusLabel = 'يحتاج متابعة';
                     statusTone = 'warn';
                 }
+            if (isFollowedThisWeek(y)) {
+                statusLabel = '✅ تم الافتقاد';
+                statusTone = 'ok';
+            }
 
                 return {
                     youth: y,
@@ -9044,6 +9759,14 @@
                 avgTayo,
                 rows
             };
+        }
+
+        function isFollowedThisWeek(y) {
+            const week = getCurrentWeekFridayISO();
+            return ensureArray(y.followupHistory).some(f => {
+                const d = parseLocalISODate(f.isoDate || String(f.date || '').slice(0, 10));
+                return d && formatLocalDateISO(getNextOrCurrentFridayDate(d)) === week;
+            });
         }
 
         function renderClassReports() {
@@ -9110,7 +9833,8 @@
             }
 
             // تنبيهات الافتقاد والرعاية
-            const alertRows = data.rows.filter(r => r.alertReasons.length > 0);
+                        const doneRows = data.rows.filter(r => isFollowedThisWeek(r.youth));
+            const alertRows = data.rows.filter(r => r.alertReasons.length > 0 && !isFollowedThisWeek(r.youth));
             const alertsCountEl = document.getElementById('reportAlertsCount');
             const alertsListEl = document.getElementById('reportAlertsList');
             if (alertsCountEl) alertsCountEl.textContent = alertRows.length;
@@ -9136,6 +9860,10 @@
                             </div>
                         `;
                     }).join('');
+            }
+
+            if (alertsListEl && doneRows.length) {
+                alertsListEl.insertAdjacentHTML('beforeend', `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-[11px] text-emerald-800 font-bold space-y-1"><p>تم الافتقاد هذا الأسبوع (${doneRows.length})</p>${doneRows.map(r => `<p>✅ ${escapeHtml(r.youth.name)}</p>`).join('')}</div>`);
             }
 
             // الجدول التفصيلي لكل مخدوم
@@ -9299,9 +10027,9 @@
             const box = document.getElementById('leaderYouthFollowup');
             if (!box) return;
             const youths = ensureArray(state.users).filter(u => u.role === 'youth');
-            const noFollowup = youths.filter(u => !u.lastFollowupAt || (Date.now() - new Date(u.lastFollowupAt).getTime()) > 7*86400000);
-            box.innerHTML = `<p class="text-xs text-slate-600">إجمالي المخدومين: <b>${youths.length}</b> — لم يتم تحديث افتقادهم خلال آخر 7 أيام: <b class="text-red-700">${noFollowup.length}</b></p>` +
-                (noFollowup.slice(0,30).map(y => `<div class="flex justify-between items-center text-xs bg-red-50 border border-red-100 p-2.5 rounded-xl"><span>${escapeHtml(y.name)}</span><button onclick="markYouthFollowup('${y.id}')" class="bg-emerald-700 text-white px-3 py-1 rounded-lg font-bold">تم الافتقاد</button></div>`).join('') || '<p class="text-xs text-emerald-700">كل المخدومين لديهم متابعة حديثة.</p>');
+            const noFollowup = youths.filter(u => !isFollowedThisWeek(u));
+            box.innerHTML = `<p class="text-xs text-slate-600">إجمالي المخدومين: <b>${youths.length}</b> — لم يتم افتقادهم لأسبوع الاجتماع القادم: <b class="text-red-700">${noFollowup.length}</b></p>` +
+                (noFollowup.slice(0,30).map(y => `<div class="flex justify-between items-center text-xs bg-red-50 border border-red-100 p-2.5 rounded-xl"><span>${escapeHtml(y.name)}</span><button onclick="markYouthFollowup('${y.id}')" class="bg-emerald-700 text-white px-3 py-1 rounded-lg font-bold">✅ تم الافتقاد</button></div>`).join('') || '<p class="text-xs text-emerald-700">كل المخدومين تم افتقادهم هذا الأسبوع.</p>');
         }
 
         function markYouthFollowup(id) {
@@ -9322,7 +10050,7 @@
                 notes: ''
             });
             saveState();
-            showToast('تم تحديث الافتقاد', `تم تسجيل متابعة ${y.name}.`);
+            showToast('✅ تم الافتقاد', `تم تسجيل متابعة ${y.name}.`);
         }
 
         function renderAll() {
@@ -9347,8 +10075,9 @@
             renderAttendanceRecorderLog();
             renderYouthTayoLeaderboard();
             renderLeaderYouthFollowup();
-        detectIncomingChatMessages();
+            detectIncomingChatMessages();
             updateUnreadBadges();
+            updateAttendanceSyncUI();
         }
 
         // ================= PWA INSTALL APP CONTROLLER =================
