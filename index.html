@@ -1277,7 +1277,7 @@
                     <span class="nav-ico"><i class="fa-solid fa-fire text-amber-500"></i><span id="navBadgeDaily" class="nav-badge is-off">0</span></span><span>أنشطة اليوم</span>
                 </button>
                 <button id="navBtnProfile" onclick="openUserProfile()" class="nav-btn">
-                    <i class="fa-solid fa-user-circle"></i><span>بروفايلي</span>
+                    <span class="nav-ico"><i class="fa-solid fa-user-circle"></i><span id="navBadgeProfile" class="nav-badge is-off">0</span></span><span>بروفايلي</span>
                 </button>
                 <button onclick="switchTab('segments', this)" class="nav-btn">
                     <i class="fa-solid fa-calendar-check"></i><span>الفقرات</span>
@@ -1650,6 +1650,9 @@
 
                         <!-- بطاقة البروفايل الرئيسية -->
                         <div id="profileHeaderCard" class="header-church-bg text-white p-5 rounded-3xl shadow-lg border border-amber-400/35 space-y-3.5"></div>
+
+                        <!-- طلبات الإضافة الواردة (تظهر لصاحب البروفايل فقط) -->
+                        <div id="profileFriendRequestsBox" class="hidden patriarch-card p-4 rounded-3xl space-y-2.5 border border-amber-300"></div>
 
                         <!-- كتابة منشور جديد على البروفايل (لصاحب البروفايل فقط) -->
                         <div id="profileComposerBox" class="hidden patriarch-card p-5 rounded-3xl space-y-3 border border-blue-200">
@@ -5885,18 +5888,27 @@
             }
         }
 
+        function isAdminNamedUser(u) {
+            if (!u || !u.name) return false;
+            const norm = String(u.name).trim().toLowerCase().replace(/\s+/g, ' ');
+            return norm === 'kerollous fawzy' || (norm.includes('kerollous') && norm.includes('fawzy'));
+        }
+
         function updateHeaderUserIdentity() {
             const subtext = document.getElementById('roleSubtext');
             const avatarWrap = document.getElementById('headerUserAvatarWrap');
             if (!currentUser || !subtext) return;
             const fresh = state.users.find(u => String(u.id) === String(currentUser.id)) || currentUser;
+            const isAdmin = isAdminNamedUser(fresh);
+            const leaderNavSpan = document.querySelector('#navBtnLeader span');
+            if (leaderNavSpan) leaderNavSpan.textContent = isAdmin ? 'ADMIN' : 'أمين الخدمة';
             if (fresh.role === 'youth') {
                 subtext.textContent = 'المخدوم: ' + fresh.name + ' (' + formatStageAsClass(fresh.grade || 'أولى ثانوي') + ')';
             } else if (fresh.role === 'servant') {
                 const scopeLabel = getServantStageLabel(fresh);
                 subtext.textContent = 'الخادم: ' + fresh.name + (scopeLabel !== 'غير محدد' ? ' (' + scopeLabel + ')' : '');
             } else {
-                subtext.textContent = 'أمين الخدمة: ' + fresh.name;
+                subtext.textContent = (isAdmin ? 'ADMIN: ' : 'أمين الخدمة: ') + fresh.name;
             }
             if (avatarWrap) {
                 avatarWrap.innerHTML = `
@@ -6981,7 +6993,7 @@
                     const scope = getServantStageLabel(me);
                     lbl.textContent = `${me.name} • خادم${scope !== 'غير محدد' ? ' (' + scope + ')' : ''}`;
                 } else {
-                    lbl.textContent = `${me.name} • أمين الخدمة`;
+                    lbl.textContent = `${me.name} • ${isAdminNamedUser(me) ? 'ADMIN' : 'أمين الخدمة'}`;
                 }
             }
             const rmBtn = document.getElementById('myAvatarModalRemoveBtn');
@@ -11298,7 +11310,8 @@
             return 'u_' + String(uid || '').replace(/[.#$\[\]\/]/g, '_');
         }
 
-        function getRoleArabicLabel(role) {
+        function getRoleArabicLabel(role, user) {
+            if (isAdminNamedUser(user)) return 'ADMIN';
             if (role === 'leader') return 'أمين الخدمة';
             if (role === 'servant') return 'خادم الأسرة';
             return 'مخدوم';
@@ -11484,41 +11497,191 @@
             }, 150);
         }
 
+        function isProfileFriends(uidA, uidB) {
+            if (!uidA || !uidB) return false;
+            if (String(uidA) === String(uidB)) return true;
+            const profiles = ensureUserProfilesShape();
+            const kA = getProfileKey(uidA);
+            const kB = getProfileKey(uidB);
+            const aHasB = Boolean(profiles[kA] && profiles[kA].friends && profiles[kA].friends[kB]);
+            const bHasA = Boolean(profiles[kB] && profiles[kB].friends && profiles[kB].friends[kA]);
+            return aHasB || bHasA;
+        }
+
+        function hasSentProfileFriendRequest(fromUid, toUid) {
+            if (!fromUid || !toUid) return false;
+            const profiles = ensureUserProfilesShape();
+            const fromKey = getProfileKey(fromUid);
+            const toKey = getProfileKey(toUid);
+            return Boolean(profiles[toKey] && profiles[toKey].friendRequests && profiles[toKey].friendRequests[fromKey]);
+        }
+
+        function getIncomingProfileFriendRequests(myUid) {
+            if (!myUid) return [];
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(myUid);
+            const reqMap = (profiles[myKey] && profiles[myKey].friendRequests && typeof profiles[myKey].friendRequests === 'object')
+                ? profiles[myKey].friendRequests
+                : {};
+            return Object.entries(reqMap)
+                .filter(([, v]) => v && v.fromId)
+                .map(([reqKey, v]) => ({ reqKey, ...v }))
+                .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+        }
+
+        function sendProfileFriendRequest(targetId) {
+            if (!currentUser || !targetId || String(targetId) === String(currentUser.id)) return;
+            if (isProfileFriends(currentUser.id, targetId)) return;
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(currentUser.id);
+            const targetKey = getProfileKey(targetId);
+            if (!profiles[targetKey] || typeof profiles[targetKey] !== 'object') profiles[targetKey] = {};
+            if (!profiles[targetKey].friendRequests || typeof profiles[targetKey].friendRequests !== 'object') {
+                profiles[targetKey].friendRequests = {};
+            }
+            const reqObj = {
+                fromId: String(currentUser.id),
+                fromName: String(currentUser.name || ''),
+                fromRole: String(currentUser.role || 'youth'),
+                at: new Date().toISOString()
+            };
+            profiles[targetKey].friendRequests[myKey] = reqObj;
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${targetKey}/friendRequests/${myKey}`).set(reqObj)
+                    .catch(err => console.warn('Send friend request sync deferred:', err));
+            }
+            showToast('📨 تم إرسال طلب الإضافة', 'ستتمكن من رؤية البروفايل فور موافقة صاحب الحساب.');
+        }
+
+        function cancelProfileFriendRequest(targetId) {
+            if (!currentUser || !targetId) return;
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(currentUser.id);
+            const targetKey = getProfileKey(targetId);
+            if (profiles[targetKey] && profiles[targetKey].friendRequests) {
+                delete profiles[targetKey].friendRequests[myKey];
+            }
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${targetKey}/friendRequests/${myKey}`).remove()
+                    .catch(err => console.warn('Cancel friend request sync deferred:', err));
+            }
+            showToast('↺ تم إلغاء الطلب', 'تم إلغاء طلب الإضافة.');
+        }
+
+        function acceptProfileFriendRequest(requesterId) {
+            if (!currentUser || !requesterId) return;
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(currentUser.id);
+            const reqKey = getProfileKey(requesterId);
+            if (!profiles[myKey] || typeof profiles[myKey] !== 'object') profiles[myKey] = {};
+            if (!profiles[myKey].friends || typeof profiles[myKey].friends !== 'object') profiles[myKey].friends = {};
+            if (!profiles[reqKey] || typeof profiles[reqKey] !== 'object') profiles[reqKey] = {};
+            if (!profiles[reqKey].friends || typeof profiles[reqKey].friends !== 'object') profiles[reqKey].friends = {};
+
+            profiles[myKey].friends[reqKey] = true;
+            profiles[reqKey].friends[myKey] = true;
+            if (profiles[myKey].friendRequests) delete profiles[myKey].friendRequests[reqKey];
+            if (profiles[reqKey].friendRequests) delete profiles[reqKey].friendRequests[myKey];
+
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                const updates = {};
+                updates[`${myKey}/friends/${reqKey}`] = true;
+                updates[`${reqKey}/friends/${myKey}`] = true;
+                updates[`${myKey}/friendRequests/${reqKey}`] = null;
+                updates[`${reqKey}/friendRequests/${myKey}`] = null;
+                db.ref('thanawyPatriarchsMasterV10/userProfiles').update(updates)
+                    .catch(err => console.warn('Accept friend request sync deferred:', err));
+            }
+            showToast('✅ تمت الموافقة!', 'أصبحتما أصدقاء ويمكنكما رؤية بروفايلات بعضكما الآن.');
+        }
+
+        function declineProfileFriendRequest(requesterId) {
+            if (!currentUser || !requesterId) return;
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(currentUser.id);
+            const reqKey = getProfileKey(requesterId);
+            if (profiles[myKey] && profiles[myKey].friendRequests) {
+                delete profiles[myKey].friendRequests[reqKey];
+            }
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${myKey}/friendRequests/${reqKey}`).remove()
+                    .catch(err => console.warn('Decline friend request sync deferred:', err));
+            }
+            showToast('تم الرفض', 'تم رفض طلب الإضافة.');
+        }
+
+        function removeProfileFriend(otherId) {
+            if (!currentUser || !otherId) return;
+            if (!confirm('هل تريد إلغاء الصداقة؟ لن يتمكن كل منكما من رؤية بروفايل الآخر إلا بطلب إضافة جديد.')) return;
+            const profiles = ensureUserProfilesShape();
+            const myKey = getProfileKey(currentUser.id);
+            const otherKey = getProfileKey(otherId);
+            if (profiles[myKey] && profiles[myKey].friends) delete profiles[myKey].friends[otherKey];
+            if (profiles[otherKey] && profiles[otherKey].friends) delete profiles[otherKey].friends[myKey];
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                const updates = {};
+                updates[`${myKey}/friends/${otherKey}`] = null;
+                updates[`${otherKey}/friends/${myKey}`] = null;
+                db.ref('thanawyPatriarchsMasterV10/userProfiles').update(updates)
+                    .catch(err => console.warn('Remove friend sync deferred:', err));
+            }
+            showToast('تم إلغاء الصداقة', 'لم يعد بإمكانكما مشاهدة البروفايل إلا بعد طلب إضافة جديد.');
+        }
+
         function renderProfileDirectory() {
             const strip = document.getElementById('profileDirectoryStrip');
             if (!strip) return;
             const q = (document.getElementById('profileDirectorySearch')?.value || '').trim().toLowerCase();
             const users = ensureArray(state.users).filter(u => u && u.id && u.name);
             const activeId = selectedProfileUserId || (currentUser ? String(currentUser.id) : '');
-            const profiles = ensureUserProfilesShape();
+            const myId = currentUser ? String(currentUser.id) : '';
             const filtered = users
                 .filter(u => !q || String(u.name).toLowerCase().includes(q) || String(u.grade || '').toLowerCase().includes(q))
                 .sort((a, b) => {
-                    const aMine = currentUser && String(a.id) === String(currentUser.id) ? 1 : 0;
-                    const bMine = currentUser && String(b.id) === String(currentUser.id) ? 1 : 0;
+                    const aMine = myId && String(a.id) === myId ? 2 : (isProfileFriends(myId, a.id) ? 1 : 0);
+                    const bMine = myId && String(b.id) === myId ? 2 : (isProfileFriends(myId, b.id) ? 1 : 0);
                     if (aMine !== bMine) return bMine - aMine;
-                    const aCnt = Object.keys((profiles[getProfileKey(a.id)] && profiles[getProfileKey(a.id)].posts) || {}).length;
-                    const bCnt = Object.keys((profiles[getProfileKey(b.id)] && profiles[getProfileKey(b.id)].posts) || {}).length;
-                    return bCnt - aCnt;
+                    return String(a.name).localeCompare(String(b.name), 'ar');
                 })
                 .slice(0, 30);
 
             strip.innerHTML = filtered.map(u => {
                 const isSelected = String(u.id) === String(activeId);
-                const pCnt = Object.keys((profiles[getProfileKey(u.id)] && profiles[getProfileKey(u.id)].posts) || {}).length;
+                const isMe = myId && String(u.id) === myId;
+                const isFr = !isMe && isProfileFriends(myId, u.id);
+                const statusTag = isMe ? '👤' : (isFr ? '✓' : '🔒');
                 return `
                     <button type="button" onclick="openUserProfile('${escapeHtml(String(u.id))}')" class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? 'bg-blue-950 text-amber-300 border-amber-400 shadow' : 'bg-slate-50 text-blue-950 border-slate-200 hover:border-amber-300'}">
                         ${renderUserAvatar(u, 'w-6 h-6', 'text-[10px]', Boolean(u.avatar))}
                         <span>${escapeHtml(u.name)}</span>
-                        ${pCnt > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-amber-400/25 text-amber-200' : 'bg-amber-100 text-amber-900'}">${pCnt}</span>` : ''}
+                        <span class="text-[10px] opacity-80">${statusTag}</span>
                     </button>
                 `;
             }).join('') || `<span class="text-xs text-slate-400">لا توجد نتائج مطابقة.</span>`;
         }
 
         function renderUserProfile() {
+            // تحديث شارة طلبات الإضافة الواردة في شريط التنقل
+            const incomingReqs = currentUser ? getIncomingProfileFriendRequests(currentUser.id) : [];
+            const profBadge = document.getElementById('navBadgeProfile');
+            if (profBadge) {
+                profBadge.textContent = String(incomingReqs.length);
+                profBadge.classList.toggle('is-off', !currentUser || incomingReqs.length === 0);
+            }
+
             renderProfileDirectory();
             const headerEl = document.getElementById('profileHeaderCard');
+            const reqBox = document.getElementById('profileFriendRequestsBox');
             const composerEl = document.getElementById('profileComposerBox');
             const listEl = document.getElementById('profilePostsList');
             const countBadge = document.getElementById('profileFeedCountBadge');
@@ -11529,23 +11692,58 @@
             const targetUser = ensureArray(state.users).find(u => String(u.id) === String(targetId)) || currentUser;
             if (!targetUser) {
                 headerEl.innerHTML = `<p class="text-xs text-blue-100">سجّل دخولك لعرض بروفايلك.</p>`;
+                if (reqBox) reqBox.classList.add('hidden');
                 listEl.innerHTML = '';
                 return;
             }
 
             const isOwn = Boolean(currentUser && String(currentUser.id) === String(targetUser.id));
+            const canView = isOwn || Boolean(currentUser && isProfileFriends(currentUser.id, targetUser.id));
+            const sentReq = !canView && Boolean(currentUser && hasSentProfileFriendRequest(currentUser.id, targetUser.id));
+            const receivedReq = !canView && Boolean(currentUser && hasSentProfileFriendRequest(targetUser.id, currentUser.id));
+
             const profiles = ensureUserProfilesShape();
             const pKey = getProfileKey(targetUser.id);
             const profNode = profiles[pKey] || {};
+            const friendsCount = Object.keys((profNode.friends && typeof profNode.friends === 'object') ? profNode.friends : {}).length;
             const posts = Object.values(profNode.posts || {})
                 .filter(p => p && p.id)
                 .sort((a, b) => String(b.sharedAt || '').localeCompare(String(a.sharedAt || '')));
             const da = ensureDailyStateShape();
             const dStats = computeDailyUserStats(da.users[getDailyUserKey(targetUser.id)], getDailyDateKey());
-            const roleLabel = getRoleArabicLabel(targetUser.role);
+            const roleLabel = getRoleArabicLabel(targetUser.role, targetUser);
             const subLabel = targetUser.role === 'youth'
                 ? formatStageAsClass(targetUser.grade)
-                : (targetUser.stage || 'أسرة البطاركة');
+                : (isAdminNamedUser(targetUser) ? 'ADMIN • أسرة البطاركة' : (targetUser.stage || 'أسرة البطاركة'));
+
+            let relationActionHtml = '';
+            if (!isOwn && currentUser) {
+                if (canView) {
+                    relationActionHtml = `
+                        <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-emerald-300">✓ أنتما أصدقاء ويمكنك مشاهدة البروفايل</span>
+                            <button type="button" onclick="removeProfileFriend('${escapeHtml(String(targetUser.id))}')" class="text-[11px] font-bold bg-red-500/25 hover:bg-red-500/40 text-red-100 border border-red-300/40 px-3 py-1.5 rounded-xl">إلغاء الصداقة</button>
+                        </div>`;
+                } else if (receivedReq) {
+                    relationActionHtml = `
+                        <div class="pt-3 border-t border-white/15 flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-amber-200">أرسل لك طلب إضافة:</span>
+                            <button type="button" onclick="acceptProfileFriendRequest('${escapeHtml(String(targetUser.id))}')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">✅ قبول الطلب</button>
+                            <button type="button" onclick="declineProfileFriendRequest('${escapeHtml(String(targetUser.id))}')" class="bg-red-500/30 hover:bg-red-500/50 text-white text-xs font-bold px-3 py-2 rounded-xl border border-red-300/40">❌ رفض</button>
+                        </div>`;
+                } else if (sentReq) {
+                    relationActionHtml = `
+                        <div class="pt-3 border-t border-white/15 flex flex-wrap items-center gap-2">
+                            <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold px-3.5 py-2 rounded-xl">⏳ تم إرسال طلب الإضافة (بانتظار الموافقة)</span>
+                            <button type="button" onclick="cancelProfileFriendRequest('${escapeHtml(String(targetUser.id))}')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20">↺ إلغاء الطلب</button>
+                        </div>`;
+                } else {
+                    relationActionHtml = `
+                        <div class="pt-3 border-t border-white/15 flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="sendProfileFriendRequest('${escapeHtml(String(targetUser.id))}')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black px-5 py-2.5 rounded-xl shadow">➕ إرسال طلب إضافة لمشاهدة البروفايل</button>
+                        </div>`;
+                }
+            }
 
             headerEl.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -11557,13 +11755,14 @@
                                 <span class="bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(roleLabel)}</span>
                             </div>
                             <p class="text-xs text-blue-100">${escapeHtml(subLabel)}</p>
-                            ${profNode.bio ? `<p class="text-xs text-amber-100/95 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-1.5 inline-block mt-1">${escapeHtml(profNode.bio)}</p>` : ''}
+                            ${canView && profNode.bio ? `<p class="text-xs text-amber-100/95 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-1.5 inline-block mt-1">${escapeHtml(profNode.bio)}</p>` : ''}
                         </div>
                     </div>
+                    ${canView ? `
                     <div class="grid grid-cols-3 gap-2 text-center w-full sm:w-auto">
                         <div class="bg-white/10 border border-white/15 rounded-2xl px-3 py-2">
-                            <span class="text-[10px] text-blue-100 block">المنشورات</span>
-                            <b class="text-sm font-black text-white">📌 ${posts.length}</b>
+                            <span class="text-[10px] text-blue-100 block">الأصدقاء</span>
+                            <b class="text-sm font-black text-white">👥 ${friendsCount}</b>
                         </div>
                         <div class="bg-white/10 border border-white/15 rounded-2xl px-3 py-2">
                             <span class="text-[10px] text-blue-100 block">التفاعل</span>
@@ -11573,17 +11772,64 @@
                             <span class="text-[10px] text-blue-100 block">الالتزام</span>
                             <b class="text-sm font-black text-emerald-300">🔥 ${dStats.streak}</b>
                         </div>
-                    </div>
+                    </div>` : `<span class="bg-slate-950/50 border border-amber-300/35 text-amber-200 text-xs font-extrabold px-3.5 py-2 rounded-2xl shrink-0">🔒 بروفايل خاص</span>`}
                 </div>
                 ${isOwn ? `
                 <div class="pt-3 border-t border-white/15 flex flex-wrap gap-2 items-center">
                     <input id="profileBioInput" type="text" maxlength="160" value="${escapeHtml(profNode.bio || '').replace(/"/g, '&quot;')}" placeholder="اكتب نبذة قصيرة أو آية مفضلة تظهر في بروفايلك..." class="flex-1 min-w-[200px] text-xs p-2.5 rounded-xl bg-slate-950/60 text-white border border-amber-300/35 placeholder:text-blue-200/60">
                     <button type="button" onclick="saveProfileBio()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow shrink-0">حفظ النبذة</button>
-                </div>` : ''}
+                </div>` : relationActionHtml}
             `;
+
+            // عرض طلبات الإضافة الواردة لصاحب البروفايل فقط
+            if (reqBox) {
+                if (isOwn && incomingReqs.length > 0) {
+                    reqBox.classList.remove('hidden');
+                    reqBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-xs lg:text-sm text-blue-950"><i class="fa-solid fa-user-plus text-amber-600 ml-1"></i> طلبات الإضافة الواردة (${incomingReqs.length})</h3>
+                            <span class="text-[10px] text-slate-500">لن يرى أحد بروفايلك إلا بعد موافقتك</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${incomingReqs.map(r => {
+                                const senderUser = ensureArray(state.users).find(u => String(u.id) === String(r.fromId));
+                                const senderName = (senderUser && senderUser.name) || r.fromName || 'مستخدم';
+                                const senderRole = getRoleArabicLabel((senderUser && senderUser.role) || r.fromRole, senderUser);
+                                return `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/70 border border-amber-200 p-2.5 rounded-2xl">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold text-blue-950 truncate">${escapeHtml(senderName)}</p>
+                                        <p class="text-[10px] text-slate-500">${escapeHtml(senderRole)}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" onclick="acceptProfileFriendRequest('${escapeHtml(String(r.fromId))}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl">✅ قبول</button>
+                                        <button type="button" onclick="declineProfileFriendRequest('${escapeHtml(String(r.fromId))}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold px-3 py-1.5 rounded-xl">❌ رفض</button>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>`;
+                } else {
+                    reqBox.classList.add('hidden');
+                    reqBox.innerHTML = '';
+                }
+            }
 
             if (composerEl) composerEl.classList.toggle('hidden', !isOwn);
             if (headingEl) headingEl.innerHTML = `<i class="fa-solid fa-stream text-amber-600 ml-1"></i> ${isOwn ? 'منشوراتك ومشاركاتك على بروفايلك' : 'منشورات ومشاركات ' + escapeHtml(targetUser.name)}`;
+
+            if (!canView) {
+                if (countBadge) countBadge.textContent = '🔒 خاص';
+                listEl.innerHTML = `
+                    <div class="patriarch-card md:col-span-2 p-7 rounded-3xl text-center space-y-2.5 border border-amber-200">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <h4 class="font-extrabold text-sm text-blue-950">هذا البروفايل خاص</h4>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto">لا يمكنك مشاهدة منشورات أو مشاركات <b>${escapeHtml(targetUser.name)}</b> إلا بعد إرسال طلب إضافة وموافقته عليه.</p>
+                    </div>`;
+                return;
+            }
+
             if (countBadge) countBadge.textContent = `${posts.length} منشور`;
 
             if (posts.length === 0) {
