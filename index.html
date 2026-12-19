@@ -1636,16 +1636,23 @@
 
                     <!-- TAB PROFILE: USER PROFILES & SHARED FEED -->
                     <section id="tab-profile" class="tab-content hidden space-y-4">
-                        <!-- شريط تصفح بروفايلات الأسرة -->
-                        <div class="patriarch-card p-4 rounded-3xl space-y-2.5 border border-amber-200/80">
+                        <!-- دليل تصفح جميع بروفايلات الأسرة -->
+                        <div class="patriarch-card p-4 rounded-3xl space-y-3 border border-amber-200/80">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-users text-amber-600 ml-1"></i> بروفايلات المخدومين والخدام</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" onclick="openUserProfile()" class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-xl">👤 بروفايلي</button>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs lg:text-sm font-extrabold text-blue-950"><i class="fa-solid fa-users text-amber-600 ml-1"></i> بروفايلات المخدومين والخدام</span>
+                                    <span id="profileDirectoryCountBadge" class="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">0 عضو</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="openUserProfile()" class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-3 py-1.5 rounded-xl">👤 بروفايلي</button>
+                                    <button id="profileDirectoryToggleBtn" type="button" onclick="toggleProfileDirectoryBox()" class="bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold px-3 py-1.5 rounded-xl">طي القائمة</button>
                                 </div>
                             </div>
-                            <input id="profileDirectorySearch" type="text" oninput="renderProfileDirectory()" placeholder="ابحث عن بروفايل مخدوم أو خادم..." class="app-input w-full text-xs p-2.5 rounded-xl">
-                            <div id="profileDirectoryStrip" class="flex gap-2 overflow-x-auto pb-1"></div>
+                            <div id="profileDirectoryBody" class="space-y-2.5">
+                                <div class="flex flex-wrap gap-1.5" id="profileDirectoryFilterBar"></div>
+                                <input id="profileDirectorySearch" type="text" oninput="renderProfileDirectory()" placeholder="ابحث باسم المخدوم أو الخادم أو الفصل..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                                <div id="profileDirectoryStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                            </div>
                         </div>
 
                         <!-- بطاقة البروفايل الرئيسية -->
@@ -11638,36 +11645,95 @@
             showToast('تم إلغاء الصداقة', 'لم يعد بإمكانكما مشاهدة البروفايل إلا بعد طلب إضافة جديد.');
         }
 
+        let profileDirectoryFilter = 'all';
+        let profileDirectoryCollapsed = false;
+
+        function setProfileDirectoryFilter(mode) {
+            profileDirectoryFilter = mode || 'all';
+            renderProfileDirectory();
+        }
+
+        function toggleProfileDirectoryBox() {
+            profileDirectoryCollapsed = !profileDirectoryCollapsed;
+            const body = document.getElementById('profileDirectoryBody');
+            const btn = document.getElementById('profileDirectoryToggleBtn');
+            if (body) body.classList.toggle('hidden', profileDirectoryCollapsed);
+            if (btn) btn.textContent = profileDirectoryCollapsed ? 'عرض القائمة' : 'طي القائمة';
+        }
+
         function renderProfileDirectory() {
             const strip = document.getElementById('profileDirectoryStrip');
+            const filterBar = document.getElementById('profileDirectoryFilterBar');
+            const countBadge = document.getElementById('profileDirectoryCountBadge');
+            const body = document.getElementById('profileDirectoryBody');
+            const toggleBtn = document.getElementById('profileDirectoryToggleBtn');
+            if (body) body.classList.toggle('hidden', profileDirectoryCollapsed);
+            if (toggleBtn) toggleBtn.textContent = profileDirectoryCollapsed ? 'عرض القائمة' : 'طي القائمة';
             if (!strip) return;
+
             const q = (document.getElementById('profileDirectorySearch')?.value || '').trim().toLowerCase();
             const users = ensureArray(state.users).filter(u => u && u.id && u.name);
             const activeId = selectedProfileUserId || (currentUser ? String(currentUser.id) : '');
             const myId = currentUser ? String(currentUser.id) : '';
+
+            const friendsCnt = users.filter(u => myId && String(u.id) !== myId && isProfileFriends(myId, u.id)).length;
+            const youthsCnt = users.filter(u => u.role === 'youth').length;
+            const staffCnt = users.filter(u => u.role === 'servant' || u.role === 'leader').length;
+
+            if (countBadge) countBadge.textContent = `${users.length} عضو`;
+            if (filterBar) {
+                const tabs = [
+                    { id: 'all', label: `الكل (${users.length})` },
+                    { id: 'friends', label: `أصدقائي ✓ (${friendsCnt})` },
+                    { id: 'youth', label: `المخدومين (${youthsCnt})` },
+                    { id: 'staff', label: `الخدام (${staffCnt})` }
+                ];
+                filterBar.innerHTML = tabs.map(t => `
+                    <button type="button" onclick="setProfileDirectoryFilter('${t.id}')" class="text-[11px] font-extrabold px-3 py-1 rounded-xl border transition ${profileDirectoryFilter === t.id ? 'bg-blue-950 text-amber-300 border-amber-400 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300'}">${t.label}</button>
+                `).join('');
+            }
+
             const filtered = users
-                .filter(u => !q || String(u.name).toLowerCase().includes(q) || String(u.grade || '').toLowerCase().includes(q))
-                .sort((a, b) => {
-                    const aMine = myId && String(a.id) === myId ? 2 : (isProfileFriends(myId, a.id) ? 1 : 0);
-                    const bMine = myId && String(b.id) === myId ? 2 : (isProfileFriends(myId, b.id) ? 1 : 0);
-                    if (aMine !== bMine) return bMine - aMine;
-                    return String(a.name).localeCompare(String(b.name), 'ar');
+                .filter(u => {
+                    if (profileDirectoryFilter === 'friends') return myId && String(u.id) !== myId && isProfileFriends(myId, u.id);
+                    if (profileDirectoryFilter === 'youth') return u.role === 'youth';
+                    if (profileDirectoryFilter === 'staff') return u.role === 'servant' || u.role === 'leader';
+                    return true;
                 })
-                .slice(0, 30);
+                .filter(u => !q || String(u.name).toLowerCase().includes(q) || String(u.grade || '').toLowerCase().includes(q) || String(getRoleArabicLabel(u.role, u)).toLowerCase().includes(q))
+                .sort((a, b) => {
+                    const aRank = (myId && String(a.id) === myId) ? 3 : (hasSentProfileFriendRequest(a.id, myId) ? 2 : (isProfileFriends(myId, a.id) ? 1 : 0));
+                    const bRank = (myId && String(b.id) === myId) ? 3 : (hasSentProfileFriendRequest(b.id, myId) ? 2 : (isProfileFriends(myId, b.id) ? 1 : 0));
+                    if (aRank !== bRank) return bRank - aRank;
+                    return String(a.name).localeCompare(String(b.name), 'ar');
+                });
 
             strip.innerHTML = filtered.map(u => {
                 const isSelected = String(u.id) === String(activeId);
                 const isMe = myId && String(u.id) === myId;
                 const isFr = !isMe && isProfileFriends(myId, u.id);
-                const statusTag = isMe ? '👤' : (isFr ? '✓' : '🔒');
+                const hasIncoming = !isMe && !isFr && hasSentProfileFriendRequest(u.id, myId);
+                const hasOutgoing = !isMe && !isFr && hasSentProfileFriendRequest(myId, u.id);
+                const sub = u.role === 'youth' ? formatStageAsClass(u.grade) : getRoleArabicLabel(u.role, u);
+                let badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">🔒 خاص</span>`;
+                if (isMe) badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">👤 أنت</span>`;
+                else if (isFr) badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">✓ صديق</span>`;
+                else if (hasIncoming) badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">📩 طلب لك</span>`;
+                else if (hasOutgoing) badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 shrink-0">⏳ بانتظار</span>`;
+
                 return `
-                    <button type="button" onclick="openUserProfile('${escapeHtml(String(u.id))}')" class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? 'bg-blue-950 text-amber-300 border-amber-400 shadow' : 'bg-slate-50 text-blue-950 border-slate-200 hover:border-amber-300'}">
-                        ${renderUserAvatar(u, 'w-6 h-6', 'text-[10px]', Boolean(u.avatar))}
-                        <span>${escapeHtml(u.name)}</span>
-                        <span class="text-[10px] opacity-80">${statusTag}</span>
+                    <button type="button" onclick="openUserProfile('${escapeHtml(String(u.id))}')" class="w-full text-right flex items-center justify-between gap-2 p-2.5 rounded-2xl border transition ${isSelected ? 'bg-blue-950 text-white border-amber-400 shadow' : 'bg-slate-50 text-blue-950 border-slate-200 hover:border-amber-300'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${renderUserAvatar(u, 'w-8 h-8', 'text-xs', Boolean(u.avatar))}
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold truncate ${isSelected ? 'text-amber-300' : 'text-blue-950'}">${escapeHtml(u.name)}</p>
+                                <p class="text-[10px] truncate ${isSelected ? 'text-blue-100' : 'text-slate-500'}">${escapeHtml(sub)}</p>
+                            </div>
+                        </div>
+                        ${badgeHtml}
                     </button>
                 `;
-            }).join('') || `<span class="text-xs text-slate-400">لا توجد نتائج مطابقة.</span>`;
+            }).join('') || `<p class="sm:col-span-2 lg:col-span-3 text-xs text-slate-400 text-center py-4">لا توجد نتائج مطابقة للبحث أو التصفية الحالية.</p>`;
         }
 
         function renderUserProfile() {
