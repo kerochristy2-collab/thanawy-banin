@@ -213,19 +213,27 @@
         body[data-theme="dark"] .bg-slate-50\/80,
         body[data-theme="dark"] .bg-slate-100,
         body[data-theme="dark"] .bg-white\/60 {
-            background-color: #0e1a30 !important;
+            background-color: #10203a !important;
+        }
+
+        body[data-theme="dark"] .bg-slate-200,
+        body[data-theme="dark"] .bg-slate-200\/80 {
+            background-color: rgba(148, 163, 184, 0.22) !important;
         }
 
         body[data-theme="dark"] .bg-amber-50,
+        body[data-theme="dark"] .bg-amber-50\/90,
+        body[data-theme="dark"] .bg-amber-50\/80,
         body[data-theme="dark"] .bg-amber-50\/70,
         body[data-theme="dark"] .bg-amber-50\/60,
         body[data-theme="dark"] .bg-amber-50\/50,
         body[data-theme="dark"] .bg-amber-50\/40,
         body[data-theme="dark"] .bg-amber-50\/30 {
-            background-color: rgba(224, 173, 72, 0.10) !important;
+            background-color: rgba(245, 185, 66, 0.13) !important;
         }
 
         body[data-theme="dark"] .bg-blue-50,
+        body[data-theme="dark"] .bg-blue-50\/80,
         body[data-theme="dark"] .bg-blue-50\/70,
         body[data-theme="dark"] .bg-indigo-50,
         body[data-theme="dark"] .bg-indigo-50\/70,
@@ -239,11 +247,28 @@
         body[data-theme="dark"] .bg-pink-50\/95,
         body[data-theme="dark"] .bg-emerald-50,
         body[data-theme="dark"] .bg-emerald-50\/70,
+        body[data-theme="dark"] .bg-emerald-50\/60,
         body[data-theme="dark"] .bg-emerald-50\/50,
         body[data-theme="dark"] .bg-red-50,
         body[data-theme="dark"] .bg-red-50\/40,
         body[data-theme="dark"] .bg-red-50\/70 {
-            background-color: rgba(255, 255, 255, 0.05) !important;
+            background-color: rgba(148, 180, 235, 0.09) !important;
+        }
+
+        /* شارات وخلفيات -100 في الوضع الليلي بتباين واضح ومريح للعين */
+        body[data-theme="dark"] .bg-amber-100 { background-color: rgba(245, 185, 66, 0.22) !important; }
+        body[data-theme="dark"] .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22) !important; }
+        body[data-theme="dark"] .bg-blue-100 { background-color: rgba(59, 130, 246, 0.22) !important; }
+        body[data-theme="dark"] .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.24) !important; }
+        body[data-theme="dark"] .bg-indigo-200\/45 { background-color: rgba(129, 140, 248, 0.28) !important; }
+        body[data-theme="dark"] .bg-purple-100 { background-color: rgba(168, 85, 247, 0.24) !important; }
+        body[data-theme="dark"] .bg-pink-100 { background-color: rgba(236, 72, 153, 0.24) !important; }
+        body[data-theme="dark"] .bg-red-100 { background-color: rgba(239, 68, 68, 0.22) !important; }
+        body[data-theme="dark"] .bg-teal-100 { background-color: rgba(20, 184, 166, 0.22) !important; }
+
+        body[data-theme="dark"] #homeDailySummaryCard {
+            background: linear-gradient(135deg, rgba(245, 185, 66, 0.14) 0%, #11223e 52%, rgba(37, 99, 235, 0.20) 100%) !important;
+            border-color: rgba(245, 185, 66, 0.38) !important;
         }
 
         body[data-theme="dark"] .bg-rose-50 {
@@ -273,27 +298,46 @@
         body[data-theme="dark"] .text-indigo-950,
         body[data-theme="dark"] .text-teal-950,
         body[data-theme="dark"] .text-cyan-950 {
-            color: #f1f5f9 !important;
+            color: #f8fafc !important;
         }
 
         body[data-theme="dark"] .text-slate-600,
         body[data-theme="dark"] .text-slate-500 {
-            color: #9fb0c8 !important;
+            color: #cbd5e1 !important;
+        }
+
+        body[data-theme="dark"] .text-slate-400 {
+            color: #94a3b8 !important;
         }
 
         body[data-theme="dark"] .text-blue-900,
-        body[data-theme="dark"] .text-blue-800,
+        body[data-theme="dark"] .text-blue-800 {
+            color: #93c5fd !important;
+        }
+
         body[data-theme="dark"] .text-amber-900,
         body[data-theme="dark"] .text-amber-800,
+        body[data-theme="dark"] .text-amber-700,
+        body[data-theme="dark"] .text-orange-600 {
+            color: #fcd34d !important;
+        }
+
         body[data-theme="dark"] .text-purple-900,
-        body[data-theme="dark"] .text-purple-800,
+        body[data-theme="dark"] .text-purple-800 {
+            color: #d8b4fe !important;
+        }
+
         body[data-theme="dark"] .text-indigo-900,
         body[data-theme="dark"] .text-indigo-800,
+        body[data-theme="dark"] .text-indigo-700 {
+            color: #a5b4fc !important;
+        }
+
         body[data-theme="dark"] .text-teal-900,
         body[data-theme="dark"] .text-teal-800,
         body[data-theme="dark"] .text-cyan-900,
         body[data-theme="dark"] .text-cyan-800 {
-            color: #e8c373 !important;
+            color: #5eead4 !important;
         }
 
         body[data-theme="dark"] .text-emerald-800,
@@ -310,26 +354,33 @@
         body[data-theme="dark"] .border-slate-100,
         body[data-theme="dark"] .border-amber-200,
         body[data-theme="dark"] .border-amber-100,
+        body[data-theme="dark"] .border-amber-300,
         body[data-theme="dark"] .border-amber-200\/80,
         body[data-theme="dark"] .border-amber-200\/70,
         body[data-theme="dark"] .border-amber-200\/60,
         body[data-theme="dark"] .border-blue-200,
+        body[data-theme="dark"] .border-blue-100,
         body[data-theme="dark"] .border-indigo-200,
+        body[data-theme="dark"] .border-indigo-200\/80,
         body[data-theme="dark"] .border-teal-200,
         body[data-theme="dark"] .border-cyan-200,
         body[data-theme="dark"] .border-purple-200,
+        body[data-theme="dark"] .border-purple-200\/80,
         body[data-theme="dark"] .border-pink-200,
         body[data-theme="dark"] .border-emerald-200,
+        body[data-theme="dark"] .border-emerald-200\/80,
+        body[data-theme="dark"] .border-emerald-300,
+        body[data-theme="dark"] .border-orange-200,
         body[data-theme="dark"] .border-red-200 {
-            border-color: rgba(255, 255, 255, 0.11) !important;
+            border-color: rgba(148, 180, 235, 0.22) !important;
         }
 
         body[data-theme="dark"] input,
         body[data-theme="dark"] select,
         body[data-theme="dark"] textarea {
-            background-color: #0d192d !important;
-            color: #f3f6fb !important;
-            border-color: rgba(180, 200, 232, 0.18) !important;
+            background-color: #0b1629 !important;
+            color: #f8fafc !important;
+            border-color: rgba(148, 180, 235, 0.26) !important;
         }
 
         /* ================= Staff Sub-Tabs, Avatars & Report Print ================= */
@@ -393,45 +444,55 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid var(--card-border);
-            padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-            display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 2px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 2px solid rgba(200, 150, 62, 0.35);
+            padding: 7px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 5px;
             align-items: center;
+            justify-content: safe center;
             z-index: 30;
-            box-shadow: 0 -8px 26px rgba(10, 22, 46, 0.08);
+            box-shadow: 0 -10px 28px rgba(10, 22, 46, 0.14);
+        }
+
+        .app-nav::-webkit-scrollbar {
+            display: none;
         }
 
         body[data-theme="dark"] .app-nav {
-            background: rgba(14, 27, 48, 0.96);
-            border-top-color: rgba(255, 255, 255, 0.09);
-            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
-        }
-
-        .app-nav[data-cols="7"] {
-            grid-template-columns: repeat(7, minmax(0, 1fr));
+            background: rgba(9, 20, 38, 0.98);
+            border-top-color: rgba(245, 185, 66, 0.38);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
         }
 
         .app-nav .nav-btn {
+            flex: 0 0 auto;
+            min-width: 68px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 3px;
-            padding: 6px 2px;
-            border-radius: 12px;
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--text-sub);
+            gap: 4px;
+            padding: 7px 9px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #334155;
             transition: all 0.18s ease;
-            border: 1px solid transparent;
+            border: 1.5px solid transparent;
             cursor: pointer;
             background: transparent;
             white-space: nowrap;
+        }
+
+        body[data-theme="dark"] .app-nav .nav-btn {
+            color: #cbd5e1;
         }
 
         .app-nav .nav-btn.hidden {
@@ -439,28 +500,31 @@
         }
 
         .app-nav .nav-btn i {
-            font-size: 15px;
+            font-size: 17px;
         }
 
         .app-nav .nav-btn.nav-active {
-            background: rgba(200, 150, 62, 0.14);
-            color: #0f1e36;
-            border-color: rgba(200, 150, 62, 0.30);
-            font-weight: 800;
+            background: linear-gradient(135deg, rgba(200, 150, 62, 0.22), rgba(200, 150, 62, 0.10));
+            color: #0b1b34;
+            border-color: rgba(200, 150, 62, 0.65);
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(200, 150, 62, 0.18);
         }
 
         body[data-theme="dark"] .app-nav .nav-btn.nav-active {
-            background: rgba(224, 173, 72, 0.18);
-            color: #ffffff;
-            border-color: rgba(224, 173, 72, 0.35);
+            background: linear-gradient(135deg, rgba(245, 185, 66, 0.28), rgba(245, 185, 66, 0.12));
+            color: #fef3c7;
+            border-color: rgba(245, 185, 66, 0.65);
+            box-shadow: 0 3px 12px rgba(245, 185, 66, 0.22);
         }
 
         .app-nav .nav-btn.nav-active i {
-            color: #c88a22;
+            color: #b47714;
+            transform: scale(1.08);
         }
 
         body[data-theme="dark"] .app-nav .nav-btn.nav-active i {
-            color: #e6b85c;
+            color: #fbbf24;
         }
 
         .sidebar-brand-block {
@@ -1209,6 +1273,9 @@
                 <button onclick="switchTab('home', this)" class="nav-btn nav-active">
                     <i class="fa-solid fa-bullhorn"></i><span>الإعلانات</span>
                 </button>
+                <button id="navBtnDaily" onclick="switchTab('daily', this)" class="nav-btn">
+                    <span class="nav-ico"><i class="fa-solid fa-fire text-amber-500"></i><span id="navBadgeDaily" class="nav-badge is-off">0</span></span><span>أنشطة اليوم</span>
+                </button>
                 <button onclick="switchTab('segments', this)" class="nav-btn">
                     <i class="fa-solid fa-calendar-check"></i><span>الفقرات</span>
                 </button>
@@ -1335,6 +1402,44 @@
                             </div>
                         </div>
 
+                        <!-- بطاقة سريعة لأنشطة اليوم المتجددة -->
+                        <div id="homeDailySummaryCard" class="patriarch-card p-4 lg:p-5 rounded-3xl border border-amber-300/70 bg-gradient-to-l from-amber-50/90 via-white to-blue-50/70 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow shrink-0">
+                                        <i class="fa-solid fa-fire text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="font-black text-sm text-blue-950 flex items-center gap-1.5 flex-wrap">
+                                            <span>أنشطة اليوم التفاعلية</span>
+                                            <span id="homeDailyDateBadge" class="text-[10px] font-bold bg-blue-950 text-amber-300 px-2 py-0.5 rounded-full">تتجدد يومياً</span>
+                                        </h3>
+                                        <p id="homeDailySubtitle" class="text-[11px] text-slate-600 mt-0.5 truncate">آية • تحدي • فزورة • لعبة سريعة • تصويت الأسرة</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="switchTab('daily', document.getElementById('navBtnDaily'))" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow hover:opacity-95 transition shrink-0">
+                                    <i class="fa-solid fa-bolt text-amber-300 ml-1"></i> افتح أنشطة اليوم
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-white/90 border border-slate-200 rounded-2xl py-2 px-2">
+                                    <span class="text-[10px] text-slate-500 block">إنجاز اليوم</span>
+                                    <b id="homeDailyDoneCount" class="text-sm font-black text-emerald-700">0 / 5</b>
+                                </div>
+                                <div class="bg-white/90 border border-orange-200 rounded-2xl py-2 px-2">
+                                    <span class="text-[10px] text-slate-500 block">سلسلة الالتزام</span>
+                                    <b id="homeDailyStreak" class="text-sm font-black text-orange-600">🔥 0 يوم</b>
+                                </div>
+                                <div class="bg-white/90 border border-indigo-200 rounded-2xl py-2 px-2">
+                                    <span class="text-[10px] text-slate-500 block">نقاط التفاعل</span>
+                                    <b id="homeDailyPoints" class="text-sm font-black text-indigo-700">⚡ 0</b>
+                                </div>
+                            </div>
+                            <div class="h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div id="homeDailyProgressBar" class="h-full bg-gradient-to-l from-amber-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
                         <div class="staff-only hidden patriarch-card p-5 rounded-3xl space-y-3">
                             <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-bullhorn text-amber-600 ml-1"></i> نشر إعلان أو تنبيه بالصور</h3>
                             <input id="newAnnTitle" type="text" placeholder="عنوان الإعلان / التنبيه..." class="app-input w-full text-xs p-3 rounded-xl">
@@ -1391,6 +1496,139 @@
                         </div>
 
                         <div id="announcementsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </section>
+
+                    <!-- TAB DAILY: DAILY INTERACTIVE ACTIVITIES -->
+                    <section id="tab-daily" class="tab-content hidden space-y-4">
+                        <!-- الهيدر ولوحة التقدم اليومي -->
+                        <div class="header-church-bg text-white p-5 rounded-3xl shadow-lg border border-amber-400/35 space-y-3.5">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-extrabold px-3 py-0.5 rounded-full">
+                                        <i class="fa-solid fa-fire text-amber-300"></i> تتجدد تلقائياً كل يوم الساعة 12 منتصف الليل
+                                    </span>
+                                    <h2 class="font-black text-base lg:text-xl text-white mt-2">أنشطة اليوم التفاعلية لأسرة البطاركة</h2>
+                                    <p id="dailyHeaderDateLabel" class="text-xs text-blue-100 mt-0.5">اليوم</p>
+                                </div>
+                                <div class="bg-slate-950/55 border border-amber-300/30 rounded-2xl px-3.5 py-2 text-center shrink-0">
+                                    <span class="text-[10px] text-amber-200 block">التجديد القادم بعد</span>
+                                    <b id="dailyCountdownLabel" class="text-xs lg:text-sm font-black text-white">--:--</b>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5 text-center">
+                                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5">
+                                    <span class="text-[11px] text-blue-100 block">أنشطة اليوم</span>
+                                    <b id="dailyStatDone" class="text-lg font-black text-emerald-300">0 / 5</b>
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5">
+                                    <span class="text-[11px] text-blue-100 block">سلسلة الالتزام</span>
+                                    <b id="dailyStatStreak" class="text-lg font-black text-amber-300">🔥 0 يوم</b>
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-2.5">
+                                    <span class="text-[11px] text-blue-100 block">نقاط التفاعل ⚡</span>
+                                    <b id="dailyStatPoints" class="text-lg font-black text-white">0</b>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-[11px] text-amber-100 font-bold">
+                                    <span id="dailyProgressNote">أكمل الأنشطة الـ 5 اليوم لتحصل على +20 ⚡ بونص إضافي!</span>
+                                    <span id="dailyProgressPct">0%</span>
+                                </div>
+                                <div class="h-2.5 bg-slate-950/60 rounded-full overflow-hidden border border-white/15">
+                                    <div id="dailyProgressBar" class="h-full bg-gradient-to-l from-amber-400 via-emerald-400 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <p class="text-[10px] text-blue-200/90">* نقاط التفاعل اليومي (⚡) رمزية للتشجيع والمنافسة اليومية ومنفصلة تماماً عن رصيد الطايو الأساسي.</p>
+                            </div>
+                        </div>
+
+                        <!-- الأنشطة الخمسة التفاعلية -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <!-- 1. آية اليوم التفاعلية -->
+                            <div id="dailyVerseCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-amber-200/80"></div>
+
+                            <!-- 2. تحدي اليوم الروحي والعملي -->
+                            <div id="dailyChallengeCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-emerald-200/80"></div>
+
+                            <!-- 3. سؤال وفزورة اليوم الكتابية/الكنسية -->
+                            <div id="dailyRiddleCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-blue-200/80"></div>
+
+                            <!-- 4. لعبة اليوم السريعة (أكمل الآية / من قائل الآية / رتب الأحداث) -->
+                            <div id="dailyGameCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-purple-200/80"></div>
+
+                            <!-- 5. تصويت وسؤال نقاش اليوم للأسرة (عرض كامل) -->
+                            <div id="dailyPollCard" class="patriarch-card lg:col-span-2 p-5 rounded-3xl space-y-3 border border-indigo-200/80"></div>
+                        </div>
+
+                        <!-- 6. ملاحظاتي وتأملاتي الخاصة (سرية للمخدوم وحده فقط 🔒) -->
+                        <div id="privateNotesCard" class="patriarch-card p-5 rounded-3xl space-y-3 border border-teal-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="font-extrabold text-sm text-blue-950 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-lock text-teal-600"></i>
+                                        <span>مفكرتي وملاحظاتي الخاصة</span>
+                                    </h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">اكتب تأملك في آية اليوم أو قرارك الروحي أو ملاحظاتك لنفسك — محفوظة على جهازك لحسابك فقط ولا يراها أي شخص آخر.</p>
+                                </div>
+                                <span class="bg-teal-100 text-teal-900 border border-teal-200 text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0">🔒 سرية لك وحدك</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <select id="privateNoteTag" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                    <option value="تأمل آية اليوم 📖">تأمل آية اليوم 📖</option>
+                                    <option value="قرار روحي 🎯">قرار روحي 🎯</option>
+                                    <option value="طلبة صلاة 🙏">طلبة صلاة 🙏</option>
+                                    <option value="ملاحظة شخصية 📝">ملاحظة شخصية 📝</option>
+                                </select>
+                                <input id="privateNoteInput" type="text" maxlength="500" placeholder="اكتب ملاحظتك أو تعليقك لنفسك هنا..." onkeydown="if(event.key==='Enter')addPrivateNote()" class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="privateNotesCountLabel" class="text-[11px] font-bold text-slate-500">0 ملاحظة محفوظة</span>
+                                <button type="button" onclick="addPrivateNote()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow transition">
+                                    <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ في مفكرتي الخاصة
+                                </button>
+                            </div>
+                            <div id="privateNotesList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                        </div>
+
+                        <!-- لوحة شرف التفاعل اليومي -->
+                        <div class="patriarch-card p-5 rounded-3xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-trophy text-amber-500 ml-1"></i> لوحة شرف التفاعل اليومي (⚡)</h3>
+                                    <p class="text-[11px] text-slate-500">أكثر الشباب التزاماً وتفاعلاً مع الأنشطة اليومية (منفصلة عن الطايو)</p>
+                                </div>
+                                <span id="dailyActiveTodayBadge" class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold px-3 py-1 rounded-full">0 متفاعل اليوم</span>
+                            </div>
+                            <div id="dailyLeaderboardList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                        </div>
+
+                        <!-- تخصيص اختياري للخدام -->
+                        <details class="staff-only hidden patriarch-card p-4 rounded-3xl border border-amber-300/70">
+                            <summary class="cursor-pointer font-extrabold text-xs lg:text-sm text-blue-950 flex items-center justify-between">
+                                <span><i class="fa-solid fa-wand-magic-sparkles text-amber-600 ml-1"></i> تخصيص تحدي أو تصويت اليوم (اختياري للخدام)</span>
+                                <span class="text-[11px] text-slate-400">اضغط للفتح</span>
+                            </summary>
+                            <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                                <p class="text-[11px] text-slate-500">الأنشطة تتجدد تلقائياً كل يوم بدون أي تدخل، لكن يمكنك هنا وضع تحدي أو سؤال تصويت مخصص لليوم فقط لو أحببت:</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div class="space-y-2 bg-emerald-50/50 p-3 rounded-2xl border border-emerald-200">
+                                        <p class="text-xs font-extrabold text-emerald-900">تحدي مخصص لليوم:</p>
+                                        <input id="customDailyChallengeTitle" type="text" placeholder="عنوان التحدي (مثلاً: افتقاد صديق غائب)" class="app-input w-full text-xs p-2.5 rounded-xl">
+                                        <input id="customDailyChallengeDesc" type="text" placeholder="تفاصيل المهمة العملية..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <div class="space-y-2 bg-indigo-50/50 p-3 rounded-2xl border border-indigo-200">
+                                        <p class="text-xs font-extrabold text-indigo-900">تصويت مخصص لليوم:</p>
+                                        <input id="customDailyPollQ" type="text" placeholder="سؤال التصويت للأسرة..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                                        <input id="customDailyPollOpts" type="text" placeholder="الاختيارات مفصولة بفاصلة (مثلاً: خلوة, يوم رياضي, مسابقة, تسبيح)" class="app-input w-full text-xs p-2.5 rounded-xl">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="saveCustomDailyActivity()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">💾 حفظ التخصيص لليوم</button>
+                                    <button type="button" onclick="resetCustomDailyActivity()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl border border-slate-200">↩️ العودة للمحتوى التلقائي</button>
+                                </div>
+                            </div>
+                        </details>
                     </section>
 
                     <!-- TAB 2: SEGMENTS -->
@@ -4267,6 +4505,13 @@
             if (!safe.announcementComments || typeof safe.announcementComments !== 'object' || Array.isArray(safe.announcementComments)) {
                 safe.announcementComments = {};
             }
+            if (!safe.dailyActivity || typeof safe.dailyActivity !== 'object' || Array.isArray(safe.dailyActivity)) {
+                safe.dailyActivity = { users: {}, polls: {}, custom: {} };
+            } else {
+                if (!safe.dailyActivity.users || typeof safe.dailyActivity.users !== 'object') safe.dailyActivity.users = {};
+                if (!safe.dailyActivity.polls || typeof safe.dailyActivity.polls !== 'object') safe.dailyActivity.polls = {};
+                if (!safe.dailyActivity.custom || typeof safe.dailyActivity.custom !== 'object') safe.dailyActivity.custom = {};
+            }
             const rawAnnouncements = ensureArray(safe.announcements);
             safe.announcements = rawAnnouncements.filter(a => {
                 if (isExpiredBirthdayGreeting(a)) {
@@ -4993,6 +5238,7 @@
                 const rootPatch = { ...cleanState };
                 delete rootPatch.attendanceLedger;
                 delete rootPatch.announcementComments;
+                delete rootPatch.dailyActivity;
                 return db.ref('thanawyPatriarchsMasterV10').update(rootPatch)
                     .then(() => true)
                     .catch((err) => {
@@ -7663,6 +7909,9 @@
             }
             if (activeBtn) {
                 activeBtn.classList.add('nav-active');
+                if (typeof activeBtn.scrollIntoView === 'function') {
+                    try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+                }
             }
             if (currentUser && tabName) {
                 try { localStorage.setItem(SESSION_TAB_KEY, tabName); } catch (e) {}
@@ -10121,6 +10370,775 @@
             showToast('✅ تم الافتقاد', `تم تسجيل متابعة ${y.name}.`);
         }
 
+        // ================= DAILY INTERACTIVE ACTIVITIES ENGINE (أنشطة اليوم المتجددة) =================
+        const DAILY_VERSES_BANK = [
+            { verse: '«لاَ يَسْتَهِنْ أَحَدٌ بِحَدَاثَتِكَ، بَلْ كُنْ قُدْوَةً لِلْمُؤْمِنِينَ فِي الْكَلاَمِ، فِي التَّصَرُّفِ، فِي الْمَحَبَّةِ، فِي الرُّوحِ، فِي الإِيمَانِ، فِي الطَّهَارَةِ»', ref: '1 تيموثاوس 4: 12', reflection: 'سنّك الصغير مش عائق تكون قائد وقدوة؛ الناس بتشوف المسيح في تصرفاتك وكلامك اليومي أكتر من أي وعظة.', action: 'راقب كلامك وردود فعلك النهاردة وخليها هادية ومشجعة في البيت والمدرسة.' },
+            { verse: '«أَسْتَطِيعُ كُلَّ شَيْءٍ فِي الْمَسِيحِ الَّذِي يُقَوِّينِي»', ref: 'فيلبي 4: 13', reflection: 'القوة الحقيقية مش إنك تعتمد على شطارتك بس، لكن إنك تبدأ كل تحدي ومذاكرة بصلاة وثقة إن ربنا معاك.', action: 'قبل ما تبدأ أصعب مادة أو مهمة عندك النهاردة، ارفع صلاة سريعة وابدأ بشجاعة.' },
+            { verse: '«سِرَاجٌ لِرِجْلِي كَلاَمُكَ وَنُورٌ لِسَبِيلِي»', ref: 'مزمور 119: 105', reflection: 'كلمة ربنا بتنورلك الخطوة الجاية وسط زحمة الدنيا وقراراتك اليومية، حتى لو الطريق كله مش باين لسه.', action: 'اقرأ إصحاح واحد من الإنجيل النهاردة واختار منه آية تكتبها في نوتة موبايلك.' },
+            { verse: '«تَوَكَّلْ عَلَى الرَّبِّ بِكُلِّ قَلْبِكَ، وَعَلَى فَهْمِكَ لاَ تَعْتَمِدْ»', ref: 'أمثال 3: 5', reflection: 'الاجتهاد مطلوب، لكن القلق بيسرق سلامك؛ اعمل اللي عليك بأمانة وسيب النتيجة في إيد ربنا.', action: 'سلّم لربنا أكتر موضوع شاغل بالك النهاردة في صلاة من قلبك.' },
+            { verse: '«لاَ يَغْلِبَنَّكَ الشَّرُّ بَلِ اغْلِبِ الشَّرَّ بِالْخَيْرِ»', ref: 'رومية 12: 21', reflection: 'البطل الحقيقي مش اللي بيرد الإساءة بإساءة، لكن اللي بيقدر يوقف دايرة الغضب بكلمة طيبة أو تسامح.', action: 'لو حد ضايقك النهاردة، اختار الرد الهادئ بدل العصبية.' },
+            { verse: '«اِفْرَحُوا فِي الرَّبِّ كُلَّ حِينٍ، وَأَقُولُ أَيْضًا: افْرَحُوا»', ref: 'فيلبي 4: 4', reflection: 'الفرح المسيحي مش مرتبط إن كل الظروف تكون سهلة، لكن إن قلبك عارف إن ربنا ماسك إيدك.', action: 'اشكر ربنا النهاردة على 3 نعم محددة في حياتك قبل ما تنام.' },
+            { verse: '«كُونُوا لُطَفَاءَ بَعْضُكُمْ نَحْوَ بَعْضٍ، شَفُوقِينَ مُتَسَامِحِينَ»', ref: 'أفسس 4: 32', reflection: 'اللطف مش ضعف؛ ده علامة قوة قلب ممتلئ بنعمة ربنا.', action: 'ابعت رسالة تشجيع أو شكر لصديق أو لوالديك النهاردة بدون مناسبة.' },
+            { verse: '«الرَّبُّ نُورِي وَخَلاَصِي، مِمَّنْ أَخَافُ؟»', ref: 'مزمور 27: 1', reflection: 'لما تكون ماشي مع ربنا، الخوف من المستقبل أو الامتحانات مالهوش سلطان عليك.', action: 'ردّد الآية دي 3 مرات كل ما تحس بتوتر أو قلق النهاردة.' },
+            { verse: '«فَوْقَ كُلِّ تَحَفُّظٍ احْفَظْ قَلْبَكَ، لأَنَّ مِنْهُ مَخَارِجَ الْحَيَاةِ»', ref: 'أمثال 4: 23', reflection: 'اللي بتدخّله عينك وودنك على السوشيال ميديا هو اللي بيشكّل أفكارك وقلبك.', action: 'نظّف حساباتك من أي محتوى بيضيع وقتك أو بيسرق سلامك.' },
+            { verse: '«اَلْمَحَبَّةُ تَتَأَنَّى وَتَرْفُقُ... لاَ تَطْلُبُ مَا لِنَفْسِهَا»', ref: '1 كورنثوس 13: 4-5', reflection: 'المحبة فعل يومي بسيط: تسمع غيرك، تساعد أخوك، وتقدّم غيرك على نفسك.', action: 'اعمل خدمة صغيرة في البيت النهاردة من غير ما حد يطلب منك.' },
+            { verse: '«اِسْهَرُوا. اثْبُتُوا فِي الإِيمَانِ. كُونُوا رِجَالاً. تَقَوَّوْا»', ref: '1 كورنثوس 16: 13', reflection: 'الرجولة المسيحية الحقيقية هي الثبات على المبدأ، الأمانة، والشجاعة في الحق.', action: 'التزم بوعد أو قرار صح أخدته النهاردة وما تتراجعش عنه.' },
+            { verse: '«قَلْباً نَقِيّاً اخْلُقْ فِيَّ يَا اَللهُ، وَرُوحاً مُسْتَقِيماً جَدِّدْ فِي دَاخِلِي»', ref: 'مزمور 51: 10', reflection: 'التوبة مش ليوم واحد؛ كل يوم فرصة جديدة نرجع فيها بقلب نقي لربنا.', action: 'اعمل محاسبة نفس سريعة لمدة 3 دقائق بالليل واطلب نقاوة القلب.' },
+            { verse: '«تَشَدَّدْ وَتَشَجَّعْ! لاَ تَرْهَبْ وَلاَ تَرْتَعِبْ لأَنَّ الرَّبَّ إِلهَكَ مَعَكَ حَيْثُمَا تَذْهَبُ»', ref: 'يشوع 1: 9', reflection: 'ربنا ما وعدش إن الطريق هيبقى فاضي من التحديات، لكنه وعد إنه هيكون معاك في كل خطوة.', action: 'واجه مهمة كنت مأجّلها من فترة وابدأ فيها النهاردة.' },
+            { verse: '«طُوبَى لِصَانِعِي السَّلاَمِ، لأَنَّهُمْ أَبْنَاءَ اللهِ يُدْعَوْنَ»', ref: 'متى 5: 9', reflection: 'خليك سبب هدوء وصلح وسط أصحابك وأخواتك مش سبب خلاف.', action: 'لو فيه سوء تفاهم بينك وبين حد، بادر إنت بكلمة سلام النهاردة.' },
+            { verse: '«كُلُّ مَا فَعَلْتُمْ، فَاعْمَلُوا مِنَ الْقَلْبِ، كَمَا لِلرَّبِّ لَيْسَ لِلنَّاسِ»', ref: 'كولوسي 3: 23', reflection: 'مذاكرتك وشغلك وخدمتك لما تعملهم بأمانة بيتحولوا لصلاة مقبولة قدام ربنا.', action: 'ذاكر ساعة كاملة بتركيز تام ومن غير موبايل كأنها تقدمة لربنا.' },
+            { verse: '«مُلْقِينَ كُلَّ هَمِّكُمْ عَلَيْهِ، لأَنَّهُ هُوَ يَعْتَنِي بِكُمْ»', ref: '1 بطرس 5: 7', reflection: 'ربنا مش بعيد؛ هو بيهتم بأدق تفاصيل حياتك ودراستك ومستقبلك.', action: 'اكتب همومك في صلاة سريعة وسلّمها للمسيح بثقة.' },
+            { verse: '«أَمَّا مُنْتَظِرُو الرَّبِّ فَيُجَدِّدُونَ قُوَّةً»', ref: 'إشعياء 40: 31', reflection: 'لما تحس إن طاقتك خلصت، الوقفة الهادية مع ربنا بتشحن روحك من جديد.', action: 'خد 5 دقائق هدوء تام مع صلاة يسوع «ياربي يسوع المسيح ارحمني».' },
+            { verse: '«اَلْجَوَابُ اللَّيِّنُ يَصْرِفُ الْغَضَبَ»', ref: 'أمثال 15: 1', reflection: 'نبرة صوتك الهادية أقوى بكتير من الزعيق والانفعال.', action: 'اتدرّب النهاردة إنك تهدى 5 ثواني قبل ما ترد على أي نقاش حامي.' },
+            { verse: '«اِطْلُبُوا أَوَّلاً مَلَكُوتَ اللهِ وَبِرَّهُ، وَهذِهِ كُلُّهَا تُزَادُ لَكُمْ»', ref: 'متى 6: 33', reflection: 'لما تحط ربنا في أول يومك، باقي اليوم بيتبارك ووقتك بيكفي ويزيد.', action: 'ابدأ يومك بكرة بصلاة باكر أو مزمور قبل ما تفتح السوشيال ميديا.' },
+            { verse: '«نَحْنُ نُحِبُّهُ لأَنَّهُ هُوَ أَحَبَّنَا أَوَّلاً»', ref: '1 يوحنا 4: 19', reflection: 'علاقتنا بربنا مش خوف أو واجب تقيل، لكنها استجابة لمحبته العظيمة لينا.', action: 'قف قدام الصليب دقيقة النهاردة واشكر المسيح على محبته ليك.' },
+            { verse: '«أَكْرِمْ أَبَاكَ وَأُمَّكَ... لِكَيْ يَكُونَ لَكَ خَيْرٌ»', ref: 'أفسس 6: 2-3', reflection: 'أول وصية بوعد في الكتاب المقدس؛ احترامك لأهلك وبرّهم باب بركة كبير في حياتك.', action: 'اسأل والدك أو والدتك النهاردة: «محتاجين مني أساعدكم في إيه؟».' }
+        ];
+
+        const DAILY_CHALLENGES_BANK = [
+            { cat: 'روحي', title: 'صلاة الأجبية قبل النوم', desc: 'صلّي صلاة النوم (أو 3 مزامير منها) بهدوء وتركيز قبل ما تنام النهاردة.' },
+            { cat: 'اجتماعي', title: 'افتقد صاحبك الغايب', desc: 'ابعت رسالة أو اتصل بواحد من أصحابك في الأسرة بقاله فترة ما جاش الاجتماع واطمّن عليه.' },
+            { cat: 'انضباط', title: 'صوم ساعة عن السوشيال ميديا', desc: 'اقفل الإنترنت على موبايلك لمدة ساعة كاملة واستغلها في مذاكرة أو قراءة أو رياضة.' },
+            { cat: 'أسري', title: 'مبادرة محبة في البيت', desc: 'ساعد والدتك أو والدك في حاجة في البيت النهاردة من غير ما يطلبوا منك.' },
+            { cat: 'كتابي', title: 'إصحاح اليوم بالتركيز', desc: 'اقرأ إصحاح كامل من إنجيل مرقس أو يوحنا وطلع منه فكرة واحدة عملية لحياتك.' },
+            { cat: 'تسبيح', title: '10 دقائق ترانيم أو ألحان', desc: 'اسمع ترنيمة روحية أو لحن كنيسي بتحبه وركز في كلماته بدل الأغاني العادية.' },
+            { cat: 'لسان نقي', title: 'يوم بدون شتيمة أو تريقة', desc: 'اتحدّى نفسك النهاردة ما تقولش ولا كلمة جارحة أو تريقة على حد حتى لو بهزار.' },
+            { cat: 'صلاة', title: 'صلاة من أجل 3 أشخاص', desc: 'اذكر في صلاتك النهاردة 3 أشخاص بالاسم (صديق، خادم، أو حد محتاج معونة ربنا).' },
+            { cat: 'تنظيم', title: 'خطط لمذاكرتك بورقة وقلم', desc: 'اكتب 3 مهام دراسية محددة لليوم وخلصهم بالترتيب واعمّل عليهم علامة صح.' },
+            { cat: 'تسامح', title: 'صفّي قلبك من الزعل', desc: 'صلّي من أجل شخص مضايقك واطلب من ربنا يديك قلب مسامح وسلام داخلي.' },
+            { cat: 'كنسي', title: 'جهّز نفسك للاعتراف أو التناول', desc: 'راجع نفسك وحدد ميعاد قريب مع أب اعترافك عشان تبدأ صفحة جديدة.' },
+            { cat: 'شجاعة', title: 'قول «لا» للغلط بأدب', desc: 'لو اتعرض عليك النهاردة حاجة مش مناسبة أو تضيع وقت، اعتذر بثبات وشخصية قوية.' },
+            { cat: 'شكر', title: 'قائمة الشكر اليومية', desc: 'اكتب 5 حاجات حلوة ربنا عملها معاك الأسبوع ده واشكره عليها من قلبك.' },
+            { cat: 'صحة', title: '20 دقيقة رياضة ونشاط', desc: 'اعمل تمرين ضغط أو مشي سريع 20 دقيقة؛ جسدك هيكل للروح القدس واهتمامك بيه مهم.' },
+            { cat: 'خدمة', title: 'ساعد زميلك في المذاكرة', desc: 'اشرح درس أو ابعت ملخص مفيد لزميلك في المدرسة أو الأسرة.' },
+            { cat: 'صلاة يسوع', title: '50 مرة صلاة السهم', desc: 'ردّد في سرك وأنت ماشي في الشارع أو المواصلات: «ياربي يسوع المسيح ابن الله ارحمني».' },
+            { cat: 'تواضع', title: 'اسمع أكتر ما تتكلم', desc: 'في قعدتك مع أهلك أو أصحابك النهاردة، اديهم فرصة يحكوا واسمعهم باهتمام حقيقي.' },
+            { cat: 'مذاكرة', title: 'جلسة تركيز 45 دقيقة', desc: 'ذاكر 45 دقيقة متواصلة بدون أي تشتيت وبعدها خد راحة 10 دقائق.' },
+            { cat: 'قراءة', title: 'اقرأ سيرة قديس في 5 دقائق', desc: 'اقرأ قصة سريعة عن قديس شاب (زي مارجرجس أو الأنبا أرسانيوس أو الشهيد أبانوب) واتعلم منه فضيلة.' },
+            { cat: 'أمانة', title: 'أوفِ بوعدك النهاردة', desc: 'راجع لو فيه وعد أو ميعاد اديته لحد والتزم بيه بدقة النهاردة.' },
+            { cat: 'تشجيع', title: 'كلمة تشجيع تفرق', desc: 'قول كلمة تقدير وتشجيع صادقة لأخوك الصغير أو صاحبك أو خادمك النهاردة.' }
+        ];
+
+        const DAILY_RIDDLES_BANK = [
+            { cat: 'الكتاب المقدس', q: 'من هو النبي الذي ابتلعه الحوت لمدة ثلاثة أيام ثم ألقاه على البر؟', options: ['إيليا النبي', 'يونان النبي', 'أليشع النبي', 'دانيال النبي'], ans: 1, info: 'يونان النبي (سفر يونان 1: 17) وكان ذلك رمزاً لقيامة السيد المسيح في اليوم الثالث.' },
+            { cat: 'الكتاب المقدس', q: 'كم عدد أسفار العهد الجديد في الكتاب المقدس؟', options: ['24 سفراً', '27 سفراً', '39 سفراً', '12 سفراً'], ans: 1, info: 'يتكون العهد الجديد من 27 سفراً: 4 أناجيل + أعمال الرسل + 21 رسالة + سفر الرؤيا.' },
+            { cat: 'تاريخ الكنيسة', q: 'من هو مؤسس الكنيسة القبطية الأرثوذكسية وكاروز الديار المصرية؟', options: ['مار بولس الرسول', 'مار مرقس الرسول', 'مار بطرس الرسول', 'مار لوقا الإنجيلي'], ans: 1, info: 'القديس مار مرقس الرسول هو كاروز الديار المصرية وأول بطاركة الإسكندرية.' },
+            { cat: 'الكتاب المقدس', q: 'في أي مدينة وُلد السيد المسيح؟', options: ['الناصرة', 'بيت لحم', 'أورشليم', 'كفرناحوم'], ans: 1, info: 'وُلد السيد المسيح في بيت لحم اليهودية كما تنبأ ميخا النبي (متى 2: 1).' },
+            { cat: 'شخصيات كتابية', q: 'من هو الشاب الذي غلب جليات الجبار بحجر ومقلاع؟', options: ['شمشون', 'داود', 'يوناثان', 'جدعون'], ans: 1, info: 'داود الفتى الصغير واجه جليات باسم رب الجنود وغلبه (1 صموئيل 17).' },
+            { cat: 'الطقس الكنسي', q: 'كم عدد أسرار الكنيسة السبعة؟ وما أول سر يدخل به الإنسان للكنيسة؟', options: ['الميرون', 'المعمودية', 'التوبة والاعتراف', 'الإفخارستيا'], ans: 1, info: 'سر المعمودية هو الباب الذي ندخل منه لعضوية الكنيسة والميلاد الجديد.' },
+            { cat: 'الكتاب المقدس', q: 'من هو التلميذ الذي سار على الماء نحو السيد المسيح ثم خاف وبدأ يغرق؟', options: ['يوحنا الحبيب', 'بطرس الرسول', 'توما الرسول', 'أندراوس'], ans: 1, info: 'بطرس الرسول مشى على الماء لما كانت عينه على المسيح، ولما نظر للريح خاف فأنقذه الرب فوراً (متى 14).' },
+            { cat: 'العهد القديم', q: 'ما اسم الجبل الذي استلم عليه موسى النبي لوحي الشريعة؟', options: ['جبل الكرمل', 'جبل سيناء', 'جبل الزيتون', 'جبل تابور'], ans: 1, info: 'استلم موسى الوصايا العشر على جبل سيناء (سفر الخروج 19-20).' },
+            { cat: 'الأناجيل', q: 'ما هي أول معجزة صنعها السيد المسيح علناً؟', options: ['إقامة لعازر', 'تحويل الماء إلى خمر في قانا الجليل', 'إشباع الجموع', 'تهدئة العاصفة'], ans: 1, info: 'كانت بداية آيات يسوع في عرس قانا الجليل بشفاعة السيدة العذراء (يوحنا 2).' },
+            { cat: 'تاريخ الكنيسة', q: 'من هو القديس الملقب بـ «حامي الإيمان» وبطل مجمع نيقية؟', options: ['البابا كيرلس عمود الدين', 'البابا أثناسيوس الرسولي', 'القديس أنطونيوس', 'القديس يوحنا ذهبي الفم'], ans: 1, info: 'القديس أثناسيوس الرسولي (البابا العشرون) دافع بقوة عن لاهوت السيد المسيح في مجمع نيقية 325م.' },
+            { cat: 'الكتاب المقدس', q: 'كم يوماً صام السيد المسيح على الجبل قبل بدء خدمته؟', options: ['21 يوماً', '40 يوماً و40 ليلة', '7 أيام', '55 يوماً'], ans: 1, info: 'صام الرب 40 نهاراً و40 ليلة ثم جُرّب من إبليس وانتصر بكلمة الله (متى 4).' },
+            { cat: 'العهد القديم', q: 'من هو النبي الذي أُلقي في جب الأسود فأنقذه الرب وسد أفواهها؟', options: ['إرميا النبي', 'دانيال النبي', 'إشعياء النبي', 'حزقيال النبي'], ans: 1, info: 'دانيال النبي ثبت في صلاته ثلاث مرات يومياً فأرسل الله ملاكه وسد أفواه الأسود (دانيال 6).' },
+            { cat: 'الطقس الكنسي', q: 'ماذا تعني كلمة «أجيوس» التي نرددها في القداس؟', options: ['ارحمنا', 'قدوس', 'المجد لك', 'هلليلويا'], ans: 1, info: '«أجيوس» كلمة يونانية تعني «قدوس» ونقولها في تسبحة الثلاث تقديسات.' },
+            { cat: 'الكتاب المقدس', q: 'من هو التلميذ الذي لم يصدق خبر القيامة إلا بعد أن رأى آثار المسامير؟', options: ['فيلبس', 'توما', 'متى', 'برثولماوس'], ans: 1, info: 'توما الرسول لما رأى الرب هتف بإيمان عظيم: «ربي وإلهي!» (يوحنا 20: 28).' },
+            { cat: 'شخصيات كتابية', q: 'من هو «أبو الرهبان» في العالم كله؟', options: ['القديس باخوميوس', 'القديس أنطونيوس الكبير', 'القديس مقاريوس', 'القديس بولا'], ans: 1, info: 'القديس الأنبا أنطونيوس الكبير مؤسس الرهبنة في العالم كله وهو قديس مصري قبطي.' },
+            { cat: 'الكتاب المقدس', q: 'ما هو أطول مزمور في سفر المزامير؟', options: ['مزمور 23', 'مزمور 119', 'مزمور 91', 'مزمور 51'], ans: 1, info: 'مزمور 119 هو أطول مزمور وإصحاح في الكتاب المقدس (176 آية) وكله يتغنى بكلمة الله.' },
+            { cat: 'العهد الجديد', q: 'في أي سفر نقرأ قصة حلول الروح القدس في يوم الخمسين؟', options: ['إنجيل متى', 'سفر أعمال الرسل', 'رسالة رومية', 'سفر الرؤيا'], ans: 1, info: 'سفر أعمال الرسل (إصحاح 2) يسجل حلول الروح القدس وبداية انطلاق الكنيسة.' },
+            { cat: 'الكتاب المقدس', q: 'كم رغيفاً وكم سمكة استخدمها الرب لإشباع الخمسة آلاف رجل؟', options: ['7 أرغفة وسمكتين', '5 أرغفة وسمكتين', '3 أرغفة و5 سمكات', '12 رغيفاً'], ans: 1, info: 'خمس خبزات شعير وسمكتان قدمها غلام صغير فباركها الرب وأشبع الجموع (يوحنا 6).' },
+            { cat: 'العهد القديم', q: 'من هو الشاب البار الذي باعه إخوته ثم صار الرجل الثاني في مصر؟', options: ['بنيامين', 'يوسف الصديق', 'موسى', 'يشوع'], ans: 1, info: 'يوسف الصديق احتمل الظلم بأمانة وطهارة فرفعه الله وأنقذ مصر وأسرته من المجاعة.' },
+            { cat: 'الطقس الكنسي', q: 'ما معنى كلمة «طايو» بالقبطية؟', options: ['سلام', 'كرامة / مجد', 'فرح', 'محبة'], ans: 1, info: 'كلمة «طايو» (Taio) في اللغة القبطية تعني الكرامة والمجد والتكريم.' },
+            { cat: 'الكتاب المقدس', q: 'من هو كاتب معظم رسائل العهد الجديد (14 رسالة)؟', options: ['القديس بطرس', 'القديس بولس الرسول', 'القديس يوحنا', 'القديس يعقوب'], ans: 1, info: 'القديس بولس الرسول (رسول الأمم) كتب 14 رسالة من أسفار العهد الجديد.' }
+        ];
+
+        const DAILY_GAMES_BANK = [
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«أَسْتَطِيعُ كُلَّ شَيْءٍ فِي الْمَسِيحِ الَّذِي ______» (فيلبي 4: 13)', options: ['يُقَوِّينِي', 'يَرْحَمُنِي', 'يُعَلِّمُنِي', 'يَخْتَارُنِي'], ans: 0 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«أَنْتَ تَأْتِي إِلَيَّ بِسَيْفٍ وَبِرُمْحٍ... وَأَنَا آتِي إِلَيْكَ بِاسْمِ رَبِّ الْجُنُودِ»', options: ['موسى النبي', 'داود الفتى', 'شمشون', 'يشوع بن نون'], ans: 1 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث قصة يونان النبي من البداية للنهاية:', steps: ['هروب يونان في السفينة نحو ترشيش', 'هياج البحر وإلقاء يونان في المياه', 'ابتلاع الحوت ليونان وصلاته في جوفه', 'توبة أهل نينوى بعد مناداة يونان'] },
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«الرَّبُّ رَاعِيَّ فَلاَ ______ شَيْءٌ» (مزمور 23: 1)', options: ['يُخِيفُنِي', 'يُعْوِزُنِي', 'يُحْزِنُنِي', 'يُتْعِبُنِي'], ans: 1 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«كَيْفَ أَصْنَعُ هذَا الشَّرَّ الْعَظِيمَ وَأُخْطِئُ إِلَى اللهِ؟»', options: ['دانيال النبي', 'يوسف الصديق', 'أيوب البار', 'إبراهيم'], ans: 1 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث قصة يوسف الصديق بالترتيب الصحيح:', steps: ['حلم يوسف وغيرة إخوته منه', 'بيع يوسف لتجار الإسماعيليين نحو مصر', 'تفسير يوسف لأحلام فرعون في القصر', 'مصالحة يوسف لإخوته وإكرام أبيه يعقوب'] },
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«أَنَا هُوَ الطَّرِيقُ وَالْحَقُّ وَ______» (يوحنا 14: 6)', options: ['النُّورُ', 'الْحَيَاةُ', 'السَّلاَمُ', 'الْبَابُ'], ans: 1 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«لِيَ الْحَيَاةُ هِيَ الْمَسِيحُ وَالْمَوْتُ هُوَ رِبْحٌ»', options: ['بطرس الرسول', 'بولس الرسول', 'يوحنا الحبيب', 'يعقوب الرسول'], ans: 1 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث معجزة إشباع الخمسة آلاف:', steps: ['تجمع الجموع للاستماع لتعليم السيد المسيح', 'تقديم الغلام للخمس خبزات والسمكتين', 'مباركة الرب للخبز وتوزيعه على الجموع', 'جمع اثنتي عشرة قفة مملوءة من الكسر'] },
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«اَللهُ ______، وَمَنْ يَثْبُتْ فِي الْمَحَبَّةِ يَثْبُتْ فِي اللهِ» (1 يوحنا 4: 16)', options: ['نُورٌ', 'مَحَبَّةٌ', 'رُوحٌ', 'سَلاَمٌ'], ans: 1 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«رَبِّي وَإِلهِي!» (عندما رأى السيد المسيح بعد القيامة)', options: ['توما الرسول', 'بطرس الرسول', 'متى العشار', 'فيلبس'], ans: 0 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث قصة الابن الضال (لوقا 15):', steps: ['طلب الابن الأصغر نصيبه وسفره لكورة بعيدة', 'إفلاسه وجوعه وعمله في رعي الخنازير', 'رجوعه لنفسه وقراره بالعودة لأبيه تائباً', 'ركض الأب لاستقباله وإقامة وليمة الفرح'] },
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«تَعَالَوْا إِلَيَّ يَا جَمِيعَ الْمُتْعَبِينَ وَالثَّقِيلِي الأَحْمَالِ، وَأَنَا ______» (متى 11: 28)', options: ['أُقَوِّيكُمْ', 'أُرِيحُكُمْ', 'أُعَلِّمُكُمْ', 'أَحْمِيكُمْ'], ans: 1 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«هُوَذَا أَنَا أَمَةُ الرَّبِّ. لِيَكُنْ لِي كَقَوْلِكَ»', options: ['أليصابات', 'السيدة العذراء مريم', 'مرثا', 'مريم المجدلية'], ans: 1 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث أسبوع الآلام والقيامة:', steps: ['دخول السيد المسيح الانتصاري لأورشليم (أحد الشعانين)', 'تأسيس سر الإفخارستيا في خميس العهد', 'الصلب والفداء على جبل الجلجثة (الجمعة العظيمة)', 'القيامة المجيدة من بين الأموات فجر الأحد'] },
+            { mode: 'complete', title: 'أكمل الآية', prompt: '«سِرَاجٌ لِرِجْلِي كَلاَمُكَ وَ______ لِسَبِيلِي» (مزمور 119: 105)', options: ['نُورٌ', 'حَقٌّ', 'فَرَحٌ', 'قُوَّةٌ'], ans: 0 },
+            { mode: 'speaker', title: 'من قائل الآية؟', prompt: '«يَنْبَغِي أَنَّ ذلِكَ يَزِيدُ وَأَنِّي أَنَا أَنْقُصُ»', options: ['بولس الرسول', 'يوحنا المعمدان', 'أندراوس', 'مرقس الرسول'], ans: 1 },
+            { mode: 'order', title: 'رتّب أحداث القصة', prompt: 'رتّب أحداث قصة داود وجليات:', steps: ['تحدي جليات الجبار لجيش إسرائيل', 'تقدم داود الشاب بشجاعة للدفاع عن اسم الرب', 'اختيار داود خمس حصيات ملس من الوادي', 'انتصار داود بالمقلاع والحجر بمعونة الله'] }
+        ];
+
+        const DAILY_POLLS_BANK = [
+            { q: 'إيه أكتر فقرة بتحبها في اجتماع الجمعة؟', options: ['فقرة الترانيم والتسبيح 🎵', 'الكلمة والموضوع الروحي 📖', 'المسابقات والألعاب التفاعلية 🏆', 'الوقت الاجتماعي والصحاب 🤝'] },
+            { q: 'إيه أكتر تحدي بيقابلك في المذاكرة الفترة دي؟', options: ['تشتت الموبايل والسوشيال 📱', 'التأجيل والكسل ⏳', 'التوتر قبل الامتحانات 😰', 'تنظيم الوقت بين الدروس 📅'] },
+            { q: 'لو هنعمل نشاط إضافي للأسرة الشهر ده، تختار إيه؟', options: ['خلوة روحية في دير ⛪', 'دوري كرة قدم / يوم رياضي ⚽', 'مسابقة كتابية كبرى بجوائز 🏅', 'أمسية تسبيح وتأمل 🕯️'] },
+            { q: 'إيه أكتر وقت بتحب تقف فيه تصلي بهدوء؟', options: ['الصبح بدري قبل اليوم 🌅', 'وسط اليوم وقت الراحة ☀️', 'بالليل قبل النوم 🌙', 'في الكنيسة والقداس ⛪'] },
+            { q: 'تحب موضوع الاجتماع الجاي يكون عن إيه؟', options: ['إزاي أبني شخصية قوية مع المسيح 💪', 'اختيار الأصدقاء والتعامل مع الضغط 🤝', 'أسئلة إيمانية وردود مقنعة 🧠', 'تنظيم الوقت والنجاح في ثانوي 🎯'] },
+            { q: 'إيه أكتر عادة حلوة نفسك تلتزم بيها الأسبوع ده؟', options: ['قراءة إصحاح إنجيل يومياً 📖', 'صلاة باكر والنوم بانتظام 🙏', 'تقليل وقت الموبايل 📱', 'التناول بانتظام في القداس 🍷'] },
+            { q: 'إيه أكتر شخصية كتابية بتأثر فيك وبتحب قصتها؟', options: ['داود النبي (الشجاعة والتسبيح)', 'يوسف الصديق (الطهارة والأمانة)', 'بولس الرسول (الحماس والخدمة)', 'دانيال النبي (الثبات في الصلاة)'] },
+            { q: 'لو معاك ساعة فاضية النهاردة، بتفضل تقضيها في إيه؟', options: ['رياضة أو جيم 🏋️', 'خروجة أو قعدة مع الصحاب ☕', 'ألعاب فيديو أو موبايل 🎮', 'قراءة أو هواية وموسيقى 🎸'] },
+            { q: 'إيه أكتر حاجة بتشجعك تحضر الاجتماع كل جمعة؟', options: ['الروح الحلوة والأصحاب ❤️', 'المواضيع القريبة من حياتنا 💡', 'الترانيم والصلاة سوا 🎵', 'نقاط الطايو والمسابقات 🪙'] },
+            { q: 'تحب نضيف فقرة إيه جديدة للبرنامج؟', options: ['بودكاست أو صوتيات قصيرة 🎧', 'تحديات أسبوعية بين الفصول 🏆', 'مكتبة ملخصات دراسية 📚', 'ركن مواهب الشباب 🎨'] },
+            { q: 'إيه أكتر طريقة بتفهم بيها الكتاب المقدس أسرع؟', options: ['القراءة اليومية مع تأمل قصير 📖', 'مناقشة جماعية في الاجتماع 💬', 'فيديوهات وشرح مبسط 🎬', 'أسئلة ومسابقات كتابية 🧩'] },
+            { q: 'لما بتتعصب أو تتضايق، إيه أول حاجة بتساعدك تهدى؟', options: ['أصلي في سري وأسكت شوية 🙏', 'أسمع ترنيمة هادية 🎵', 'أتمشى أو أعمل رياضة 🏃', 'أحكي مع خادم أو صاحب قريب 💬'] }
+        ];
+
+        let dailyOrderSelection = [];
+        let dailyOrderDateKey = '';
+
+        function getDailyDateKey() {
+            return formatLocalDateISO(new Date());
+        }
+
+        function getDailyDayNumber(dateKey) {
+            const p = parseLocalISODate(dateKey) || new Date();
+            const base = new Date(2026, 0, 1);
+            const diff = Math.floor((new Date(p.getFullYear(), p.getMonth(), p.getDate()) - base) / 86400000);
+            return Math.abs(diff);
+        }
+
+        function getDailyUserKey(uid) {
+            return 'u_' + String(uid || '').replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        function ensureDailyStateShape() {
+            if (!state.dailyActivity || typeof state.dailyActivity !== 'object') {
+                state.dailyActivity = { users: {}, polls: {}, custom: {} };
+            }
+            if (!state.dailyActivity.users || typeof state.dailyActivity.users !== 'object') state.dailyActivity.users = {};
+            if (!state.dailyActivity.polls || typeof state.dailyActivity.polls !== 'object') state.dailyActivity.polls = {};
+            if (!state.dailyActivity.custom || typeof state.dailyActivity.custom !== 'object') state.dailyActivity.custom = {};
+            return state.dailyActivity;
+        }
+
+        function getDailyContentForDate(dateKey) {
+            const dayNum = getDailyDayNumber(dateKey);
+            const custom = (ensureDailyStateShape().custom || {})[dateKey] || {};
+            const verse = DAILY_VERSES_BANK[dayNum % DAILY_VERSES_BANK.length];
+            const autoChallenge = DAILY_CHALLENGES_BANK[(dayNum * 3 + 2) % DAILY_CHALLENGES_BANK.length];
+            const challenge = (custom.challengeTitle && custom.challengeDesc)
+                ? { cat: 'مخصص من الخدام', title: custom.challengeTitle, desc: custom.challengeDesc, isCustom: true }
+                : autoChallenge;
+            const riddle = DAILY_RIDDLES_BANK[(dayNum * 5 + 1) % DAILY_RIDDLES_BANK.length];
+            const game = DAILY_GAMES_BANK[dayNum % DAILY_GAMES_BANK.length];
+            const autoPoll = DAILY_POLLS_BANK[(dayNum * 2 + 1) % DAILY_POLLS_BANK.length];
+            const poll = (custom.pollQ && Array.isArray(custom.pollOptions) && custom.pollOptions.length >= 2)
+                ? { q: custom.pollQ, options: custom.pollOptions, isCustom: true }
+                : autoPoll;
+            return { dayNum, verse, challenge, riddle, game, poll };
+        }
+
+        function getMyDailyRecord(dateKey) {
+            if (!currentUser) return {};
+            const da = ensureDailyStateShape();
+            const uKey = getDailyUserKey(currentUser.id);
+            const uNode = da.users[uKey] || {};
+            const days = (uNode.days && typeof uNode.days === 'object') ? uNode.days : {};
+            return days[dateKey] || {};
+        }
+
+        function countCompletedDailyTasks(dayRec) {
+            if (!dayRec || typeof dayRec !== 'object') return 0;
+            let n = 0;
+            if (dayRec.verse) n++;
+            if (dayRec.challenge) n++;
+            if (dayRec.riddle && dayRec.riddle.answered) n++;
+            if (dayRec.game && dayRec.game.completed) n++;
+            if (dayRec.poll && typeof dayRec.poll.choice === 'number') n++;
+            return n;
+        }
+
+        function calcDayPoints(dayRec) {
+            if (!dayRec || typeof dayRec !== 'object') return 0;
+            let pts = 0;
+            if (dayRec.verse) pts += 10;
+            if (dayRec.challenge) pts += 15;
+            if (dayRec.riddle && dayRec.riddle.answered) pts += (dayRec.riddle.correct ? 15 : 5);
+            if (dayRec.game && dayRec.game.completed) pts += (dayRec.game.correct ? 20 : 5);
+            if (dayRec.poll && typeof dayRec.poll.choice === 'number') pts += 10;
+            if (countCompletedDailyTasks(dayRec) === 5) pts += 20; // بونص إكمال اليوم بالكامل
+            return pts;
+        }
+
+        function computeDailyUserStats(uNode, todayKey) {
+            const days = (uNode && uNode.days && typeof uNode.days === 'object') ? uNode.days : {};
+            let totalPoints = 0;
+            const activeDates = new Set();
+            Object.entries(days).forEach(([dk, rec]) => {
+                if (countCompletedDailyTasks(rec) > 0) {
+                    activeDates.add(dk);
+                    totalPoints += calcDayPoints(rec);
+                }
+            });
+            // حساب سلسلة الأيام المتتالية (Streak)
+            let streak = 0;
+            const baseDate = parseLocalISODate(todayKey) || new Date();
+            let cursor = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+            if (!activeDates.has(formatLocalDateISO(cursor))) {
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            while (activeDates.has(formatLocalDateISO(cursor))) {
+                streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            return { totalPoints, streak, activeToday: activeDates.has(todayKey) };
+        }
+
+        function persistDailyUserDayUpdate(dateKey, mutateDayFn, extraPollChoice) {
+            if (!currentUser) {
+                showToast('⚠️ تنبيه', 'سجّل دخولك أولاً للمشاركة في أنشطة اليوم.');
+                return false;
+            }
+            const da = ensureDailyStateShape();
+            const uKey = getDailyUserKey(currentUser.id);
+            if (!da.users[uKey] || typeof da.users[uKey] !== 'object') {
+                da.users[uKey] = { days: {}, meta: {} };
+            }
+            if (!da.users[uKey].days || typeof da.users[uKey].days !== 'object') {
+                da.users[uKey].days = {};
+            }
+            const dayRec = { ...(da.users[uKey].days[dateKey] || {}) };
+            const prevDone = countCompletedDailyTasks(dayRec);
+            mutateDayFn(dayRec);
+            dayRec.points = calcDayPoints(dayRec);
+            dayRec.updatedAt = new Date().toISOString();
+            da.users[uKey].days[dateKey] = dayRec;
+
+            const stats = computeDailyUserStats(da.users[uKey], dateKey);
+            const meta = {
+                userId: String(currentUser.id),
+                userName: String(currentUser.name || ''),
+                role: String(currentUser.role || 'youth'),
+                grade: String(currentUser.grade || ''),
+                totalPoints: stats.totalPoints,
+                streak: stats.streak,
+                lastActiveDate: dateKey
+            };
+            da.users[uKey].meta = meta;
+
+            if (typeof extraPollChoice === 'number') {
+                if (!da.polls[dateKey] || typeof da.polls[dateKey] !== 'object') da.polls[dateKey] = {};
+                da.polls[dateKey][uKey] = {
+                    choice: extraPollChoice,
+                    by: String(currentUser.name || ''),
+                    at: new Date().toISOString()
+                };
+            }
+
+            saveStateToLocalCache(state);
+            renderDailyActivities();
+
+            const newDone = countCompletedDailyTasks(dayRec);
+            if (prevDone < 5 && newDone === 5) {
+                showToast('🎉 بطل اليوم! (5/5)', 'أكملت كل أنشطة اليوم وحصلت على +20 ⚡ بونص إضافي!');
+            }
+
+            if (isCloudConnected && db && navigator.onLine) {
+                const updates = {};
+                updates[`users/${uKey}/days/${dateKey}`] = JSON.parse(JSON.stringify(dayRec));
+                updates[`users/${uKey}/meta`] = JSON.parse(JSON.stringify(meta));
+                if (typeof extraPollChoice === 'number') {
+                    updates[`polls/${dateKey}/${uKey}`] = JSON.parse(JSON.stringify(da.polls[dateKey][uKey]));
+                }
+                db.ref('thanawyPatriarchsMasterV10/dailyActivity').update(updates)
+                    .catch(err => console.warn('Daily activity cloud sync deferred:', err));
+            }
+            return true;
+        }
+
+        function completeDailyVerse() {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            if (cur.verse) return;
+            persistDailyUserDayUpdate(dk, rec => { rec.verse = true; });
+            showToast('📖 +10 ⚡ نقطة تفاعل', 'ربنا يبارك يومك بكلمته المقدسة!');
+        }
+
+        function completeDailyChallenge() {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            if (cur.challenge) return;
+            persistDailyUserDayUpdate(dk, rec => { rec.challenge = true; });
+            showToast('🎯 +15 ⚡ نقطة تفاعل', 'عاش يا بطل! أتممت تحدي اليوم بنجاح.');
+        }
+
+        function answerDailyRiddle(choiceIdx) {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            if (cur.riddle && cur.riddle.answered) return;
+            const { riddle } = getDailyContentForDate(dk);
+            const isCorrect = Number(choiceIdx) === Number(riddle.ans);
+            persistDailyUserDayUpdate(dk, rec => {
+                rec.riddle = { answered: true, correct: isCorrect, choice: Number(choiceIdx) };
+            });
+            showToast(
+                isCorrect ? '🧩 إجابة صحيحة! (+15 ⚡)' : '🧩 معلومة جديدة! (+5 ⚡)',
+                isCorrect ? 'ممتاز! إجابتك صح 100%.' : 'ولا يهمك، اتعرفت على المعلومة الصح النهاردة.'
+            );
+        }
+
+        function answerDailyGameChoice(choiceIdx) {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            if (cur.game && cur.game.completed) return;
+            const { game } = getDailyContentForDate(dk);
+            const isCorrect = Number(choiceIdx) === Number(game.ans);
+            persistDailyUserDayUpdate(dk, rec => {
+                rec.game = { completed: true, correct: isCorrect, choice: Number(choiceIdx) };
+            });
+            showToast(
+                isCorrect ? '🎮 فزت بلعبة اليوم! (+20 ⚡)' : '🎮 محاولة حلوة! (+5 ⚡)',
+                isCorrect ? 'سرعة وتركيز رائع!' : 'راجع الإجابة الصحيحة وجرب تاني بكرة في لعبة جديدة.'
+            );
+        }
+
+        function getShuffledOrderIndices(dayNum, len) {
+            const arr = Array.from({ length: len }, (_, i) => i);
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = (dayNum * 7 + i * 3 + 1) % (i + 1);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            if (arr.every((v, idx) => v === idx) && arr.length > 1) {
+                [arr[0], arr[1]] = [arr[1], arr[0]];
+            }
+            return arr;
+        }
+
+        function tapDailyOrderStep(origIdx) {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            if (cur.game && cur.game.completed) return;
+            if (dailyOrderDateKey !== dk) {
+                dailyOrderDateKey = dk;
+                dailyOrderSelection = [];
+            }
+            const idx = Number(origIdx);
+            if (dailyOrderSelection.includes(idx)) {
+                dailyOrderSelection = dailyOrderSelection.filter(v => v !== idx);
+            } else {
+                dailyOrderSelection.push(idx);
+            }
+            const { game } = getDailyContentForDate(dk);
+            if (game.mode === 'order' && dailyOrderSelection.length === game.steps.length) {
+                const isExact = dailyOrderSelection.every((v, pos) => v === pos);
+                if (isExact) {
+                    persistDailyUserDayUpdate(dk, rec => {
+                        rec.game = { completed: true, correct: true };
+                    });
+                    showToast('🎮 ترتيب ممتاز! (+20 ⚡)', 'رتبت أحداث القصة بالترتيب الصحيح 100%!');
+                    return;
+                } else {
+                    showToast('🔄 الترتيب مش مظبوط لسه', 'جرّب ترتب الأحداث تاني من الأول!');
+                    dailyOrderSelection = [];
+                }
+            }
+            renderDailyActivities();
+        }
+
+        function resetDailyOrderGame() {
+            dailyOrderSelection = [];
+            renderDailyActivities();
+        }
+
+        function voteDailyPoll(choiceIdx) {
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            const already = cur.poll && typeof cur.poll.choice === 'number';
+            persistDailyUserDayUpdate(dk, rec => {
+                rec.poll = { choice: Number(choiceIdx) };
+            }, Number(choiceIdx));
+            if (!already) {
+                showToast('📊 تم تسجيل رأيك! (+10 ⚡)', 'شكراً لمشاركتك في تصويت أسرة البطاركة اليوم.');
+            } else {
+                showToast('📊 تم تحديث اختيارك', 'تم تحديث صوتك في تصويت اليوم.');
+            }
+        }
+
+        function saveCustomDailyActivity() {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            const dk = getDailyDateKey();
+            const cTitle = (document.getElementById('customDailyChallengeTitle')?.value || '').trim();
+            const cDesc = (document.getElementById('customDailyChallengeDesc')?.value || '').trim();
+            const pQ = (document.getElementById('customDailyPollQ')?.value || '').trim();
+            const pOptsRaw = (document.getElementById('customDailyPollOpts')?.value || '').trim();
+            const pOpts = pOptsRaw ? pOptsRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean).slice(0, 6) : [];
+            if (!cTitle && !pQ) {
+                showToast('⚠️ تنبيه', 'اكتب تحدي أو سؤال تصويت أولاً.');
+                return;
+            }
+            if (pQ && pOpts.length < 2) {
+                showToast('⚠️ تنبيه', 'اكتب اختيارين على الأقل للتصويت مفصولين بفاصلة.');
+                return;
+            }
+            const da = ensureDailyStateShape();
+            const payload = {
+                challengeTitle: cTitle,
+                challengeDesc: cDesc || cTitle,
+                pollQ: pQ,
+                pollOptions: pOpts,
+                by: currentUser.name,
+                updatedAt: new Date().toISOString()
+            };
+            da.custom[dk] = payload;
+            saveStateToLocalCache(state);
+            renderDailyActivities();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/dailyActivity/custom/${dk}`).set(payload)
+                    .catch(err => console.warn('Custom daily activity sync deferred:', err));
+            }
+            showToast('✅ تم تخصيص نشاط اليوم', 'سيظهر للجميع فوراً خلال اليوم الحالي فقط.');
+        }
+
+        function resetCustomDailyActivity() {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            const dk = getDailyDateKey();
+            const da = ensureDailyStateShape();
+            delete da.custom[dk];
+            saveStateToLocalCache(state);
+            renderDailyActivities();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/dailyActivity/custom/${dk}`).remove()
+                    .catch(err => console.warn('Reset custom daily activity deferred:', err));
+            }
+            showToast('↩️ تم الرجوع للتلقائي', 'تم استعادة محتوى اليوم التلقائي.');
+        }
+
+        let lastRenderedDailyDateKey = '';
+        function updateDailyCountdown() {
+            const now = new Date();
+            const curKey = formatLocalDateISO(now);
+            if (lastRenderedDailyDateKey && lastRenderedDailyDateKey !== curKey) {
+                dailyOrderSelection = [];
+                renderDailyActivities();
+            }
+            const el = document.getElementById('dailyCountdownLabel');
+            if (!el) return;
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+            const diffSec = Math.max(0, Math.floor((tomorrow - now) / 1000));
+            const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+            el.textContent = `${h} س : ${m} د`;
+        }
+        setInterval(updateDailyCountdown, 30000);
+
+        function renderDailyActivities() {
+            const dk = getDailyDateKey();
+            lastRenderedDailyDateKey = dk;
+            const da = ensureDailyStateShape();
+            const { dayNum, verse, challenge, riddle, game, poll } = getDailyContentForDate(dk);
+            const myRec = getMyDailyRecord(dk);
+            const doneCount = countCompletedDailyTasks(myRec);
+            const pct = Math.round((doneCount / 5) * 100);
+            const uKey = currentUser ? getDailyUserKey(currentUser.id) : '';
+            const myStats = uKey ? computeDailyUserStats(da.users[uKey], dk) : { totalPoints: 0, streak: 0 };
+
+            const arabicToday = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+            // تحديث البطاقة السريعة في الرئيسية + بادج التبويب
+            setTxt('homeDailyDateBadge', arabicToday);
+            setTxt('homeDailyDoneCount', `${doneCount} / 5`);
+            setTxt('homeDailyStreak', `🔥 ${myStats.streak} يوم`);
+            setTxt('homeDailyPoints', `⚡ ${myStats.totalPoints}`);
+            const homeBar = document.getElementById('homeDailyProgressBar');
+            if (homeBar) homeBar.style.width = `${pct}%`;
+
+            const badgeDaily = document.getElementById('navBadgeDaily');
+            if (badgeDaily) {
+                const rem = Math.max(0, 5 - doneCount);
+                badgeDaily.textContent = String(rem);
+                badgeDaily.classList.toggle('is-off', !currentUser || rem === 0);
+            }
+
+            // تحديث هيدر تبويب أنشطة اليوم
+            setTxt('dailyHeaderDateLabel', `📅 ${arabicToday}`);
+            setTxt('dailyStatDone', `${doneCount} / 5`);
+            setTxt('dailyStatStreak', `🔥 ${myStats.streak} يوم`);
+            setTxt('dailyStatPoints', `${myStats.totalPoints}`);
+            setTxt('dailyProgressPct', `${pct}%`);
+            setTxt('dailyProgressNote', doneCount === 5
+                ? '🎉 ممتاز! أكملت جميع أنشطة اليوم وحصلت على +20 ⚡ بونص!'
+                : `متبقي ${5 - doneCount} أنشطة اليوم للحصول على +20 ⚡ بونص إضافي!`
+            );
+            const bar = document.getElementById('dailyProgressBar');
+            if (bar) bar.style.width = `${pct}%`;
+            updateDailyCountdown();
+
+            // 1. بطاقة آية اليوم التفاعلية
+            const verseBox = document.getElementById('dailyVerseCard');
+            if (verseBox) {
+                const done = Boolean(myRec.verse);
+                verseBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📖 آية اليوم التفاعلية</span>
+                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +10 ⚡' : '+10 ⚡'}</span>
+                    </div>
+                    <blockquote class="font-heritage text-base lg:text-lg text-blue-950 bg-amber-50/70 border-r-4 border-amber-500 p-3.5 rounded-2xl leading-relaxed">${escapeHtml(verse.verse)}<span class="block text-xs font-sans font-bold text-amber-800 mt-1.5">— ${escapeHtml(verse.ref)}</span></blockquote>
+                    <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                        <p><b class="text-blue-950">💡 تأمل سريع:</b> ${escapeHtml(verse.reflection)}</p>
+                        <p class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5"><b class="text-blue-900">✅ تطبيق عملي:</b> ${escapeHtml(verse.action)}</p>
+                    </div>
+                    <button type="button" onclick="completeDailyVerse()" ${done ? 'disabled' : ''} class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default' : 'coptic-gradient text-white shadow hover:opacity-95'}">
+                        ${done ? '✓ تم القراءة والتأمل اليوم (+10 ⚡)' : '📖 تم القراءة والتأمل (+10 ⚡)'}
+                    </button>
+                `;
+            }
+
+            // 2. بطاقة تحدي اليوم الروحي والعملي
+            const chalBox = document.getElementById('dailyChallengeCard');
+            if (chalBox) {
+                const done = Boolean(myRec.challenge);
+                chalBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎯 تحدي اليوم (${escapeHtml(challenge.cat)})</span>
+                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +15 ⚡' : '+15 ⚡'}</span>
+                    </div>
+                    <div class="bg-emerald-50/60 border border-emerald-200/80 p-4 rounded-2xl space-y-1.5">
+                        <h3 class="font-black text-sm lg:text-base text-emerald-950">${escapeHtml(challenge.title)}</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(challenge.desc)}</p>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span>سلسلة التزامك الحالية:</span>
+                        <b class="text-orange-600">🔥 ${myStats.streak} يوم متتالي</b>
+                    </div>
+                    <button type="button" onclick="completeDailyChallenge()" ${done ? 'disabled' : ''} class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-600 text-white shadow cursor-default' : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow'}">
+                        ${done ? '✓ بطل! أتممت تحدي اليوم (+15 ⚡)' : '🎯 أتممت التحدي اليوم! (+15 ⚡)'}
+                    </button>
+                `;
+            }
+
+            // 3. بطاقة سؤال وفزورة اليوم
+            const ridBox = document.getElementById('dailyRiddleCard');
+            if (ridBox) {
+                const ansRec = myRec.riddle || {};
+                const answered = Boolean(ansRec.answered);
+                ridBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🧩 فزورة اليوم (${escapeHtml(riddle.cat)})</span>
+                        <span class="text-[11px] font-black ${answered ? 'text-emerald-700' : 'text-amber-700'}">${answered ? (ansRec.correct ? '✓ +15 ⚡' : '✓ +5 ⚡') : '+15 ⚡'}</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-blue-950 leading-relaxed">${escapeHtml(riddle.q)}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${riddle.options.map((opt, idx) => {
+                            let cls = 'bg-slate-50 hover:bg-blue-50 text-blue-950 border-slate-200';
+                            if (answered) {
+                                if (idx === riddle.ans) cls = 'bg-emerald-600 text-white border-emerald-600 shadow';
+                                else if (idx === ansRec.choice) cls = 'bg-red-100 text-red-800 border-red-300';
+                                else cls = 'bg-slate-50 text-slate-400 border-slate-200';
+                            }
+                            return `<button type="button" onclick="answerDailyRiddle(${idx})" ${answered ? 'disabled' : ''} class="text-right text-xs font-bold p-2.5 rounded-xl border transition ${cls}">${escapeHtml(opt)}</button>`;
+                        }).join('')}
+                    </div>
+                    ${answered ? `<div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-xs text-blue-950"><b>💡 المعلومة:</b> ${escapeHtml(riddle.info)}</div>` : ''}
+                `;
+            }
+
+            // 4. بطاقة لعبة اليوم السريعة
+            const gameBox = document.getElementById('dailyGameCard');
+            if (gameBox) {
+                const gRec = myRec.game || {};
+                const done = Boolean(gRec.completed);
+                let bodyHtml = '';
+                if (game.mode === 'order') {
+                    if (dailyOrderDateKey !== dk) {
+                        dailyOrderDateKey = dk;
+                        dailyOrderSelection = [];
+                    }
+                    const orderIndices = getShuffledOrderIndices(dayNum, game.steps.length);
+                    bodyHtml = `
+                        <p class="text-[11px] text-purple-800 font-bold">${done ? '✓ أحسنت! تم ترتيب الأحداث بالترتيب الصحيح:' : 'اضغط على الأحداث بالترتيب من (1) إلى (4):'}</p>
+                        <div class="space-y-2">
+                            ${(done ? game.steps.map((_, i) => i) : orderIndices).map(origIdx => {
+                                const pos = done ? origIdx : dailyOrderSelection.indexOf(origIdx);
+                                const picked = pos >= 0;
+                                return `<button type="button" onclick="tapDailyOrderStep(${origIdx})" ${done ? 'disabled' : ''} class="w-full text-right text-xs font-bold p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${picked ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-purple-50/50 hover:bg-purple-100 text-blue-950 border-purple-200'}">
+                                    <span>${escapeHtml(game.steps[origIdx])}</span>
+                                    <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${picked ? 'bg-amber-300 text-slate-950' : 'bg-white text-purple-700 border border-purple-200'}">${picked ? (pos + 1) : '?'}</span>
+                                </button>`;
+                            }).join('')}
+                        </div>
+                        ${!done && dailyOrderSelection.length > 0 ? `<button type="button" onclick="resetDailyOrderGame()" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">↺ إعادة الترتيب</button>` : ''}
+                    `;
+                } else {
+                    bodyHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${game.options.map((opt, idx) => {
+                                let cls = 'bg-purple-50/50 hover:bg-purple-100 text-blue-950 border-purple-200';
+                                if (done) {
+                                    if (idx === game.ans) cls = 'bg-emerald-600 text-white border-emerald-600 shadow';
+                                    else if (idx === gRec.choice) cls = 'bg-red-100 text-red-800 border-red-300';
+                                    else cls = 'bg-slate-50 text-slate-400 border-slate-200';
+                                }
+                                return `<button type="button" onclick="answerDailyGameChoice(${idx})" ${done ? 'disabled' : ''} class="text-right text-xs font-bold p-2.5 rounded-xl border transition ${cls}">${escapeHtml(opt)}</button>`;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+                gameBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-purple-100 text-purple-900 border border-purple-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎮 لعبة اليوم: ${escapeHtml(game.title)}</span>
+                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? (gRec.correct ? '✓ +20 ⚡' : '✓ +5 ⚡') : '+20 ⚡'}</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-blue-950 leading-relaxed">${escapeHtml(game.prompt)}</p>
+                    ${bodyHtml}
+                `;
+            }
+
+            // 5. بطاقة تصويت وسؤال نقاش اليوم
+            const pollBox = document.getElementById('dailyPollCard');
+            if (pollBox) {
+                const votesMap = (da.polls && da.polls[dk] && typeof da.polls[dk] === 'object') ? da.polls[dk] : {};
+                const votesArr = Object.values(votesMap);
+                const totalVotes = votesArr.length;
+                const myChoice = (myRec.poll && typeof myRec.poll.choice === 'number') ? myRec.poll.choice : -1;
+                const voted = myChoice >= 0;
+                pollBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📊 تصويت وسؤال الأسرة اليوم${poll.isCustom ? ' (مخصص)' : ''}</span>
+                        <span class="text-[11px] font-black ${voted ? 'text-emerald-700' : 'text-amber-700'}">${voted ? `✓ تم التصويت (+10 ⚡) • ${totalVotes} صوت` : `+10 ⚡ • ${totalVotes} صوت حتى الآن`}</span>
+                    </div>
+                    <h3 class="font-black text-sm lg:text-base text-blue-950">${escapeHtml(poll.q)}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${poll.options.map((opt, idx) => {
+                            const count = votesArr.filter(v => v && Number(v.choice) === idx).length;
+                            const p = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                            const isMine = myChoice === idx;
+                            return `
+                            <button type="button" onclick="voteDailyPoll(${idx})" class="relative overflow-hidden text-right p-3 rounded-2xl border transition ${isMine ? 'border-indigo-600 bg-indigo-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+                                ${voted ? `<div class="absolute inset-y-0 right-0 bg-indigo-200/45 transition-all duration-300" style="width:${p}%"></div>` : ''}
+                                <div class="relative z-10 flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-extrabold text-blue-950">${isMine ? '✓ ' : ''}${escapeHtml(opt)}</span>
+                                    ${voted ? `<span class="font-black text-indigo-900 shrink-0">${p}% (${count})</span>` : ''}
+                                </div>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // 6. لوحة شرف التفاعل اليومي (نقاط منفصلة عن الطايو)
+            const lbBox = document.getElementById('dailyLeaderboardList');
+            const activeBadge = document.getElementById('dailyActiveTodayBadge');
+            const userEntries = Object.entries(da.users || {}).map(([key, uNode]) => {
+                const st = computeDailyUserStats(uNode, dk);
+                const meta = (uNode && uNode.meta) || {};
+                const matched = ensureArray(state.users).find(u => getDailyUserKey(u.id) === key);
+                return {
+                    key,
+                    name: (matched && matched.name) || meta.userName || 'عضو',
+                    grade: (matched && matched.grade) || meta.grade || '',
+                    role: (matched && matched.role) || meta.role || 'youth',
+                    totalPoints: st.totalPoints,
+                    streak: st.streak,
+                    activeToday: st.activeToday
+                };
+            }).filter(x => x.totalPoints > 0).sort((a, b) => (b.totalPoints - a.totalPoints) || (b.streak - a.streak));
+
+            const activeTodayCount = userEntries.filter(x => x.activeToday).length;
+            if (activeBadge) activeBadge.textContent = `${activeTodayCount} متفاعل اليوم`;
+            if (lbBox) {
+                lbBox.innerHTML = userEntries.length === 0
+                    ? `<p class="md:col-span-2 text-xs text-slate-400 text-center py-3">كن أول من يبدأ أنشطة اليوم ويتصدر لوحة الشرف! 🔥</p>`
+                    : userEntries.slice(0, 10).map((item, i) => `
+                        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${i === 0 ? 'bg-amber-50/80 border-amber-300' : 'bg-slate-50 border-slate-200'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg ${i === 0 ? 'bg-amber-500 text-slate-950' : 'bg-blue-950 text-amber-300'} flex items-center justify-center text-xs font-black shrink-0">${i + 1}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-blue-950 truncate">${escapeHtml(item.name)}</p>
+                                    <p class="text-[10px] text-slate-500 truncate">${escapeHtml(item.grade || (item.role === 'youth' ? 'مخدوم' : 'خادم'))} • 🔥 ${item.streak} يوم</p>
+                                </div>
+                            </div>
+                            <b class="text-xs font-black text-indigo-800 whitespace-nowrap">⚡ ${item.totalPoints}</b>
+                        </div>
+                    `).join('');
+            }
+            renderPrivateNotes();
+        }
+
+        // ================= PRIVATE PERSONAL NOTES (ملاحظات سرية خاصة بالمخدوم على جهازه فقط) =================
+        function getPrivateNotesStorageKey() {
+            if (!currentUser || !currentUser.id) return '';
+            return 'thanawy_patriarchs_private_notes_v1_' + String(currentUser.id);
+        }
+
+        function readPrivateNotes() {
+            const key = getPrivateNotesStorageKey();
+            if (!key) return [];
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writePrivateNotes(notesArr) {
+            const key = getPrivateNotesStorageKey();
+            if (!key) return;
+            try {
+                localStorage.setItem(key, JSON.stringify(Array.isArray(notesArr) ? notesArr : []));
+            } catch (e) {
+                console.warn('Could not save private notes:', e);
+            }
+        }
+
+        function addPrivateNote() {
+            if (!currentUser) {
+                showToast('⚠️ تنبيه', 'سجّل دخولك أولاً لحفظ ملاحظاتك الخاصة.');
+                return;
+            }
+            const input = document.getElementById('privateNoteInput');
+            const tagSel = document.getElementById('privateNoteTag');
+            const text = (input ? input.value : '').trim();
+            if (!text) {
+                showToast('⚠️ اكتب ملاحظتك أولاً', 'اكتب تأمل أو ملاحظة لنفسك ثم اضغط حفظ.');
+                return;
+            }
+            const tag = (tagSel && tagSel.value) ? tagSel.value : 'ملاحظة شخصية 📝';
+            const notes = readPrivateNotes();
+            notes.unshift({
+                id: 'pn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                tag,
+                text,
+                date: getDailyDateKey(),
+                timeLabel: new Date().toLocaleString('ar-EG', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            });
+            writePrivateNotes(notes.slice(0, 100));
+            if (input) input.value = '';
+            renderPrivateNotes();
+            showToast('🔒 تم الحفظ في مفكرتك الخاصة', 'ملاحظتك محفوظة لك وحدك ولا يراها أي شخص آخر.');
+        }
+
+        function deletePrivateNote(noteId) {
+            if (!currentUser) return;
+            if (!confirm('هل تريد حذف هذه الملاحظة الخاصة؟')) return;
+            const notes = readPrivateNotes().filter(n => String(n.id) !== String(noteId));
+            writePrivateNotes(notes);
+            renderPrivateNotes();
+            showToast('🗑️ تم الحذف', 'تم حذف الملاحظة من مفكرتك الخاصة.');
+        }
+
+        function renderPrivateNotes() {
+            const listEl = document.getElementById('privateNotesList');
+            const countEl = document.getElementById('privateNotesCountLabel');
+            if (!listEl) return;
+            const notes = readPrivateNotes();
+            if (countEl) countEl.textContent = `${notes.length} ملاحظة محفوظة`;
+            if (notes.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">لم تكتب ملاحظات خاصة بعد — اكتب أول تأمل أو قرار روحي لنفسك 🔒</p>`;
+                return;
+            }
+            listEl.innerHTML = notes.map(n => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="bg-teal-100 text-teal-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(n.tag || 'ملاحظة')}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(n.timeLabel || n.date || '')}</span>
+                        </div>
+                        <button type="button" onclick="deletePrivateNote('${escapeHtml(String(n.id))}')" class="text-red-600 hover:text-red-700 text-xs font-bold px-1.5" title="حذف الملاحظة">🗑</button>
+                    </div>
+                    <p class="text-xs text-blue-950 leading-relaxed break-words">${escapeHtml(n.text || '')}</p>
+                </div>
+            `).join('');
+        }
+
         function renderAll() {
             applyChurchSettings();
             updateHeaderUserIdentity();
@@ -10128,6 +11146,7 @@
             renderLeaderAccountTools();
             checkBirthdays();
             renderAnnouncements();
+            renderDailyActivities();
             renderSegments();
             renderHymns();
             renderQuiz();
