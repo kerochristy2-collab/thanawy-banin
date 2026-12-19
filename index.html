@@ -1276,6 +1276,9 @@
                 <button id="navBtnDaily" onclick="switchTab('daily', this)" class="nav-btn">
                     <span class="nav-ico"><i class="fa-solid fa-fire text-amber-500"></i><span id="navBadgeDaily" class="nav-badge is-off">0</span></span><span>أنشطة اليوم</span>
                 </button>
+                <button id="navBtnProfile" onclick="openUserProfile()" class="nav-btn">
+                    <i class="fa-solid fa-user-circle"></i><span>بروفايلي</span>
+                </button>
                 <button onclick="switchTab('segments', this)" class="nav-btn">
                     <i class="fa-solid fa-calendar-check"></i><span>الفقرات</span>
                 </button>
@@ -1629,6 +1632,54 @@
                                 </div>
                             </div>
                         </details>
+                    </section>
+
+                    <!-- TAB PROFILE: USER PROFILES & SHARED FEED -->
+                    <section id="tab-profile" class="tab-content hidden space-y-4">
+                        <!-- شريط تصفح بروفايلات الأسرة -->
+                        <div class="patriarch-card p-4 rounded-3xl space-y-2.5 border border-amber-200/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-users text-amber-600 ml-1"></i> بروفايلات المخدومين والخدام</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="openUserProfile()" class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-xl">👤 بروفايلي</button>
+                                </div>
+                            </div>
+                            <input id="profileDirectorySearch" type="text" oninput="renderProfileDirectory()" placeholder="ابحث عن بروفايل مخدوم أو خادم..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                            <div id="profileDirectoryStrip" class="flex gap-2 overflow-x-auto pb-1"></div>
+                        </div>
+
+                        <!-- بطاقة البروفايل الرئيسية -->
+                        <div id="profileHeaderCard" class="header-church-bg text-white p-5 rounded-3xl shadow-lg border border-amber-400/35 space-y-3.5"></div>
+
+                        <!-- كتابة منشور جديد على البروفايل (لصاحب البروفايل فقط) -->
+                        <div id="profileComposerBox" class="hidden patriarch-card p-5 rounded-3xl space-y-3 border border-blue-200">
+                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-pen-to-square text-amber-600 ml-1"></i> شارك منشور أو آية أو فكرة على بروفايلك</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <select id="profilePostTag" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                    <option value="منشور شخصي ✨">منشور شخصي ✨</option>
+                                    <option value="آية مؤثرة 📖">آية مؤثرة 📖</option>
+                                    <option value="تأمل روحي 🕊️">تأمل روحي 🕊️</option>
+                                    <option value="تذكار اجتماع ⛪">تذكار اجتماع ⛪</option>
+                                </select>
+                                <input id="profilePostTitle" type="text" maxlength="120" placeholder="عنوان مختصر (اختياري)..." class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
+                            </div>
+                            <textarea id="profilePostBody" rows="2" maxlength="600" placeholder="اكتب ما تحب مشاركته على بروفايلك ليراه أصدقاؤك والخدام..." class="app-input w-full text-xs p-3 rounded-xl"></textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-500">يمكنك أيضاً مشاركة الإعلانات وآية وتحدي اليوم مباشرة على بروفايلك!</span>
+                                <button type="button" onclick="addCustomProfilePost()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow">
+                                    <i class="fa-solid fa-paper-plane text-amber-300 ml-1"></i> نشر على بروفايلي
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- المنشورات والمشاركات على البروفايل -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <h3 id="profileFeedHeading" class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-stream text-amber-600 ml-1"></i> المنشورات والمشاركات</h3>
+                                <span id="profileFeedCountBadge" class="bg-blue-100 text-blue-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0 منشور</span>
+                            </div>
+                            <div id="profilePostsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
                     </section>
 
                     <!-- TAB 2: SEGMENTS -->
@@ -4512,6 +4563,9 @@
                 if (!safe.dailyActivity.polls || typeof safe.dailyActivity.polls !== 'object') safe.dailyActivity.polls = {};
                 if (!safe.dailyActivity.custom || typeof safe.dailyActivity.custom !== 'object') safe.dailyActivity.custom = {};
             }
+            if (!safe.userProfiles || typeof safe.userProfiles !== 'object' || Array.isArray(safe.userProfiles)) {
+                safe.userProfiles = {};
+            }
             const rawAnnouncements = ensureArray(safe.announcements);
             safe.announcements = rawAnnouncements.filter(a => {
                 if (isExpiredBirthdayGreeting(a)) {
@@ -5239,6 +5293,7 @@
                 delete rootPatch.attendanceLedger;
                 delete rootPatch.announcementComments;
                 delete rootPatch.dailyActivity;
+                delete rootPatch.userProfiles;
                 return db.ref('thanawyPatriarchsMasterV10').update(rootPatch)
                     .then(() => true)
                     .catch((err) => {
@@ -6131,6 +6186,7 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3 mt-2">
+                      ${currentUser ? `<button type="button" onclick="shareAnnouncementToProfile('${a.id}')" class="text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-1.5 hover:opacity-90 transition">📤 مشاركة على بروفايلي</button>` : ''}
                       <button onclick="copyAnnouncementLink('${a.id}')" class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 rounded-xl px-3 py-1.5 hover:opacity-90 transition">🔗 نسخ رابط الإعلان</button>
                       ${currentUser && ['servant','leader'].includes(currentUser.role) ? `<button onclick="deleteAnnouncement('${a.id}')" class="text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 rounded-xl px-3 py-1.5 hover:opacity-90 transition">🗑 حذف الإعلان</button>` : ''}
                     </div>
@@ -10817,6 +10873,74 @@
         }
         setInterval(updateDailyCountdown, 30000);
 
+        function cancelDailyActivity(type) {
+            if (!currentUser) return;
+            const labels = {
+                verse: 'آية اليوم',
+                challenge: 'تحدي اليوم',
+                riddle: 'فزورة اليوم',
+                game: 'لعبة اليوم',
+                poll: 'تصويت اليوم'
+            };
+            if (!labels[type]) return;
+            const dk = getDailyDateKey();
+            const cur = getMyDailyRecord(dk);
+            const hasVal = (type === 'verse' && cur.verse) ||
+                (type === 'challenge' && cur.challenge) ||
+                (type === 'riddle' && cur.riddle && cur.riddle.answered) ||
+                (type === 'game' && cur.game && cur.game.completed) ||
+                (type === 'poll' && cur.poll && typeof cur.poll.choice === 'number');
+            if (!hasVal) return;
+
+            const da = ensureDailyStateShape();
+            const uKey = getDailyUserKey(currentUser.id);
+            if (!da.users[uKey] || !da.users[uKey].days || !da.users[uKey].days[dk]) return;
+
+            const dayRec = { ...da.users[uKey].days[dk] };
+            delete dayRec[type];
+            if (type === 'game') dailyOrderSelection = [];
+            dayRec.points = calcDayPoints(dayRec);
+            dayRec.updatedAt = new Date().toISOString();
+
+            const remainingTasks = countCompletedDailyTasks(dayRec);
+            if (remainingTasks === 0) {
+                delete da.users[uKey].days[dk];
+            } else {
+                da.users[uKey].days[dk] = dayRec;
+            }
+
+            if (type === 'poll' && da.polls[dk] && da.polls[dk][uKey]) {
+                delete da.polls[dk][uKey];
+            }
+
+            const stats = computeDailyUserStats(da.users[uKey], dk);
+            const meta = {
+                userId: String(currentUser.id),
+                userName: String(currentUser.name || ''),
+                role: String(currentUser.role || 'youth'),
+                grade: String(currentUser.grade || ''),
+                totalPoints: stats.totalPoints,
+                streak: stats.streak,
+                lastActiveDate: stats.activeToday ? dk : ((da.users[uKey].meta && da.users[uKey].meta.lastActiveDate) || '')
+            };
+            da.users[uKey].meta = meta;
+
+            saveStateToLocalCache(state);
+            renderDailyActivities();
+            showToast('↺ تم إلغاء النشاط', `تم إلغاء ${labels[type]} وتحديث نقاطك بنجاح.`);
+
+            if (isCloudConnected && db && navigator.onLine) {
+                const updates = {};
+                updates[`users/${uKey}/days/${dk}`] = remainingTasks === 0 ? null : JSON.parse(JSON.stringify(dayRec));
+                updates[`users/${uKey}/meta`] = JSON.parse(JSON.stringify(meta));
+                if (type === 'poll') {
+                    updates[`polls/${dk}/${uKey}`] = null;
+                }
+                db.ref('thanawyPatriarchsMasterV10/dailyActivity').update(updates)
+                    .catch(err => console.warn('Cancel daily activity sync deferred:', err));
+            }
+        }
+
         function renderDailyActivities() {
             const dk = getDailyDateKey();
             lastRenderedDailyDateKey = dk;
@@ -10867,16 +10991,22 @@
                 verseBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📖 آية اليوم التفاعلية</span>
-                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +10 ⚡' : '+10 ⚡'}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +10 ⚡' : '+10 ⚡'}</span>
+                            ${done ? `<button type="button" onclick="cancelDailyActivity('verse')" class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-lg">↺ إلغاء</button>` : ''}
+                        </div>
                     </div>
                     <blockquote class="font-heritage text-base lg:text-lg text-blue-950 bg-amber-50/70 border-r-4 border-amber-500 p-3.5 rounded-2xl leading-relaxed">${escapeHtml(verse.verse)}<span class="block text-xs font-sans font-bold text-amber-800 mt-1.5">— ${escapeHtml(verse.ref)}</span></blockquote>
                     <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
                         <p><b class="text-blue-950">💡 تأمل سريع:</b> ${escapeHtml(verse.reflection)}</p>
                         <p class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5"><b class="text-blue-900">✅ تطبيق عملي:</b> ${escapeHtml(verse.action)}</p>
                     </div>
-                    <button type="button" onclick="completeDailyVerse()" ${done ? 'disabled' : ''} class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default' : 'coptic-gradient text-white shadow hover:opacity-95'}">
-                        ${done ? '✓ تم القراءة والتأمل اليوم (+10 ⚡)' : '📖 تم القراءة والتأمل (+10 ⚡)'}
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="completeDailyVerse()" ${done ? 'disabled' : ''} class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-default' : 'coptic-gradient text-white shadow hover:opacity-95'}">
+                            ${done ? '✓ تم القراءة والتأمل اليوم (+10 ⚡)' : '📖 تم القراءة والتأمل (+10 ⚡)'}
+                        </button>
+                        <button type="button" onclick="shareDailyVerseToProfile()" class="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-2.5 rounded-xl text-xs font-extrabold shrink-0" title="مشاركة آية اليوم على بروفايلك">📤 شارك</button>
+                    </div>
                 `;
             }
 
@@ -10887,7 +11017,10 @@
                 chalBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎯 تحدي اليوم (${escapeHtml(challenge.cat)})</span>
-                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +15 ⚡' : '+15 ⚡'}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? '✓ +15 ⚡' : '+15 ⚡'}</span>
+                            ${done ? `<button type="button" onclick="cancelDailyActivity('challenge')" class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-lg">↺ إلغاء</button>` : ''}
+                        </div>
                     </div>
                     <div class="bg-emerald-50/60 border border-emerald-200/80 p-4 rounded-2xl space-y-1.5">
                         <h3 class="font-black text-sm lg:text-base text-emerald-950">${escapeHtml(challenge.title)}</h3>
@@ -10897,9 +11030,12 @@
                         <span>سلسلة التزامك الحالية:</span>
                         <b class="text-orange-600">🔥 ${myStats.streak} يوم متتالي</b>
                     </div>
-                    <button type="button" onclick="completeDailyChallenge()" ${done ? 'disabled' : ''} class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-600 text-white shadow cursor-default' : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow'}">
-                        ${done ? '✓ بطل! أتممت تحدي اليوم (+15 ⚡)' : '🎯 أتممت التحدي اليوم! (+15 ⚡)'}
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="completeDailyChallenge()" ${done ? 'disabled' : ''} class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${done ? 'bg-emerald-600 text-white shadow cursor-default' : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow'}">
+                            ${done ? '✓ بطل! أتممت تحدي اليوم (+15 ⚡)' : '🎯 أتممت التحدي اليوم! (+15 ⚡)'}
+                        </button>
+                        <button type="button" onclick="shareDailyChallengeToProfile()" class="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-2.5 rounded-xl text-xs font-extrabold shrink-0" title="مشاركة تحدي اليوم على بروفايلك">📤 شارك</button>
+                    </div>
                 `;
             }
 
@@ -10911,7 +11047,10 @@
                 ridBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🧩 فزورة اليوم (${escapeHtml(riddle.cat)})</span>
-                        <span class="text-[11px] font-black ${answered ? 'text-emerald-700' : 'text-amber-700'}">${answered ? (ansRec.correct ? '✓ +15 ⚡' : '✓ +5 ⚡') : '+15 ⚡'}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-black ${answered ? 'text-emerald-700' : 'text-amber-700'}">${answered ? (ansRec.correct ? '✓ +15 ⚡' : '✓ +5 ⚡') : '+15 ⚡'}</span>
+                            ${answered ? `<button type="button" onclick="cancelDailyActivity('riddle')" class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-lg">↺ إلغاء</button>` : ''}
+                        </div>
                     </div>
                     <p class="font-extrabold text-sm text-blue-950 leading-relaxed">${escapeHtml(riddle.q)}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -10973,7 +11112,10 @@
                 gameBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="bg-purple-100 text-purple-900 border border-purple-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎮 لعبة اليوم: ${escapeHtml(game.title)}</span>
-                        <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? (gRec.correct ? '✓ +20 ⚡' : '✓ +5 ⚡') : '+20 ⚡'}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-black ${done ? 'text-emerald-700' : 'text-amber-700'}">${done ? (gRec.correct ? '✓ +20 ⚡' : '✓ +5 ⚡') : '+20 ⚡'}</span>
+                            ${done ? `<button type="button" onclick="cancelDailyActivity('game')" class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-lg">↺ إلغاء</button>` : ''}
+                        </div>
                     </div>
                     <p class="font-extrabold text-sm text-blue-950 leading-relaxed">${escapeHtml(game.prompt)}</p>
                     ${bodyHtml}
@@ -10991,7 +11133,10 @@
                 pollBox.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📊 تصويت وسؤال الأسرة اليوم${poll.isCustom ? ' (مخصص)' : ''}</span>
-                        <span class="text-[11px] font-black ${voted ? 'text-emerald-700' : 'text-amber-700'}">${voted ? `✓ تم التصويت (+10 ⚡) • ${totalVotes} صوت` : `+10 ⚡ • ${totalVotes} صوت حتى الآن`}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-black ${voted ? 'text-emerald-700' : 'text-amber-700'}">${voted ? `✓ تم التصويت (+10 ⚡) • ${totalVotes} صوت` : `+10 ⚡ • ${totalVotes} صوت حتى الآن`}</span>
+                            ${voted ? `<button type="button" onclick="cancelDailyActivity('poll')" class="text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-lg">↺ إلغاء</button>` : ''}
+                        </div>
                     </div>
                     <h3 class="font-black text-sm lg:text-base text-blue-950">${escapeHtml(poll.q)}</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -11139,6 +11284,342 @@
             `).join('');
         }
 
+        // ================= USER PROFILES & SHARED FEED (بروفايلات المخدومين والخدام) =================
+        let selectedProfileUserId = '';
+
+        function ensureUserProfilesShape() {
+            if (!state.userProfiles || typeof state.userProfiles !== 'object' || Array.isArray(state.userProfiles)) {
+                state.userProfiles = {};
+            }
+            return state.userProfiles;
+        }
+
+        function getProfileKey(uid) {
+            return 'u_' + String(uid || '').replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        function getRoleArabicLabel(role) {
+            if (role === 'leader') return 'أمين الخدمة';
+            if (role === 'servant') return 'خادم الأسرة';
+            return 'مخدوم';
+        }
+
+        function openUserProfile(userId) {
+            if (userId) {
+                selectedProfileUserId = String(userId);
+            } else if (currentUser) {
+                selectedProfileUserId = String(currentUser.id);
+            }
+            switchTab('profile', document.getElementById('navBtnProfile'));
+            renderUserProfile();
+        }
+
+        function pushPostToMyProfile(postData, toastTitle, toastMsg) {
+            if (!currentUser) {
+                showToast('⚠️ تنبيه', 'سجّل دخولك أولاً للمشاركة على بروفايلك.');
+                return false;
+            }
+            const profiles = ensureUserProfilesShape();
+            const pKey = getProfileKey(currentUser.id);
+            if (!profiles[pKey] || typeof profiles[pKey] !== 'object') {
+                profiles[pKey] = { bio: '', posts: {} };
+            }
+            if (!profiles[pKey].posts || typeof profiles[pKey].posts !== 'object') {
+                profiles[pKey].posts = {};
+            }
+            const postId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const post = {
+                id: postId,
+                type: String(postData.type || 'custom'),
+                tag: String(postData.tag || 'منشور شخصي ✨'),
+                title: String(postData.title || ''),
+                body: String(postData.body || ''),
+                image: String(postData.image || ''),
+                refId: String(postData.refId || ''),
+                ownerId: String(currentUser.id),
+                ownerName: String(currentUser.name || ''),
+                sharedAt: new Date().toISOString(),
+                timeLabel: new Date().toLocaleString('ar-EG', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                likes: {}
+            };
+            profiles[pKey].posts[postId] = post;
+            saveStateToLocalCache(state);
+            renderUserProfile();
+
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}`).set(JSON.parse(JSON.stringify(post)))
+                    .catch(err => console.warn('Profile post cloud sync deferred:', err));
+            }
+            showToast(toastTitle || '📤 تمت المشاركة على بروفايلك!', toastMsg || 'أصبح ظاهراً الآن على صفحتك الشخصية للأسرة.');
+            return true;
+        }
+
+        function shareAnnouncementToProfile(annId) {
+            if (!currentUser) return;
+            const ann = ensureArray(state.announcements).find(a => String(a.id) === String(annId));
+            if (!ann) return;
+            const profiles = ensureUserProfilesShape();
+            const pKey = getProfileKey(currentUser.id);
+            const existingPosts = Object.values((profiles[pKey] && profiles[pKey].posts) || {});
+            if (existingPosts.some(p => p && p.type === 'announcement' && String(p.refId) === String(ann.id))) {
+                showToast('ℹ️ موجود بالفعل', 'هذا الإعلان مُشارك بالفعل على بروفايلك.');
+                return;
+            }
+            const firstImg = ann.image || (Array.isArray(ann.images) && ann.images[0]) || '';
+            pushPostToMyProfile({
+                type: 'announcement',
+                tag: `📢 إعلان مُشارك • ${ann.tag || 'تنبيه'}`,
+                title: ann.title || 'إعلان من الأسرة',
+                body: ann.body || '',
+                image: (typeof firstImg === 'string' && firstImg.length < 180000) ? firstImg : '',
+                refId: String(ann.id)
+            }, '📢 تم شير الإعلان على بروفايلك!', 'يمكن للخدام والمخدومين رؤيته الآن على صفحتك.');
+        }
+
+        function shareDailyVerseToProfile() {
+            if (!currentUser) return;
+            const dk = getDailyDateKey();
+            const { verse } = getDailyContentForDate(dk);
+            pushPostToMyProfile({
+                type: 'daily_verse',
+                tag: '📖 آية اليوم',
+                title: verse.ref,
+                body: `${verse.verse}\n\n💡 ${verse.reflection}`,
+                refId: 'verse_' + dk
+            }, '📖 تمت مشاركة آية اليوم!', 'ظهرت الآية الآن على بروفايلك الخاص.');
+        }
+
+        function shareDailyChallengeToProfile() {
+            if (!currentUser) return;
+            const dk = getDailyDateKey();
+            const { challenge } = getDailyContentForDate(dk);
+            pushPostToMyProfile({
+                type: 'daily_challenge',
+                tag: `🎯 تحدي اليوم (${challenge.cat})`,
+                title: challenge.title,
+                body: challenge.desc,
+                refId: 'challenge_' + dk
+            }, '🎯 تمت مشاركة تحدي اليوم!', 'شجّع أصحابك يشاركوا في التحدي من بروفايلك.');
+        }
+
+        function addCustomProfilePost() {
+            if (!currentUser) return;
+            const tag = document.getElementById('profilePostTag')?.value || 'منشور شخصي ✨';
+            const title = (document.getElementById('profilePostTitle')?.value || '').trim();
+            const body = (document.getElementById('profilePostBody')?.value || '').trim();
+            if (!body && !title) {
+                showToast('⚠️ اكتب محتوى أولاً', 'اكتب فكرة أو آية أو منشور قبل الضغط على نشر.');
+                return;
+            }
+            const ok = pushPostToMyProfile({ type: 'custom', tag, title, body }, '✨ تم النشر على بروفايلك!', 'أصبح منشورك ظاهراً للأسرة.');
+            if (ok) {
+                const tEl = document.getElementById('profilePostTitle');
+                const bEl = document.getElementById('profilePostBody');
+                if (tEl) tEl.value = '';
+                if (bEl) bEl.value = '';
+            }
+        }
+
+        function deleteProfilePost(postId) {
+            if (!currentUser) return;
+            const pKey = getProfileKey(currentUser.id);
+            const profiles = ensureUserProfilesShape();
+            if (!profiles[pKey] || !profiles[pKey].posts || !profiles[pKey].posts[postId]) return;
+            if (!confirm('حذف هذا المنشور من بروفايلك؟')) return;
+            delete profiles[pKey].posts[postId];
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}`).remove()
+                    .catch(err => console.warn('Delete profile post sync deferred:', err));
+            }
+            showToast('🗑️ تم الحذف', 'تم حذف المنشور من بروفايلك.');
+        }
+
+        function toggleProfilePostLike(ownerId, postId) {
+            if (!currentUser) return;
+            const pKey = getProfileKey(ownerId);
+            const likerKey = getProfileKey(currentUser.id);
+            const profiles = ensureUserProfilesShape();
+            const post = profiles[pKey] && profiles[pKey].posts && profiles[pKey].posts[postId];
+            if (!post) return;
+            if (!post.likes || typeof post.likes !== 'object') post.likes = {};
+            const nextVal = post.likes[likerKey] ? null : true;
+            if (nextVal) post.likes[likerKey] = true; else delete post.likes[likerKey];
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/likes/${likerKey}`).set(nextVal)
+                    .catch(err => console.warn('Like sync deferred:', err));
+            }
+        }
+
+        function saveProfileBio() {
+            if (!currentUser) return;
+            const input = document.getElementById('profileBioInput');
+            const bio = (input ? input.value : '').trim().slice(0, 160);
+            const profiles = ensureUserProfilesShape();
+            const pKey = getProfileKey(currentUser.id);
+            if (!profiles[pKey] || typeof profiles[pKey] !== 'object') profiles[pKey] = { bio: '', posts: {} };
+            profiles[pKey].bio = bio;
+            profiles[pKey].updatedAt = new Date().toISOString();
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/bio`).set(bio)
+                    .catch(err => console.warn('Bio sync deferred:', err));
+            }
+            showToast('✅ تم تحديث النبذة', 'تم حفظ نبذة بروفايلك بنجاح.');
+        }
+
+        function jumpToSharedAnnouncement(annId) {
+            switchTab('home', document.querySelector('.nav-btn'));
+            setTimeout(() => {
+                const el = document.getElementById('announcement-' + annId);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('ring-2', 'ring-amber-400');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400'), 2200);
+                }
+            }, 150);
+        }
+
+        function renderProfileDirectory() {
+            const strip = document.getElementById('profileDirectoryStrip');
+            if (!strip) return;
+            const q = (document.getElementById('profileDirectorySearch')?.value || '').trim().toLowerCase();
+            const users = ensureArray(state.users).filter(u => u && u.id && u.name);
+            const activeId = selectedProfileUserId || (currentUser ? String(currentUser.id) : '');
+            const profiles = ensureUserProfilesShape();
+            const filtered = users
+                .filter(u => !q || String(u.name).toLowerCase().includes(q) || String(u.grade || '').toLowerCase().includes(q))
+                .sort((a, b) => {
+                    const aMine = currentUser && String(a.id) === String(currentUser.id) ? 1 : 0;
+                    const bMine = currentUser && String(b.id) === String(currentUser.id) ? 1 : 0;
+                    if (aMine !== bMine) return bMine - aMine;
+                    const aCnt = Object.keys((profiles[getProfileKey(a.id)] && profiles[getProfileKey(a.id)].posts) || {}).length;
+                    const bCnt = Object.keys((profiles[getProfileKey(b.id)] && profiles[getProfileKey(b.id)].posts) || {}).length;
+                    return bCnt - aCnt;
+                })
+                .slice(0, 30);
+
+            strip.innerHTML = filtered.map(u => {
+                const isSelected = String(u.id) === String(activeId);
+                const pCnt = Object.keys((profiles[getProfileKey(u.id)] && profiles[getProfileKey(u.id)].posts) || {}).length;
+                return `
+                    <button type="button" onclick="openUserProfile('${escapeHtml(String(u.id))}')" class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? 'bg-blue-950 text-amber-300 border-amber-400 shadow' : 'bg-slate-50 text-blue-950 border-slate-200 hover:border-amber-300'}">
+                        ${renderUserAvatar(u, 'w-6 h-6', 'text-[10px]', Boolean(u.avatar))}
+                        <span>${escapeHtml(u.name)}</span>
+                        ${pCnt > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-amber-400/25 text-amber-200' : 'bg-amber-100 text-amber-900'}">${pCnt}</span>` : ''}
+                    </button>
+                `;
+            }).join('') || `<span class="text-xs text-slate-400">لا توجد نتائج مطابقة.</span>`;
+        }
+
+        function renderUserProfile() {
+            renderProfileDirectory();
+            const headerEl = document.getElementById('profileHeaderCard');
+            const composerEl = document.getElementById('profileComposerBox');
+            const listEl = document.getElementById('profilePostsList');
+            const countBadge = document.getElementById('profileFeedCountBadge');
+            const headingEl = document.getElementById('profileFeedHeading');
+            if (!headerEl || !listEl) return;
+
+            const targetId = selectedProfileUserId || (currentUser ? String(currentUser.id) : '');
+            const targetUser = ensureArray(state.users).find(u => String(u.id) === String(targetId)) || currentUser;
+            if (!targetUser) {
+                headerEl.innerHTML = `<p class="text-xs text-blue-100">سجّل دخولك لعرض بروفايلك.</p>`;
+                listEl.innerHTML = '';
+                return;
+            }
+
+            const isOwn = Boolean(currentUser && String(currentUser.id) === String(targetUser.id));
+            const profiles = ensureUserProfilesShape();
+            const pKey = getProfileKey(targetUser.id);
+            const profNode = profiles[pKey] || {};
+            const posts = Object.values(profNode.posts || {})
+                .filter(p => p && p.id)
+                .sort((a, b) => String(b.sharedAt || '').localeCompare(String(a.sharedAt || '')));
+            const da = ensureDailyStateShape();
+            const dStats = computeDailyUserStats(da.users[getDailyUserKey(targetUser.id)], getDailyDateKey());
+            const roleLabel = getRoleArabicLabel(targetUser.role);
+            const subLabel = targetUser.role === 'youth'
+                ? formatStageAsClass(targetUser.grade)
+                : (targetUser.stage || 'أسرة البطاركة');
+
+            headerEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        ${renderUserAvatar(targetUser, 'w-16 h-16', 'text-xl', Boolean(targetUser.avatar))}
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="font-black text-base lg:text-xl text-white truncate">${escapeHtml(targetUser.name)}</h2>
+                                <span class="bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(roleLabel)}</span>
+                            </div>
+                            <p class="text-xs text-blue-100">${escapeHtml(subLabel)}</p>
+                            ${profNode.bio ? `<p class="text-xs text-amber-100/95 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-1.5 inline-block mt-1">${escapeHtml(profNode.bio)}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center w-full sm:w-auto">
+                        <div class="bg-white/10 border border-white/15 rounded-2xl px-3 py-2">
+                            <span class="text-[10px] text-blue-100 block">المنشورات</span>
+                            <b class="text-sm font-black text-white">📌 ${posts.length}</b>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-2xl px-3 py-2">
+                            <span class="text-[10px] text-blue-100 block">التفاعل</span>
+                            <b class="text-sm font-black text-amber-300">⚡ ${dStats.totalPoints}</b>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-2xl px-3 py-2">
+                            <span class="text-[10px] text-blue-100 block">الالتزام</span>
+                            <b class="text-sm font-black text-emerald-300">🔥 ${dStats.streak}</b>
+                        </div>
+                    </div>
+                </div>
+                ${isOwn ? `
+                <div class="pt-3 border-t border-white/15 flex flex-wrap gap-2 items-center">
+                    <input id="profileBioInput" type="text" maxlength="160" value="${escapeHtml(profNode.bio || '').replace(/"/g, '&quot;')}" placeholder="اكتب نبذة قصيرة أو آية مفضلة تظهر في بروفايلك..." class="flex-1 min-w-[200px] text-xs p-2.5 rounded-xl bg-slate-950/60 text-white border border-amber-300/35 placeholder:text-blue-200/60">
+                    <button type="button" onclick="saveProfileBio()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow shrink-0">حفظ النبذة</button>
+                </div>` : ''}
+            `;
+
+            if (composerEl) composerEl.classList.toggle('hidden', !isOwn);
+            if (headingEl) headingEl.innerHTML = `<i class="fa-solid fa-stream text-amber-600 ml-1"></i> ${isOwn ? 'منشوراتك ومشاركاتك على بروفايلك' : 'منشورات ومشاركات ' + escapeHtml(targetUser.name)}`;
+            if (countBadge) countBadge.textContent = `${posts.length} منشور`;
+
+            if (posts.length === 0) {
+                listEl.innerHTML = `<div class="patriarch-card md:col-span-2 p-6 rounded-3xl text-center text-xs text-slate-400">${isOwn ? 'لم تشارك أي شيء على بروفايلك بعد — اكتب أول منشور أو اضغط «📤 مشاركة على بروفايلي» على أي إعلان أو آية يومية!' : 'لا توجد منشورات مشاركة على هذا البروفايل بعد.'}</div>`;
+                return;
+            }
+
+            const myLikerKey = currentUser ? getProfileKey(currentUser.id) : '';
+            listEl.innerHTML = posts.map(p => {
+                const likesObj = (p.likes && typeof p.likes === 'object') ? p.likes : {};
+                const likeCount = Object.keys(likesObj).length;
+                const likedByMe = Boolean(myLikerKey && likesObj[myLikerKey]);
+                return `
+                <div class="patriarch-card p-5 rounded-3xl space-y-2.5 flex flex-col justify-between border border-slate-200">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(p.tag || 'مشاركة')}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(p.timeLabel || '')}</span>
+                        </div>
+                        ${p.title ? `<h4 class="font-extrabold text-sm text-blue-950">${escapeHtml(p.title)}</h4>` : ''}
+                        ${p.body ? `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(p.body)}</p>` : ''}
+                        ${p.image ? `<img src="${escapeHtml(p.image)}" alt="صورة مشاركة" class="w-full rounded-2xl border border-amber-100 max-h-64 object-contain bg-slate-50">` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleProfilePostLike('${escapeHtml(String(targetUser.id))}','${escapeHtml(String(p.id))}')" class="text-xs font-extrabold px-3 py-1 rounded-xl border transition ${likedByMe ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                ${likedByMe ? '❤️' : '🤍'} ${likeCount}
+                            </button>
+                            ${p.type === 'announcement' && p.refId ? `<button type="button" onclick="jumpToSharedAnnouncement('${escapeHtml(String(p.refId))}')" class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-xl">🔗 عرض الإعلان الأصلي</button>` : ''}
+                        </div>
+                        ${isOwn ? `<button type="button" onclick="deleteProfilePost('${escapeHtml(String(p.id))}')" class="text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-xl">🗑 حذف</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
         function renderAll() {
             applyChurchSettings();
             updateHeaderUserIdentity();
@@ -11147,6 +11628,7 @@
             checkBirthdays();
             renderAnnouncements();
             renderDailyActivities();
+            renderUserProfile();
             renderSegments();
             renderHymns();
             renderQuiz();
