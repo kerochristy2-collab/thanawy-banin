@@ -1006,9 +1006,18 @@
                         </p>
                     </div>
 
-                    <!-- حالة السحابة أسفل اللوحة بشكل هادئ ومنظم -->
-                    <div class="relative z-10 text-center pt-2 lg:pt-4 lg:border-t lg:border-white/10">
+                    <!-- حالة السحابة وتبديل/تسجيل الكنيسة -->
+                    <div class="relative z-10 text-center pt-2 lg:pt-4 lg:border-t lg:border-white/10 space-y-2">
                         <p id="cloudStatusBadge" class="text-[11px] bg-slate-950/60 backdrop-blur-md border border-amber-300/25 inline-block px-3.5 py-1.5 rounded-full text-amber-100">⏳ جاري الاتصال بالسحابة...</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <span id="authActiveChurchCodeBadge" class="text-[10px] font-extrabold bg-white/10 border border-white/20 text-amber-200 px-3 py-1 rounded-full">⛪ كود الكنيسة: PATRIARCHS-2026</span>
+                            <button type="button" onclick="openChurchPlatformModal('join')" class="text-[11px] font-extrabold bg-amber-400 hover:bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-full shadow transition">
+                                ⛪ تبديل الكنيسة / سجّل كنيستك
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-blue-200/75">
+                            <a href="./privacy-policy.html" target="_blank" class="underline hover:text-amber-200">سياسة الخصوصية (Privacy Policy)</a>
+                        </p>
                     </div>
                 </section>
 
@@ -1347,6 +1356,14 @@
                                 <i class="fa-solid fa-moon theme-icon text-sm"></i>
                                 <span class="hidden sm:inline theme-label">الوضع الليلي</span>
                             </button>
+                            <button id="superAdminOpenBtn" type="button" onclick="openSuperAdminModal()" title="لوحة إدارة المنصة العليا (Super Admin)" class="hidden bg-amber-400 hover:bg-amber-500 text-slate-950 p-2 lg:px-3 rounded-xl transition flex items-center gap-1.5 text-xs font-black shadow">
+                                <i class="fa-solid fa-crown text-sm"></i>
+                                <span class="hidden md:inline">إدارة المنصة</span>
+                            </button>
+                            <button type="button" onclick="openChurchPlatformModal('join')" title="كود الكنيسة / تبديل أو تسجيل كنيسة" class="bg-white/15 hover:bg-amber-400/30 border border-amber-300/35 text-amber-100 p-2 lg:px-3 rounded-xl transition flex items-center gap-1.5 text-xs font-bold">
+                                <i class="fa-solid fa-church text-sm"></i>
+                                <span class="hidden lg:inline">الكنائس</span>
+                            </button>
                             <button onclick="openSettingsModal()" title="إعدادات الخدمة وتصميم الخلفية والأيقونة" class="staff-only hidden bg-white/15 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 p-2 lg:px-3 rounded-xl transition flex items-center gap-1.5 text-xs font-bold">
                                 <i class="fa-solid fa-gear text-sm"></i>
                                 <span class="hidden md:inline">الإعدادات</span>
@@ -1366,8 +1383,109 @@
                     </div>
                 </header>
 
+                <!-- نافذة منصة الكنائس: الدخول بكود كنيسة أو تسجيل كنيسة جديدة (Multi-Tenant Onboarding) -->
+                <div id="churchPlatformModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-amber-300/60 my-auto max-h-[90vh] overflow-y-auto">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="font-black text-base text-blue-950"><i class="fa-solid fa-church text-amber-600 ml-1"></i> منصة خدمات الكنائس (Multi-Tenant)</h3>
+                                <p class="text-[11px] text-slate-500">كل كنيسة لها بياناتها وشعارها وكود الانضمام المعزول الخاص بها</p>
+                            </div>
+                            <button type="button" onclick="closeChurchPlatformModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 font-black">✕</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="churchTabBtnJoin" type="button" onclick="switchChurchPlatformTab('join')" class="coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow">🔑 الدخول بكود كنيسة</button>
+                            <button id="churchTabBtnRegister" type="button" onclick="switchChurchPlatformTab('register')" class="bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold py-2.5 rounded-xl">➕ سجّل كنيستك الجديدة</button>
+                        </div>
+
+                        <!-- تبويب الدخول بكود الكنيسة -->
+                        <div id="churchPanelJoin" class="space-y-3">
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-1">
+                                <p class="text-xs font-extrabold text-blue-950">الكنيسة الحالية: <span id="modalCurrentChurchName" class="text-amber-800">أسرة البطاركة</span></p>
+                                <p class="text-[11px] text-slate-600">كود الانضمام: <code id="modalCurrentChurchCode" class="bg-white border border-amber-300 px-2 py-0.5 rounded font-black text-blue-950">PATRIARCHS-2026</code></p>
+                            </div>
+                            <div class="flex gap-2">
+                                <input id="joinChurchCodeInput" type="text" placeholder="أدخل كود الكنيسة (مثلاً: PATRIARCHS-2026 أو MARGIRGIS-2026)" class="app-input flex-1 text-xs p-2.5 rounded-xl uppercase font-bold">
+                                <button type="button" onclick="joinChurchByCode()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow shrink-0">دخول</button>
+                            </div>
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-extrabold text-slate-600">الكنائس والخدمات المفعّلة على المنصة:</p>
+                                <div id="activeChurchesDirectoryList" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+                            </div>
+                        </div>
+
+                        <!-- تبويب تسجيل كنيسة / خدمة جديدة -->
+                        <div id="churchPanelRegister" class="hidden space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input id="regChurchName" type="text" placeholder="اسم الكنيسة (مثلاً: كنيسة الشهيد مارجرجس)" class="app-input text-xs p-2.5 rounded-xl">
+                                <input id="regChurchDiocese" type="text" placeholder="الإيبارشية / المدينة" class="app-input text-xs p-2.5 rounded-xl">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input id="regChurchServiceName" type="text" placeholder="اسم الخدمة / الأسرة (مثلاً: خدمة ثانوي بنين)" class="app-input text-xs p-2.5 rounded-xl">
+                                <select id="regChurchCategory" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                    <option value="ثانوي">خدمة ثانوي</option>
+                                    <option value="إعدادي">خدمة إعدادي</option>
+                                    <option value="جامعة">خدمة جامعة</option>
+                                    <option value="شباب">اجتماع شباب</option>
+                                    <option value="ابتدائي">خدمة ابتدائي</option>
+                                    <option value="عامة">خدمة عامة</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input id="regChurchLeaderName" type="text" placeholder="اسم أمين الخدمة (أدمن الكنيسة)" class="app-input text-xs p-2.5 rounded-xl">
+                                <input id="regChurchLeaderPhone" type="tel" placeholder="رقم موبايل أمين الخدمة" class="app-input phone-input text-xs p-2.5 rounded-xl">
+                            </div>
+                            <input id="regChurchLeaderPass" type="password" placeholder="كلمة سر حساب أمين الخدمة (6 أحرف فأكثر)" class="app-input w-full text-xs p-2.5 rounded-xl">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-blue-950 border border-amber-300 text-xs font-extrabold px-3 py-2 rounded-xl inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-image text-amber-600"></i> رفع لوجو الكنيسة (اختياري)
+                                    <input id="regChurchLogoInput" type="file" accept="image/*" class="hidden" onchange="previewRegChurchLogo(this)">
+                                </label>
+                                <span id="regChurchLogoStatus" class="text-[10px] text-slate-500">يتم ضغط اللوجو تلقائياً ومجاناً</span>
+                            </div>
+                            <button type="button" onclick="registerNewChurchOnPlatform()" class="w-full coptic-gradient text-white text-xs font-black py-3 rounded-xl shadow">⛪ تسجيل الكنيسة وتوليد كود الانضمام + QR</button>
+                            <div id="regChurchResultBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3 space-y-2 text-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- لوحة تحكم إدارة المنصة العليا (Super Admin - لإدارتك فقط) -->
+                <div id="superAdminModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-4 shadow-2xl border-2 border-amber-400 my-auto max-h-[90vh] overflow-y-auto">
+                        <div class="flex items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                            <div>
+                                <h3 class="font-black text-base text-blue-950">👑 لوحة تحكم المنصة العليا (Super Admin)</h3>
+                                <p class="text-[11px] text-slate-500">قبول وتفعيل الكنائس الجديدة، متابعة الإحصائيات العامة، وإرسال تحديثات لكل الكنائس</p>
+                            </div>
+                            <button type="button" onclick="closeSuperAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 font-black">✕</button>
+                        </div>
+
+                        <div id="superAdminStatsGrid" class="grid grid-cols-3 gap-2.5 text-center"></div>
+
+                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-2">
+                            <h4 class="text-xs font-extrabold text-indigo-950">📢 إرسال إشعار / تحديث عام لكل الكنائس على المنصة</h4>
+                            <div class="flex flex-wrap gap-2">
+                                <input id="platformBroadcastInput" type="text" maxlength="250" placeholder="اكتب رسالة أو تحديث يظهر في أعلى التطبيق لكل الكنائس..." class="app-input flex-1 min-w-[200px] text-xs p-2.5 rounded-xl">
+                                <button type="button" onclick="sendPlatformBroadcast()" class="bg-indigo-900 hover:bg-indigo-950 text-amber-300 text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">إرسال للجميع</button>
+                                <button type="button" onclick="clearPlatformBroadcast()" class="bg-slate-200 hover:bg-red-100 text-slate-700 hover:text-red-700 text-xs font-bold px-3 py-2.5 rounded-xl shrink-0">إخفاء</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold text-blue-950">⛪ الكنائس والخدمات المسجلة على المنصة</h4>
+                            <div id="superAdminChurchesList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ================= MAIN CONTENT AREA ================= -->
                 <main class="relative z-10 flex-1 p-4 pb-24 lg:px-0 lg:pt-5 lg:pb-8 space-y-5">
+                    <!-- شريط الإشعار العام من إدارة المنصة -->
+                    <div id="platformBroadcastBanner" class="hidden bg-gradient-to-l from-indigo-900 to-blue-950 text-white px-4 py-3 rounded-2xl border border-amber-300/40 shadow flex items-center justify-between gap-2 text-xs">
+                        <span id="platformBroadcastText" class="font-bold"></span>
+                        <button type="button" onclick="document.getElementById('platformBroadcastBanner').classList.add('hidden')" class="text-amber-300 font-black px-1.5">✕</button>
+                    </div>
 
                     <!-- TAB 1: ANNOUNCEMENTS & BIRTHDAYS -->
                     <section id="tab-home" class="tab-content space-y-4">
@@ -3449,6 +3567,389 @@
         const SESSION_UID_KEY = 'thanawy_patriarchs_session_uid';
         const SESSION_TAB_KEY = 'thanawy_patriarchs_active_tab';
         const SESSION_CHAT_THREAD_KEY = 'thanawy_patriarchs_chat_thread';
+
+        // ================= MULTI-TENANT CHURCH PLATFORM & SUPER ADMIN =================
+        const ACTIVE_CHURCH_STORAGE_KEY = 'thanawy_platform_active_church_v1';
+        const DEFAULT_CHURCH_ID = 'patriarchs_default';
+        const DEFAULT_CHURCH_RECORD = {
+            id: DEFAULT_CHURCH_ID,
+            code: 'PATRIARCHS-2026',
+            name: 'كنيسة السيدة العذراء مريم بمدينة النور',
+            diocese: 'مدينة النور',
+            serviceName: 'خدمة ثانوي بنين (أسرة البطاركة)',
+            category: 'ثانوي',
+            status: 'active',
+            leaderName: 'kerollous fawzy',
+            dbRoot: 'thanawyPatriarchsMasterV10'
+        };
+
+        let platformChurchesRegistry = { [DEFAULT_CHURCH_ID]: { ...DEFAULT_CHURCH_RECORD } };
+        let platformBroadcastMessage = '';
+        let tempRegChurchLogoBase64 = '';
+        let activeChurchId = DEFAULT_CHURCH_ID;
+        let activeChurchCode = DEFAULT_CHURCH_RECORD.code;
+
+        (function initActiveChurchFromStorageOrUrl() {
+            try {
+                const saved = localStorage.getItem(ACTIVE_CHURCH_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.id) {
+                        activeChurchId = String(parsed.id);
+                        activeChurchCode = String(parsed.code || DEFAULT_CHURCH_RECORD.code);
+                    }
+                }
+            } catch (e) {}
+        })();
+
+        function getActiveChurchDbRoot() {
+            if (!activeChurchId || activeChurchId === DEFAULT_CHURCH_ID) return 'thanawyPatriarchsMasterV10';
+            const cleanId = String(activeChurchId).replace(/[^a-zA-Z0-9_-]/g, '_');
+            return 'churches/' + cleanId;
+        }
+
+        function getActiveChurchRecord() {
+            return platformChurchesRegistry[activeChurchId] || { ...DEFAULT_CHURCH_RECORD, id: activeChurchId, code: activeChurchCode };
+        }
+
+        function isSuperAdminUser(user) {
+            if (!user) return false;
+            return typeof isAdminNamedUser === 'function' ? isAdminNamedUser(user) : false;
+        }
+
+        function updateSuperAdminButtonVisibility() {
+            const btn = document.getElementById('superAdminOpenBtn');
+            if (btn) btn.classList.toggle('hidden', !isSuperAdminUser(currentUser));
+            const authBadge = document.getElementById('authActiveChurchCodeBadge');
+            const rec = getActiveChurchRecord();
+            if (authBadge) authBadge.textContent = `⛪ كود الكنيسة: ${rec.code || activeChurchCode}`;
+        }
+
+        function initMultiTenantPlatformListeners() {
+            if (!db) return;
+            try {
+                db.ref('churchesRegistry').on('value', (snap) => {
+                    const raw = snap.val();
+                    const merged = { [DEFAULT_CHURCH_ID]: { ...DEFAULT_CHURCH_RECORD } };
+                    if (raw && typeof raw === 'object') {
+                        Object.entries(raw).forEach(([cid, rec]) => {
+                            if (rec && typeof rec === 'object') merged[cid] = { ...rec, id: cid };
+                        });
+                    }
+                    platformChurchesRegistry = merged;
+                    // دعم رابط الانضمام المباشر ?church=CODE
+                    try {
+                        const urlCode = (new URLSearchParams(window.location.search).get('church') || '').trim().toUpperCase();
+                        if (urlCode && urlCode !== String(activeChurchCode || '').toUpperCase()) {
+                            const found = Object.values(platformChurchesRegistry).find(c => String(c.code || '').toUpperCase() === urlCode && c.status === 'active');
+                            if (found) {
+                                switchActiveChurchContext(found, true);
+                                return;
+                            }
+                        }
+                    } catch (e) {}
+                    updateSuperAdminButtonVisibility();
+                    renderActiveChurchesDirectory();
+                    renderSuperAdminModalContent();
+                });
+
+                db.ref('platformBroadcast').on('value', (snap) => {
+                    const val = snap.val();
+                    platformBroadcastMessage = (val && val.text) ? String(val.text) : '';
+                    renderPlatformBroadcastBanner();
+                });
+            } catch (e) { console.warn('Platform registry listener:', e); }
+        }
+
+        function renderPlatformBroadcastBanner() {
+            const banner = document.getElementById('platformBroadcastBanner');
+            const txt = document.getElementById('platformBroadcastText');
+            if (!banner || !txt) return;
+            if (platformBroadcastMessage) {
+                txt.textContent = '📢 إشعار من إدارة المنصة: ' + platformBroadcastMessage;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function openChurchPlatformModal(tab) {
+            const modal = document.getElementById('churchPlatformModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            const rec = getActiveChurchRecord();
+            const nEl = document.getElementById('modalCurrentChurchName');
+            const cEl = document.getElementById('modalCurrentChurchCode');
+            if (nEl) nEl.textContent = rec.serviceName || rec.name || 'أسرة البطاركة';
+            if (cEl) cEl.textContent = rec.code || activeChurchCode;
+            switchChurchPlatformTab(tab || 'join');
+            renderActiveChurchesDirectory();
+        }
+
+        function closeChurchPlatformModal() {
+            const modal = document.getElementById('churchPlatformModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function switchChurchPlatformTab(tab) {
+            const isJoin = tab !== 'register';
+            const pJoin = document.getElementById('churchPanelJoin');
+            const pReg = document.getElementById('churchPanelRegister');
+            const bJoin = document.getElementById('churchTabBtnJoin');
+            const bReg = document.getElementById('churchTabBtnRegister');
+            if (pJoin) pJoin.classList.toggle('hidden', !isJoin);
+            if (pReg) pReg.classList.toggle('hidden', isJoin);
+            if (bJoin) bJoin.className = isJoin ? 'coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow' : 'bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold py-2.5 rounded-xl';
+            if (bReg) bReg.className = !isJoin ? 'coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow' : 'bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold py-2.5 rounded-xl';
+        }
+
+        function switchActiveChurchContext(churchRec, skipConfirm) {
+            if (!churchRec || !churchRec.id) return;
+            if (!skipConfirm && String(churchRec.id) !== String(activeChurchId)) {
+                if (!confirm(`الانتقال إلى «${churchRec.serviceName || churchRec.name}» (${churchRec.code})؟`)) return;
+            }
+            activeChurchId = String(churchRec.id);
+            activeChurchCode = String(churchRec.code || '');
+            try {
+                localStorage.setItem(ACTIVE_CHURCH_STORAGE_KEY, JSON.stringify({ id: activeChurchId, code: activeChurchCode }));
+                localStorage.removeItem(SESSION_UID_KEY);
+                const url = new URL(window.location.href);
+                url.searchParams.set('church', activeChurchCode);
+                window.location.href = url.toString();
+            } catch (e) {
+                window.location.reload();
+            }
+        }
+
+        function joinChurchByCode() {
+            const inp = document.getElementById('joinChurchCodeInput');
+            const code = (inp ? inp.value : '').trim().toUpperCase();
+            if (!code) {
+                showToast('⚠️ أدخل الكود', 'اكتب كود الكنيسة أولاً (مثلاً PATRIARCHS-2026).');
+                return;
+            }
+            const found = Object.values(platformChurchesRegistry).find(c => String(c.code || '').toUpperCase() === code);
+            if (!found) {
+                showToast('❌ كود غير صحيح', 'لم نجد كنيسة مسجلة بهذا الكود، تأكد من الكود من أمين الخدمة.');
+                return;
+            }
+            if (found.status !== 'active') {
+                showToast('⏳ بانتظار التفعيل', 'هذه الكنيسة مسجلة وبانتظار موافقة وتفعيل إدارة المنصة (Super Admin).');
+                return;
+            }
+            switchActiveChurchContext(found, true);
+        }
+
+        function renderActiveChurchesDirectory() {
+            const box = document.getElementById('activeChurchesDirectoryList');
+            if (!box) return;
+            const list = Object.values(platformChurchesRegistry).filter(c => c && c.status === 'active');
+            box.innerHTML = list.map(c => {
+                const isCurr = String(c.id) === String(activeChurchId);
+                return `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border ${isCurr ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200'} rounded-xl p-2.5 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-blue-950 truncate">⛪ ${escapeHtml(c.serviceName || c.name)}</p>
+                        <p class="text-[10px] text-slate-500 truncate">${escapeHtml(c.name || '')} • ${escapeHtml(c.diocese || '')} • كود: <b>${escapeHtml(c.code || '')}</b></p>
+                    </div>
+                    ${isCurr
+                        ? `<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg shrink-0">✓ الحالية</span>`
+                        : `<button type="button" onclick="switchActiveChurchContext(platformChurchesRegistry['${escapeHtml(c.id)}'])" class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">دخول</button>`}
+                </div>`;
+            }).join('');
+        }
+
+        function previewRegChurchLogo(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 320;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    tempRegChurchLogoBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    const st = document.getElementById('regChurchLogoStatus');
+                    if (st) st.textContent = '✅ تم تجهيز لوجو الكنيسة بنجاح';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function generateChurchJoinCode(churchName) {
+            const year = new Date().getFullYear();
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            const latin = String(churchName || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 6);
+            return `${latin || 'CHURCH'}-${rand}-${year}`;
+        }
+
+        async function registerNewChurchOnPlatform() {
+            const name = (document.getElementById('regChurchName')?.value || '').trim();
+            const diocese = (document.getElementById('regChurchDiocese')?.value || '').trim();
+            const serviceName = (document.getElementById('regChurchServiceName')?.value || '').trim();
+            const category = (document.getElementById('regChurchCategory')?.value || 'ثانوي').trim();
+            const leaderName = (document.getElementById('regChurchLeaderName')?.value || '').trim();
+            const leaderPhone = (document.getElementById('regChurchLeaderPhone')?.value || '').trim();
+            const leaderPass = (document.getElementById('regChurchLeaderPass')?.value || '').trim();
+            if (!name || !serviceName || !leaderName || !leaderPhone || leaderPass.length < 6) {
+                showToast('⚠️ بيانات ناقصة', 'أكمل اسم الكنيسة، اسم الخدمة، بيانات أمين الخدمة، وكلمة سر 6 أحرف فأكثر.');
+                return;
+            }
+            const churchId = 'church_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const code = generateChurchJoinCode(name);
+            const record = {
+                id: churchId,
+                code,
+                name,
+                diocese: diocese || 'مصر',
+                serviceName,
+                category,
+                leaderName,
+                leaderPhone,
+                logo: tempRegChurchLogoBase64 || '',
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            const initialLeaderUser = {
+                id: 'leader_' + Date.now(),
+                name: leaderName,
+                phone: leaderPhone,
+                password: leaderPass,
+                role: 'leader',
+                stage: 'كل المراحل',
+                tayoPoints: 0,
+                createdAt: new Date().toISOString()
+            };
+            const initialChurchState = {
+                churchSettings: {
+                    churchName: name,
+                    serviceName: serviceName,
+                    meetingTime: 'الجمعة من كل أسبوع',
+                    weeklyVerse: '«أَسْتَطِيعُ كُلَّ شَيْءٍ فِي الْمَسِيحِ الَّذِي يُقَوِّينِي» (في 4: 13)',
+                    iconUrl: tempRegChurchLogoBase64 || ''
+                },
+                users: [initialLeaderUser],
+                announcements: [],
+                segments: [],
+                hymns: [],
+                questions: [],
+                chatMessages: []
+            };
+            try {
+                if (db && isCloudConnected) {
+                    await db.ref(`churchesRegistry/${churchId}`).set(record);
+                    await db.ref(`churches/${churchId}`).set(initialChurchState);
+                }
+                platformChurchesRegistry[churchId] = record;
+                const joinUrl = `${window.location.origin}${window.location.pathname}?church=${encodeURIComponent(code)}`;
+                const resBox = document.getElementById('regChurchResultBox');
+                if (resBox) {
+                    resBox.classList.remove('hidden');
+                    resBox.innerHTML = `
+                        <p class="text-xs font-black text-emerald-900">🎉 تم تسجيل «${escapeHtml(serviceName)}» بنجاح!</p>
+                        <p class="text-[11px] text-slate-700">كود الانضمام الخاص بكنيستك: <code class="bg-white border border-emerald-300 px-2 py-0.5 rounded font-black text-blue-950">${escapeHtml(code)}</code></p>
+                        <p class="text-[10px] text-amber-800 font-bold">⏳ طلبك قيد المراجعة من إدارة المنصة (Super Admin) — بمجرد التفعيل سيعمل الكود والرابط فوراً!</p>
+                        <div id="newChurchQrWrap" class="inline-block bg-white p-2 rounded-xl border border-emerald-200"></div>
+                        <div><button type="button" onclick="copyTextWithToast('${escapeHtml(joinUrl)}','تم نسخ رابط انضمام الكنيسة!')" class="bg-blue-950 text-amber-300 text-[11px] font-extrabold px-3 py-1.5 rounded-xl">📋 نسخ رابط الانضمام</button></div>
+                    `;
+                    const qrWrap = document.getElementById('newChurchQrWrap');
+                    if (qrWrap && typeof QRCode !== 'undefined') {
+                        new QRCode(qrWrap, { text: joinUrl, width: 110, height: 110 });
+                    }
+                }
+                tempRegChurchLogoBase64 = '';
+                showToast('⛪ تم تسجيل الكنيسة!', `كود كنيستك: ${code} (بانتظار تفعيل Super Admin).`);
+            } catch (err) {
+                showToast('⚠️ تعذر التسجيل', 'تأكد من الاتصال بالإنترنت وحاول مرة أخرى.');
+            }
+        }
+
+        function openSuperAdminModal() {
+            if (!isSuperAdminUser(currentUser)) return;
+            const modal = document.getElementById('superAdminModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            renderSuperAdminModalContent();
+        }
+
+        function closeSuperAdminModal() {
+            const modal = document.getElementById('superAdminModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function updateChurchStatusAsSuperAdmin(churchId, newStatus) {
+            if (!isSuperAdminUser(currentUser) || churchId === DEFAULT_CHURCH_ID) return;
+            const rec = platformChurchesRegistry[churchId];
+            if (!rec) return;
+            rec.status = newStatus;
+            if (db && isCloudConnected) {
+                db.ref(`churchesRegistry/${churchId}/status`).set(newStatus).catch(() => {});
+            }
+            renderSuperAdminModalContent();
+            renderActiveChurchesDirectory();
+            showToast('✅ تم التحديث', newStatus === 'active' ? `تم تفعيل «${rec.serviceName}» بنجاح!` : `تم إيقاف «${rec.serviceName}» مؤقتاً.`);
+        }
+
+        function sendPlatformBroadcast() {
+            if (!isSuperAdminUser(currentUser)) return;
+            const inp = document.getElementById('platformBroadcastInput');
+            const text = (inp ? inp.value : '').trim();
+            if (!text) return;
+            platformBroadcastMessage = text;
+            renderPlatformBroadcastBanner();
+            if (db && isCloudConnected) {
+                db.ref('platformBroadcast').set({ text, sentAt: new Date().toISOString(), by: currentUser.name || 'Super Admin' }).catch(() => {});
+            }
+            if (inp) inp.value = '';
+            showToast('📢 تم الإرسال', 'ظهر الإشعار العام لجميع الكنائس على المنصة.');
+        }
+
+        function clearPlatformBroadcast() {
+            if (!isSuperAdminUser(currentUser)) return;
+            platformBroadcastMessage = '';
+            renderPlatformBroadcastBanner();
+            if (db && isCloudConnected) {
+                db.ref('platformBroadcast').remove().catch(() => {});
+            }
+            showToast('✓ تم الإخفاء', 'تم إزالة الإشعار العام.');
+        }
+
+        function renderSuperAdminModalContent() {
+            const statsEl = document.getElementById('superAdminStatsGrid');
+            const listEl = document.getElementById('superAdminChurchesList');
+            if (!statsEl || !listEl) return;
+            const all = Object.values(platformChurchesRegistry).filter(c => c && c.id);
+            const activeCount = all.filter(c => c.status === 'active').length;
+            const pendingCount = all.filter(c => c.status !== 'active').length;
+            statsEl.innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3"><span class="text-[10px] text-slate-500 block">إجمالي الكنائس</span><b class="text-lg font-black text-blue-950">${all.length}</b></div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3"><span class="text-[10px] text-emerald-700 block">مفعّلة</span><b class="text-lg font-black text-emerald-700">${activeCount}</b></div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3"><span class="text-[10px] text-amber-800 block">بانتظار الموافقة</span><b class="text-lg font-black text-amber-800">${pendingCount}</b></div>
+            `;
+            listEl.innerHTML = all.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(c => {
+                const isDefault = c.id === DEFAULT_CHURCH_ID;
+                const joinUrl = `${window.location.origin}${window.location.pathname}?church=${encodeURIComponent(c.code || '')}`;
+                return `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-blue-950 truncate">⛪ ${escapeHtml(c.serviceName || c.name)} <span class="text-[10px] px-2 py-0.5 rounded-full ${c.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.status === 'active' ? 'مفعّلة' : 'معلّقة'}</span></p>
+                        <p class="text-[10px] text-slate-500">${escapeHtml(c.name || '')} • ${escapeHtml(c.diocese || '')} • أمين الخدمة: ${escapeHtml(c.leaderName || '-')} (${escapeHtml(c.leaderPhone || '-')})</p>
+                        <p class="text-[10px] font-bold text-indigo-800">الكود: ${escapeHtml(c.code || '')}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="copyTextWithToast('${escapeHtml(joinUrl)}','تم نسخ رابط الكنيسة')" class="bg-white border border-slate-300 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">🔗 الرابط</button>
+                        ${!isDefault ? (c.status !== 'active'
+                            ? `<button type="button" onclick="updateChurchStatusAsSuperAdmin('${escapeHtml(c.id)}','active')" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg">✅ قبول وتفعيل</button>`
+                            : `<button type="button" onclick="updateChurchStatusAsSuperAdmin('${escapeHtml(c.id)}','suspended')" class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold px-2.5 py-1 rounded-lg">⏸️ إيقاف</button>`) : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
         const DRAFT_TRACKED_IDS = new Set([
             'chatInput',
             'qaText',
@@ -5306,7 +5807,7 @@
                 // كتابة مباشرة وسريعة جداً (~200 بايت لكل مخدوم) على فرع attendanceLedger بدون لمس باقي قاعدة البيانات
                 // كل خادم يكتب على مفاتيح المخدومين الذين سجلهم فقط -> مستحيل خادم يمسح عمل خادم آخر!
                 if (Object.keys(updates).length > 0) {
-                    await db.ref('thanawyPatriarchsMasterV10/attendanceLedger').update(updates);
+                    await db.ref(`${getActiveChurchDbRoot()}/attendanceLedger`).update(updates);
                 }
 
                 // نحذف من الطابور المحلي فقط العناصر التي تم تأكيد حفظها على السحابة ولم تتغير أثناء الإرسال
@@ -5372,6 +5873,7 @@
                     firebase.initializeApp(firebaseConfig);
                     db = firebase.database();
                     isCloudConnected = true;
+                    initMultiTenantPlatformListeners();
                     // تفعيل Firebase Auth (Anonymous) بصمت للتوافق مع قواعد الأمان (Security Rules) المجانية
                     try {
                         if (typeof firebase.auth === 'function') {
@@ -5392,7 +5894,7 @@
                         }
                     });
 
-                    db.ref('thanawyPatriarchsMasterV10').on('value', (snap) => {
+                    db.ref(getActiveChurchDbRoot()).on('value', (snap) => {
                         const cloudData = snap.val();
                         isCloudDataLoaded = true;
                         if (navigator.onLine) isFirebaseOnline = true;
@@ -5457,7 +5959,7 @@
         async function ensureCloudLoaded() {
             if (!isCloudConnected || !db || isCloudDataLoaded) return;
             try {
-                const snap = await db.ref('thanawyPatriarchsMasterV10').once('value');
+                const snap = await db.ref(getActiveChurchDbRoot()).once('value');
                 const cloudData = snap.val();
                 if (cloudData) {
                     state = normalizeState(cloudData);
@@ -5476,7 +5978,7 @@
                     await ensureCloudLoaded();
                     return;
                 }
-                const snap = await db.ref('thanawyPatriarchsMasterV10/users').once('value');
+                const snap = await db.ref(`${getActiveChurchDbRoot()}/users`).once('value');
                 const cloudUsers = snap.val();
                 if (cloudUsers) {
                     state.users = ensureArray(cloudUsers).map(u => ({
@@ -5577,7 +6079,7 @@
                 delete rootPatch.followupLogs;
                 delete rootPatch.followupAssignments;
                 delete rootPatch.lessonLibrary;
-                return db.ref('thanawyPatriarchsMasterV10').update(rootPatch)
+                return db.ref(getActiveChurchDbRoot()).update(rootPatch)
                     .then(() => true)
                     .catch((err) => {
                         console.error('Firebase save error:', err);
@@ -6429,7 +6931,7 @@
             saveStateToLocalCache(state);
             renderAnnouncements();
             if (isCloudConnected && db) {
-                db.ref(`thanawyPatriarchsMasterV10/announcementComments/${key}/${cid}`).set(value)
+                db.ref(`${getActiveChurchDbRoot()}/announcementComments/${key}/${cid}`).set(value)
                     .catch(() => showToast('⚠️ خطأ', 'تعذر حفظ التعليق على السحابة.'));
             }
         }
@@ -11094,7 +11596,7 @@
                 if (typeof extraPollChoice === 'number') {
                     updates[`polls/${dateKey}/${uKey}`] = JSON.parse(JSON.stringify(da.polls[dateKey][uKey]));
                 }
-                db.ref('thanawyPatriarchsMasterV10/dailyActivity').update(updates)
+                db.ref(`${getActiveChurchDbRoot()}/dailyActivity`).update(updates)
                     .catch(err => console.warn('Daily activity cloud sync deferred:', err));
             }
             return true;
@@ -11237,7 +11739,7 @@
             saveStateToLocalCache(state);
             renderDailyActivities();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/dailyActivity/custom/${dk}`).set(payload)
+                db.ref(`${getActiveChurchDbRoot()}/dailyActivity/custom/${dk}`).set(payload)
                     .catch(err => console.warn('Custom daily activity sync deferred:', err));
             }
             showToast('✅ تم تخصيص نشاط اليوم', 'سيظهر للجميع فوراً خلال اليوم الحالي فقط.');
@@ -11251,7 +11753,7 @@
             saveStateToLocalCache(state);
             renderDailyActivities();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/dailyActivity/custom/${dk}`).remove()
+                db.ref(`${getActiveChurchDbRoot()}/dailyActivity/custom/${dk}`).remove()
                     .catch(err => console.warn('Reset custom daily activity deferred:', err));
             }
             showToast('↩️ تم الرجوع للتلقائي', 'تم استعادة محتوى اليوم التلقائي.');
@@ -11338,7 +11840,7 @@
                 if (type === 'poll') {
                     updates[`polls/${dk}/${uKey}`] = null;
                 }
-                db.ref('thanawyPatriarchsMasterV10/dailyActivity').update(updates)
+                db.ref(`${getActiveChurchDbRoot()}/dailyActivity`).update(updates)
                     .catch(err => console.warn('Cancel daily activity sync deferred:', err));
             }
         }
@@ -11750,7 +12252,7 @@
             renderUserProfile();
 
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}`).set(JSON.parse(JSON.stringify(post)))
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/posts/${postId}`).set(JSON.parse(JSON.stringify(post)))
                     .catch(err => console.warn('Profile post cloud sync deferred:', err));
             }
             showToast(toastTitle || '📤 تمت المشاركة على بروفايلك!', toastMsg || 'أصبح ظاهراً الآن على صفحتك الشخصية للأسرة.');
@@ -11898,7 +12400,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}`).remove()
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/posts/${postId}`).remove()
                     .catch(err => console.warn('Delete profile post sync deferred:', err));
             }
             showToast('🗑️ تم الحذف', 'تم حذف المنشور بنجاح.');
@@ -11921,7 +12423,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/likes/${likerKey}`).set(nextVal)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/posts/${postId}/likes/${likerKey}`).set(nextVal)
                     .catch(err => console.warn('Like sync deferred:', err));
             }
         }
@@ -11974,7 +12476,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).set(commentObj)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).set(commentObj)
                     .catch(err => console.warn('Profile comment sync deferred:', err));
             }
             showToast('💬 تم إضافة تعليقك', 'ظهر تعليقك على المنشور بنجاح.');
@@ -11996,7 +12498,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).remove()
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).remove()
                     .catch(err => console.warn('Delete profile comment sync deferred:', err));
             }
             showToast('🗑️ تم حذف التعليق', 'تم حذف التعليق من المنشور.');
@@ -12030,7 +12532,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/bio`).set(bio)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${pKey}/bio`).set(bio)
                     .catch(err => console.warn('Bio sync deferred:', err));
             }
             showToast('✅ تم تحديث النبذة', 'تم حفظ نبذة بروفايلك بنجاح.');
@@ -12100,7 +12602,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${targetKey}/friendRequests/${myKey}`).set(reqObj)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${targetKey}/friendRequests/${myKey}`).set(reqObj)
                     .catch(err => console.warn('Send friend request sync deferred:', err));
             }
             showToast('📨 تم إرسال طلب الإضافة', 'ستتمكن من رؤية البروفايل فور موافقة صاحب الحساب.');
@@ -12117,7 +12619,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${targetKey}/friendRequests/${myKey}`).remove()
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${targetKey}/friendRequests/${myKey}`).remove()
                     .catch(err => console.warn('Cancel friend request sync deferred:', err));
             }
             showToast('↺ تم إلغاء الطلب', 'تم إلغاء طلب الإضافة.');
@@ -12146,7 +12648,7 @@
                 updates[`${reqKey}/friends/${myKey}`] = true;
                 updates[`${myKey}/friendRequests/${reqKey}`] = null;
                 updates[`${reqKey}/friendRequests/${myKey}`] = null;
-                db.ref('thanawyPatriarchsMasterV10/userProfiles').update(updates)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles`).update(updates)
                     .catch(err => console.warn('Accept friend request sync deferred:', err));
             }
             showToast('✅ تمت الموافقة!', 'أصبحتما أصدقاء ويمكنكما رؤية بروفايلات بعضكما الآن.');
@@ -12163,7 +12665,7 @@
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${myKey}/friendRequests/${reqKey}`).remove()
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles/${myKey}/friendRequests/${reqKey}`).remove()
                     .catch(err => console.warn('Decline friend request sync deferred:', err));
             }
             showToast('تم الرفض', 'تم رفض طلب الإضافة.');
@@ -12183,7 +12685,7 @@
                 const updates = {};
                 updates[`${myKey}/friends/${otherKey}`] = null;
                 updates[`${otherKey}/friends/${myKey}`] = null;
-                db.ref('thanawyPatriarchsMasterV10/userProfiles').update(updates)
+                db.ref(`${getActiveChurchDbRoot()}/userProfiles`).update(updates)
                     .catch(err => console.warn('Remove friend sync deferred:', err));
             }
             showToast('تم إلغاء الصداقة', 'لم يعد بإمكانكما مشاهدة البروفايل إلا بعد طلب إضافة جديد.');
@@ -13095,7 +13597,7 @@
             renderGroupBiblePlan();
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/biblePlan/completions/${dk}/${uKey}`).set(nextVal)
+                db.ref(`${getActiveChurchDbRoot()}/biblePlan/completions/${dk}/${uKey}`).set(nextVal)
                     .catch(err => console.warn('Bible plan sync deferred:', err));
             }
             showToast(nextVal ? '📖 عاش يا بطل!' : '↩️ تم التراجع', nextVal ? 'تم تسجيل قراءتك لإصحاح اليوم ورفع التزام فصلك!' : 'تم إلغاء تسجيل قراءة اليوم.');
@@ -13244,7 +13746,7 @@
             saveStateToLocalCache(state);
             renderTayoStore();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}`).set(item).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/tayoStore/items/${itemId}`).set(item).catch(() => {});
             }
             ['storeItemName', 'storeItemCost', 'storeItemDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             clearStoreItemImage();
@@ -13259,7 +13761,7 @@
             saveStateToLocalCache(state);
             renderTayoStore();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}`).remove().catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/tayoStore/items/${itemId}`).remove().catch(() => {});
             }
         }
 
@@ -13296,8 +13798,8 @@
             saveStateToLocalCache(state);
             renderTayoStore();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}/stock`).set(item.stock).catch(() => {});
-                db.ref(`thanawyPatriarchsMasterV10/tayoStore/orders/${orderId}`).set(order).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/tayoStore/items/${itemId}/stock`).set(item.stock).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/tayoStore/orders/${orderId}`).set(order).catch(() => {});
             }
             showToast('🎉 مبروك!', `تم حجز «${item.name}» بنجاح — استلمها من الخدام في الاجتماع القادم.`);
         }
@@ -13312,13 +13814,13 @@
             if (newStatus === 'cancelled' && store.items[order.itemId]) {
                 store.items[order.itemId].stock = Number(store.items[order.itemId].stock || 0) + 1;
                 if (isCloudConnected && db && navigator.onLine) {
-                    db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${order.itemId}/stock`).set(store.items[order.itemId].stock).catch(() => {});
+                    db.ref(`${getActiveChurchDbRoot()}/tayoStore/items/${order.itemId}/stock`).set(store.items[order.itemId].stock).catch(() => {});
                 }
             }
             saveStateToLocalCache(state);
             renderTayoStore();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/tayoStore/orders/${orderId}`).set(order).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/tayoStore/orders/${orderId}`).set(order).catch(() => {});
             }
             showToast('✓ تم التحديث', newStatus === 'delivered' ? 'تم تأكيد تسليم الهدية.' : 'تم إلغاء الطلب وإرجاع النقاط.');
         }
@@ -13453,7 +13955,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}`).set(trip).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}`).set(trip).catch(() => {});
             }
             ['newTripTitle', 'newTripLocation', 'newTripPrice', 'newTripMaxSeats', 'newTripNotes'].forEach(id => {
                 const el = document.getElementById(id); if (el) el.value = '';
@@ -13493,7 +13995,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}`).set(regObj).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}/registrations/${regKey}`).set(regObj).catch(() => {});
             }
             showToast('✅ تم حجز مكانك!', `تم تسجيلك في «${trip.title}».`);
         }
@@ -13523,7 +14025,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}`).update({
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}/registrations/${regKey}`).update({
                     amountPaid: reg.amountPaid,
                     paid: reg.paid,
                     collectedBy: reg.collectedBy,
@@ -13562,7 +14064,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}`).remove().catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}/registrations/${regKey}`).remove().catch(() => {});
             }
             showToast('↩️ تم الإلغاء', 'تم إلغاء الحجز من الرحلة.');
         }
@@ -13576,7 +14078,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}/${field}`).set(value).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}/registrations/${regKey}/${field}`).set(value).catch(() => {});
             }
         }
 
@@ -13589,7 +14091,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/isOpen`).set(trip.isOpen).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}/isOpen`).set(trip.isOpen).catch(() => {});
             }
         }
 
@@ -13601,7 +14103,7 @@
             saveStateToLocalCache(state);
             renderTripsSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}`).remove().catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/trips/${tripId}`).remove().catch(() => {});
             }
             showToast('🗑️ تم الحذف', 'تم حذف الرحلة.');
         }
@@ -13781,7 +14283,7 @@
             saveStateToLocalCache(state);
             renderSmartFollowupSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref('thanawyPatriarchsMasterV10/followupAssignments').set(newMap).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/followupAssignments`).set(newMap).catch(() => {});
             }
             showToast('⚡ تم التوزيع التلقائي', `تم توزيع ${absents.length} مخدوم غائب على ${servants.length} خدام بعدالة.`);
         }
@@ -13817,7 +14319,7 @@
             saveStateToLocalCache(state);
             renderSmartFollowupSection();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/followupLogs/${yKey}/${logId}`).set(entry).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/followupLogs/${yKey}/${logId}`).set(entry).catch(() => {});
             }
             showToast('💾 تم حفظ المتابعة', 'تمت إضافة الملاحظة السرية لسجل افتقاد المخدوم.');
         }
@@ -13832,7 +14334,7 @@
                 saveStateToLocalCache(state);
                 renderSmartFollowupSection();
                 if (isCloudConnected && db && navigator.onLine) {
-                    db.ref(`thanawyPatriarchsMasterV10/followupLogs/${yKey}/${logId}`).remove().catch(() => {});
+                    db.ref(`${getActiveChurchDbRoot()}/followupLogs/${yKey}/${logId}`).remove().catch(() => {});
                 }
             }
         }
@@ -13929,7 +14431,7 @@
             saveStateToLocalCache(state);
             renderLessonLibrary();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/lessonLibrary/${lessonId}`).set(item).catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/lessonLibrary/${lessonId}`).set(item).catch(() => {});
             }
             ['lessonLibTitle', 'lessonLibLink', 'lessonLibNotes'].forEach(id => {
                 const el = document.getElementById(id); if (el) el.value = '';
@@ -13945,7 +14447,7 @@
             saveStateToLocalCache(state);
             renderLessonLibrary();
             if (isCloudConnected && db && navigator.onLine) {
-                db.ref(`thanawyPatriarchsMasterV10/lessonLibrary/${lessonId}`).remove().catch(() => {});
+                db.ref(`${getActiveChurchDbRoot()}/lessonLibrary/${lessonId}`).remove().catch(() => {});
             }
         }
 
@@ -14122,6 +14624,7 @@
         function renderAll() {
             applyChurchSettings();
             updateHeaderUserIdentity();
+            updateSuperAdminButtonVisibility();
             syncAllDynamicClassDropdowns();
             renderLeaderAccountTools();
             checkBirthdays();
