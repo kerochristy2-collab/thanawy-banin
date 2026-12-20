@@ -1661,19 +1661,37 @@
                         <!-- طلبات الإضافة الواردة (تظهر لصاحب البروفايل فقط) -->
                         <div id="profileFriendRequestsBox" class="hidden patriarch-card p-4 rounded-3xl space-y-2.5 border border-amber-300"></div>
 
-                        <!-- كتابة منشور جديد على البروفايل (لصاحب البروفايل فقط) -->
+                        <!-- إشعارات منشورات الأصدقاء الجديدة -->
+                        <div id="profileFriendActivityBanner" class="hidden patriarch-card p-4 rounded-3xl space-y-2.5 border border-blue-200 bg-blue-50/70"></div>
+
+                        <!-- كتابة منشور جديد أو نشر صورة على البروفايل (لصاحب البروفايل فقط) -->
                         <div id="profileComposerBox" class="hidden patriarch-card p-5 rounded-3xl space-y-3 border border-blue-200">
-                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-pen-to-square text-amber-600 ml-1"></i> شارك منشور أو آية أو فكرة على بروفايلك</h3>
+                            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-pen-to-square text-amber-600 ml-1"></i> شارك منشور أو صورة أو آية على بروفايلك</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <select id="profilePostTag" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
                                     <option value="منشور شخصي ✨">منشور شخصي ✨</option>
+                                    <option value="صورة وتذكار 📸">صورة وتذكار 📸</option>
                                     <option value="آية مؤثرة 📖">آية مؤثرة 📖</option>
                                     <option value="تأمل روحي 🕊️">تأمل روحي 🕊️</option>
                                     <option value="تذكار اجتماع ⛪">تذكار اجتماع ⛪</option>
                                 </select>
                                 <input id="profilePostTitle" type="text" maxlength="120" placeholder="عنوان مختصر (اختياري)..." class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
                             </div>
-                            <textarea id="profilePostBody" rows="2" maxlength="600" placeholder="اكتب ما تحب مشاركته على بروفايلك ليراه أصدقاؤك والخدام..." class="app-input w-full text-xs p-3 rounded-xl"></textarea>
+                            <textarea id="profilePostBody" rows="2" maxlength="600" placeholder="اكتب ما تحب مشاركته على بروفايلك ليراه أصدقاؤك..." class="app-input w-full text-xs p-3 rounded-xl"></textarea>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-dashed border-amber-300 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="profilePostImageInput" class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-900">
+                                        <i class="fa-solid fa-image text-amber-600"></i>
+                                        <span>إرفاق صورة مع المنشور (اختياري)</span>
+                                    </label>
+                                    <span class="text-[10px] text-slate-500">يتم ضغط الصورة تلقائياً لسرعة النشر</span>
+                                </div>
+                                <input id="profilePostImageInput" type="file" accept="image/*" onchange="previewProfilePostImage(this)" class="w-full text-xs text-slate-600">
+                                <div id="profilePostImagePreviewWrap" class="hidden relative inline-block">
+                                    <img id="profilePostImagePreview" src="" alt="معاينة الصورة" class="max-h-44 rounded-2xl border border-amber-200 object-contain bg-white">
+                                    <button type="button" onclick="clearProfilePostImage()" class="mt-1.5 text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg">✕ إزالة الصورة</button>
+                                </div>
+                            </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-[11px] text-slate-500">يمكنك أيضاً مشاركة الإعلانات وآية وتحدي اليوم مباشرة على بروفايلك!</span>
                                 <button type="button" onclick="addCustomProfilePost()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow">
@@ -2390,38 +2408,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="leader-only hidden patriarch-card p-5 rounded-3xl space-y-3.5">
-                            <h3 class="font-extrabold text-base text-blue-950"><i class="fa-solid fa-users-gear text-amber-600 ml-1"></i> إدارة حسابات الخدام وطلبات استعادة كلمة السر</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                                <input id="newServantName" type="text" placeholder="اسم الخادم" class="app-input text-xs p-2.5 rounded-xl">
-                                <input id="newServantPhone" type="tel" placeholder="رقم الموبايل" class="app-input phone-input text-xs p-2.5 rounded-xl">
-                                <input id="newServantPassword" type="password" placeholder="كلمة السر المؤقتة" class="app-input text-xs p-2.5 rounded-xl">
-                                <select id="newServantStage" onchange="populateClassSelectByStage('newServantStage', 'newServantClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input text-xs p-2.5 rounded-xl font-bold">
-                                    <option value="">الفصل (اختياري)</option>
-                                    <option value="أولى ثانوي">فصل أولى ثانوي</option>
-                                    <option value="تانية ثانوي">فصل تانية ثانوي</option>
-                                    <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
-                                    <option value="كل المراحل">كل الفصول</option>
-                                </select>
-                                <select id="newServantClass" class="hidden app-input text-xs p-2.5 rounded-xl font-bold">
-                                    <option value="">تلقائي</option>
-                                </select>
-                            </div>
-                            <button onclick="addServantAccount()" class="w-full sm:w-auto sm:px-8 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl transition">إضافة حساب خادم</button>
-
-                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-amber-100">
-                                <div class="space-y-2">
-                                    <h4 class="font-extrabold text-xs text-blue-950">الحسابات المسجلة للخدام</h4>
-                                    <div id="servantAccountsList" class="space-y-2"></div>
-                                </div>
-                                <div class="space-y-2">
-                                    <h4 class="font-extrabold text-xs text-blue-950"><i class="fa-solid fa-key text-amber-600 ml-1"></i> طلبات استعادة كلمة السر</h4>
-                                    <p class="text-[11px] text-slate-500">أرسل الكود لصاحب الحساب ليقوم بتغيير كلمة السر بنفسه.</p>
-                                    <div id="passwordResetRequestsList" class="space-y-2"></div>
-                                </div>
-                            </div>
-                        </div>
                     </section>
 
                     <!-- ================= TAB 7: SERVANT WORKSPACE ================= -->
@@ -2600,6 +2586,38 @@
                                         </label>
                                         <button type="button" id="leaderRemoveAvatarBtn" onclick="removeCurrentUserAvatar()" class="hidden text-[11px] font-bold text-red-600 hover:text-red-700">• إزالة الصورة</button>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="leader-only hidden patriarch-card p-5 rounded-3xl space-y-3.5 border border-amber-200/80">
+                            <h3 class="font-extrabold text-base text-blue-950"><i class="fa-solid fa-users-gear text-amber-600 ml-1"></i> إدارة حسابات الخدام وطلبات استعادة كلمة السر والكود المتغير</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                <input id="newServantName" type="text" placeholder="اسم الخادم" class="app-input text-xs p-2.5 rounded-xl">
+                                <input id="newServantPhone" type="tel" placeholder="رقم الموبايل" class="app-input phone-input text-xs p-2.5 rounded-xl">
+                                <input id="newServantPassword" type="password" placeholder="كلمة السر المؤقتة" class="app-input text-xs p-2.5 rounded-xl">
+                                <select id="newServantStage" onchange="populateClassSelectByStage('newServantStage', 'newServantClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input text-xs p-2.5 rounded-xl font-bold">
+                                    <option value="">الفصل (اختياري)</option>
+                                    <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                    <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                    <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                    <option value="كل المراحل">كل الفصول</option>
+                                </select>
+                                <select id="newServantClass" class="hidden app-input text-xs p-2.5 rounded-xl font-bold">
+                                    <option value="">تلقائي</option>
+                                </select>
+                            </div>
+                            <button onclick="addServantAccount()" class="w-full sm:w-auto sm:px-8 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold py-2.5 rounded-xl transition">إضافة حساب خادم</button>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-amber-100">
+                                <div class="space-y-2">
+                                    <h4 class="font-extrabold text-xs text-blue-950">الحسابات المسجلة للخدام</h4>
+                                    <div id="servantAccountsList" class="space-y-2"></div>
+                                </div>
+                                <div class="space-y-2">
+                                    <h4 class="font-extrabold text-xs text-blue-950"><i class="fa-solid fa-key text-amber-600 ml-1"></i> طلبات استعادة كلمة السر والكود المتغير</h4>
+                                    <p class="text-[11px] text-slate-500">أرسل الكود لصاحب الحساب ليقوم بتغيير كلمة السر بنفسه.</p>
+                                    <div id="passwordResetRequestsList" class="space-y-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -5988,9 +6006,11 @@
             selectedChatThreadId = null;
             chatWindowOpen = false;
             chatNotifyKnown = null;
+            knownFriendPostIds = null;
             currentTabName = 'home';
             setNavBadge('navBadgeQa', 0);
             setNavBadge('navBadgeChat', 0);
+            setNavBadge('navBadgeProfile', 0);
             syncAppIconBadge(0);
             try {
                 localStorage.removeItem(SESSION_UID_KEY);
@@ -8399,9 +8419,28 @@
 
         var showHiddenQuestions = false;
 
+        function getQuestionSentTimestamp(item) {
+            if (!item) return 0;
+            if (item.createdAt) {
+                const t = new Date(item.createdAt).getTime();
+                if (!Number.isNaN(t) && t > 0) return t;
+            }
+            const idTs = Number(String(item.id || '').match(/\d{13}/)?.[0]);
+            return Number.isFinite(idTs) && idTs > 0 ? idTs : 0;
+        }
+
+        function formatExactDateTimeAr(val) {
+            if (!val) return '';
+            const d = (val instanceof Date) ? val : new Date(val);
+            if (Number.isNaN(d.getTime())) return '';
+            const datePart = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+            const timePart = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            return `${datePart} • الساعة ${timePart}`;
+        }
+
         function postedDate(item) {
-            const ts = Number(String(item.id).match(/\d{13}/)?.[0]);
-            return ts ? new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+            const ts = getQuestionSentTimestamp(item);
+            return ts ? formatExactDateTimeAr(ts) : '';
         }
 
         function toggleQuestionInMeeting(qId) {
@@ -8433,8 +8472,14 @@
             const list = ensureArray(state.secretQuestions);
             const staff = currentUser && ['servant', 'leader'].includes(currentUser.role);
             const hiddenCount = list.filter(q => q.answered && q.hidden).length;
-            const answered = list.filter(q => q.answered && (!q.hidden || (staff && showHiddenQuestions)));
-            const pending = list.filter(q => !q.answered);
+            // ترتيب الأسئلة دائماً بحسب تاريخ ووقت إرسال السؤال فقط (الأحدث إرسالاً أولاً)
+            const bySentDesc = (a, b) => getQuestionSentTimestamp(b) - getQuestionSentTimestamp(a);
+            const answered = list
+                .filter(q => q.answered && (!q.hidden || (staff && showHiddenQuestions)))
+                .sort(bySentDesc);
+            const pending = list
+                .filter(q => !q.answered)
+                .sort(bySentDesc);
 
             document.getElementById('answeredQuestionsList').innerHTML = answered.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-4 md:col-span-2">لا توجد إجابات منشورة بعد.</p>`
@@ -8445,15 +8490,18 @@
                     const isLiked = currentUser && likes.includes(String(currentUser.id));
                     const likesCount = likes.length;
                     const likesWord = likesCount === 1 ? 'إعجاب واحد' : (likesCount === 2 ? 'إعجابان' : `${likesCount} إعجابات`);
+                    const sentLabel = postedDate(q);
+                    const answeredLabel = q.answeredAt ? formatExactDateTimeAr(q.answeredAt) : '';
                     return `
                     <div class="patriarch-card p-5 rounded-3xl space-y-2.5 flex flex-col justify-between">
                         <div class="space-y-2.5">
                             <span class="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block">${escapeHtml(q.category)}</span>
-                            <span class="text-[11px] text-slate-400 block">${postedDate(q) ? '📅 أُرسل: ' + postedDate(q) : ''}${q.hidden ? ' • مخفي عن المخدومين' : ''}</span>
+                            <span class="text-[11px] text-slate-400 block">${sentLabel ? '📅 أُرسل: ' + sentLabel : ''}${q.hidden ? ' • مخفي عن المخدومين' : ''}</span>
                             ${questionMeetingControl(q)}
                             <p class="font-extrabold text-sm text-blue-950">س: ${escapeHtml(q.text)}</p>
                             <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 text-xs lg:text-sm text-emerald-950 leading-relaxed">
                                 <span class="font-extrabold text-emerald-800 block mb-1">✙ إجابة الخادم (${escapeHtml(responderName)}):</span>${escapeHtml(q.answer)}
+                                ${answeredLabel ? `<span class="block text-[11px] text-emerald-700/90 mt-1.5 font-semibold">🕒 تاريخ وتوقيت الإجابة: ${answeredLabel}</span>` : ''}
                             </div>
                             ${staff ? `<button type="button" onclick="toggleQuestionHidden('${q.id}')" class="text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5">${q.hidden ? '👁 إظهار السؤال' : '🙈 إخفاء السؤال'}</button>` : ''}
                         </div>
@@ -8492,8 +8540,17 @@
             const category = document.getElementById('qaCategory').value;
             const text = document.getElementById('qaText').value.trim();
             if (!text) return;
+            const nowTs = Date.now();
             state.secretQuestions = ensureArray(state.secretQuestions);
-            state.secretQuestions.unshift({ id: String(Date.now()), category, text, answer: '', answered: false, likedBy: [] });
+            state.secretQuestions.unshift({
+                id: String(nowTs),
+                createdAt: new Date(nowTs).toISOString(),
+                category,
+                text,
+                answer: '',
+                answered: false,
+                likedBy: []
+            });
             clearFieldDraft('qaText', { focusAfter: false });
             saveState();
             showToast('🔒 تم الإرسال بسرية', 'وصل سؤالك للخدام بدون اسمك.');
@@ -8697,7 +8754,7 @@
                 return;
             }
 
-            dirList.innerHTML = filtered.map(y => {
+            const renderYouthCardHtml = (y) => {
                 const isPresentNow = isYouthPresentForDate(y, sessionDate);
                 const attCount = ensureArray(y.attendanceDates).length;
                 const bdayBadge = isBirthdayToday(y.birthdate) ? `<span class="bg-pink-100 text-pink-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">🎂 عيد ميلاده اليوم!</span>` : '';
@@ -8768,9 +8825,69 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            `}).join('');
+                </div>`;
+            };
+
+            // تجميع المخدومين حسب الفصل مع إمكانية الطي والفتح لكل فصل
+            const preferredOrder = ['أولى ثانوي', 'تانية ثانوي', 'تالتة ثانوي', GRADUATED_GRADE];
+            const groupsMap = {};
+            filtered.forEach(y => {
+                const gk = y.grade || 'غير محدد';
+                if (!groupsMap[gk]) groupsMap[gk] = [];
+                groupsMap[gk].push(y);
+            });
+            const groupKeys = Object.keys(groupsMap).sort((a, b) => {
+                const ia = preferredOrder.indexOf(a);
+                const ib = preferredOrder.indexOf(b);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.localeCompare(b, 'ar');
+            });
+
+            const controlsHtml = groupKeys.length > 1 ? `
+                <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-2 pb-1">
+                    <span class="text-[11px] font-bold text-slate-500">اضغط على اسم أي فصل لطيّه أو فتحه:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setAllAttendanceClassesCollapsed(false)" class="text-[11px] font-extrabold bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-xl">📂 فتح كل الفصول</button>
+                        <button type="button" onclick="setAllAttendanceClassesCollapsed(true)" class="text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-xl">📁 طي كل الفصول</button>
+                    </div>
+                </div>` : '';
+
+            dirList.innerHTML = controlsHtml + groupKeys.map(gk => {
+                const list = groupsMap[gk];
+                const presInGroup = list.filter(y => isYouthPresentForDate(y, sessionDate)).length;
+                const isCollapsed = !searchQuery && Boolean(collapsedAttendanceGrades[gk]);
+                const label = gk === GRADUATED_GRADE ? 'خريج ثانوي (جامعة)' : formatStageAsClass(gk);
+                return `
+                <div class="lg:col-span-2 space-y-2.5">
+                    <button type="button" onclick="toggleAttendanceClassCollapse('${escapeHtml(gk).replace(/'/g, "\\'")}')" class="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl border bg-slate-50 hover:bg-amber-50/60 border-slate-200 transition text-right">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-xl bg-blue-950 text-amber-300 flex items-center justify-center text-xs shrink-0">
+                                <i class="fa-solid ${isCollapsed ? 'fa-chevron-left' : 'fa-chevron-down'}"></i>
+                            </span>
+                            <span class="font-black text-xs lg:text-sm text-blue-950 truncate">${escapeHtml(label)}</span>
+                            <span class="bg-blue-100 text-blue-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${list.length} مخدوم</span>
+                        </div>
+                        <span data-class-present-badge="${escapeHtml(gk)}" class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold px-3 py-0.5 rounded-full">✓ حاضر ${presInGroup} / ${list.length}</span>
+                    </button>
+                    ${isCollapsed ? '' : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">${list.map(renderYouthCardHtml).join('')}</div>`}
+                </div>`;
+            }).join('');
             updateAttendanceSyncUI();
+        }
+
+        const collapsedAttendanceGrades = {};
+        function toggleAttendanceClassCollapse(gradeKey) {
+            collapsedAttendanceGrades[gradeKey] = !collapsedAttendanceGrades[gradeKey];
+            renderYouthList();
+        }
+        function setAllAttendanceClassesCollapsed(shouldCollapse) {
+            const youths = ensureArray(state.users).filter(u => u.role === 'youth');
+            youths.forEach(y => {
+                collapsedAttendanceGrades[y.grade || 'غير محدد'] = Boolean(shouldCollapse);
+            });
+            renderYouthList();
         }
 
         let youthSearchDebounceTimer = null;
@@ -8845,6 +8962,17 @@
             if (statTotalEl) statTotalEl.textContent = scoped.length;
             if (statPresEl) statPresEl.textContent = pres;
             if (statAbsEl) statAbsEl.textContent = scoped.length - pres;
+
+            const gk = youth.grade || 'غير محدد';
+            const escGk = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+                ? CSS.escape(gk)
+                : gk.replace(/(["\\])/g, '\\$1');
+            const clsBadge = document.querySelector(`[data-class-present-badge="${escGk}"]`);
+            if (clsBadge) {
+                const inClass = scoped.filter(y => (y.grade || 'غير محدد') === gk);
+                const presClass = inClass.filter(y => isYouthPresentForDate(y, sessionDate)).length;
+                clsBadge.textContent = `✓ حاضر ${presClass} / ${inClass.length}`;
+            }
         }
 
         function toggleYouthSpiritual(youthId, type) {
@@ -11422,21 +11550,68 @@
             }, '🎯 تمت مشاركة تحدي اليوم!', 'شجّع أصحابك يشاركوا في التحدي من بروفايلك.');
         }
 
+        let tempProfilePostImageBase64 = '';
+
+        function previewProfilePostImage(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('⚠️ نوع غير مدعوم', 'اختر صورة فقط (JPG أو PNG أو WebP).');
+                if (input) input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / Math.max(img.width || 1, img.height || 1));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    tempProfilePostImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                    const prev = document.getElementById('profilePostImagePreview');
+                    const wrap = document.getElementById('profilePostImagePreviewWrap');
+                    if (prev) prev.src = tempProfilePostImageBase64;
+                    if (wrap) wrap.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearProfilePostImage() {
+            tempProfilePostImageBase64 = '';
+            const inp = document.getElementById('profilePostImageInput');
+            const prev = document.getElementById('profilePostImagePreview');
+            const wrap = document.getElementById('profilePostImagePreviewWrap');
+            if (inp) inp.value = '';
+            if (prev) prev.src = '';
+            if (wrap) wrap.classList.add('hidden');
+        }
+
         function addCustomProfilePost() {
             if (!currentUser) return;
             const tag = document.getElementById('profilePostTag')?.value || 'منشور شخصي ✨';
             const title = (document.getElementById('profilePostTitle')?.value || '').trim();
             const body = (document.getElementById('profilePostBody')?.value || '').trim();
-            if (!body && !title) {
-                showToast('⚠️ اكتب محتوى أولاً', 'اكتب فكرة أو آية أو منشور قبل الضغط على نشر.');
+            const image = tempProfilePostImageBase64 || '';
+            if (!body && !title && !image) {
+                showToast('⚠️ اكتب محتوى أو اختر صورة', 'اكتب منشورك أو أرفق صورة قبل الضغط على نشر.');
                 return;
             }
-            const ok = pushPostToMyProfile({ type: 'custom', tag, title, body }, '✨ تم النشر على بروفايلك!', 'أصبح منشورك ظاهراً للأسرة.');
+            const ok = pushPostToMyProfile(
+                { type: image ? 'photo' : 'custom', tag, title, body, image },
+                image ? '📸 تم نشر الصورة على بروفايلك!' : '✨ تم النشر على بروفايلك!',
+                'أصبح منشورك ظاهراً لأصدقائك الآن.'
+            );
             if (ok) {
                 const tEl = document.getElementById('profilePostTitle');
                 const bEl = document.getElementById('profilePostBody');
                 if (tEl) tEl.value = '';
                 if (bEl) bEl.value = '';
+                clearProfilePostImage();
             }
         }
 
@@ -11736,18 +11911,145 @@
             }).join('') || `<p class="sm:col-span-2 lg:col-span-3 text-xs text-slate-400 text-center py-4">لا توجد نتائج مطابقة للبحث أو التصفية الحالية.</p>`;
         }
 
+        // ================= FRIEND PROFILE POST NOTIFICATIONS (إشعارات منشورات الأصدقاء) =================
+        let knownFriendPostIds = null;
+
+        function getFriendPostsSeenStorageKey() {
+            if (!currentUser || !currentUser.id) return '';
+            return 'thanawy_patriarchs_friend_posts_seen_v1_' + String(currentUser.id);
+        }
+
+        function readFriendPostsSeenMap() {
+            const key = getFriendPostsSeenStorageKey();
+            if (!key) return {};
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeFriendPostsSeenMap(mapObj) {
+            const key = getFriendPostsSeenStorageKey();
+            if (!key) return;
+            try {
+                localStorage.setItem(key, JSON.stringify(mapObj || {}));
+            } catch (e) {}
+        }
+
+        function getAllFriendProfilePosts() {
+            if (!currentUser) return [];
+            const myId = String(currentUser.id);
+            const profiles = ensureUserProfilesShape();
+            const users = ensureArray(state.users);
+            const list = [];
+            users.forEach(u => {
+                if (!u || !u.id || String(u.id) === myId) return;
+                if (!isProfileFriends(myId, u.id)) return;
+                const pKey = getProfileKey(u.id);
+                const postsObj = (profiles[pKey] && profiles[pKey].posts) || {};
+                Object.values(postsObj).forEach(p => {
+                    if (!p || !p.id) return;
+                    list.push({
+                        postId: String(p.id),
+                        ownerId: String(u.id),
+                        ownerName: u.name || p.ownerName || 'صديق',
+                        tag: p.tag || 'منشور جديد',
+                        title: p.title || '',
+                        body: p.body || '',
+                        hasImage: Boolean(p.image),
+                        sharedAt: String(p.sharedAt || ''),
+                        ts: p.sharedAt ? (new Date(p.sharedAt).getTime() || 0) : 0
+                    });
+                });
+            });
+            return list.sort((a, b) => b.ts - a.ts);
+        }
+
+        function getUnseenFriendProfilePosts() {
+            if (!currentUser) return [];
+            const seenMap = readFriendPostsSeenMap();
+            const baselineTs = Number(seenMap._baselineTs) || 0;
+            const seenIds = (seenMap.ids && typeof seenMap.ids === 'object') ? seenMap.ids : {};
+            return getAllFriendProfilePosts().filter(item => {
+                if (seenIds[item.postId]) return false;
+                if (baselineTs > 0 && item.ts > 0 && item.ts <= baselineTs) return false;
+                return true;
+            });
+        }
+
+        function markFriendProfilePostsSeen(ownerId) {
+            if (!currentUser) return;
+            const seenMap = readFriendPostsSeenMap();
+            if (!seenMap.ids || typeof seenMap.ids !== 'object') seenMap.ids = {};
+            getAllFriendProfilePosts().forEach(item => {
+                if (!ownerId || String(item.ownerId) === String(ownerId)) {
+                    seenMap.ids[item.postId] = true;
+                }
+            });
+            if (!ownerId) seenMap._baselineTs = Date.now();
+            writeFriendPostsSeenMap(seenMap);
+        }
+
+        function markAllFriendPostsSeen() {
+            markFriendProfilePostsSeen(null);
+            renderUserProfile();
+            showToast('✓ تم', 'تم تمييز جميع منشورات الأصدقاء كمقروءة.');
+        }
+
+        function openFriendProfileFromNotif(ownerId) {
+            markFriendProfilePostsSeen(ownerId);
+            openUserProfile(ownerId);
+        }
+
+        function detectIncomingFriendProfilePosts() {
+            if (!currentUser) return;
+            const allPosts = getAllFriendProfilePosts();
+            const seenMap = readFriendPostsSeenMap();
+            // أول مرة للمستخدم: نضبط خط البداية عشان ما تطلعش إشعارات لبوستات قديمة
+            if (!seenMap._baselineTs) {
+                seenMap._baselineTs = Date.now();
+                seenMap.ids = seenMap.ids || {};
+                allPosts.forEach(item => { seenMap.ids[item.postId] = true; });
+                writeFriendPostsSeenMap(seenMap);
+                knownFriendPostIds = new Set(allPosts.map(x => x.postId));
+                return;
+            }
+            if (knownFriendPostIds === null) {
+                knownFriendPostIds = new Set(allPosts.map(x => x.postId));
+                return;
+            }
+            const newlyArrived = allPosts.filter(item => !knownFriendPostIds.has(item.postId));
+            allPosts.forEach(item => knownFriendPostIds.add(item.postId));
+            if (newlyArrived.length > 0) {
+                const latest = newlyArrived[0];
+                const preview = latest.title || latest.body || (latest.hasImage ? 'نشر صورة جديدة 📸' : 'نشر منشوراً جديداً');
+                showToast(`🔔 منشور جديد من ${latest.ownerName}`, preview.slice(0, 90));
+                if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
+                    try {
+                        new Notification(`منشور جديد من ${latest.ownerName}`, { body: preview.slice(0, 120) });
+                    } catch (e) {}
+                }
+            }
+        }
+
         function renderUserProfile() {
-            // تحديث شارة طلبات الإضافة الواردة في شريط التنقل
+            // تحديث شارة طلبات الإضافة الواردة + منشورات الأصدقاء الجديدة في شريط التنقل
             const incomingReqs = currentUser ? getIncomingProfileFriendRequests(currentUser.id) : [];
+            const unseenFriendPosts = currentUser ? getUnseenFriendProfilePosts() : [];
+            const totalProfileNotifs = incomingReqs.length + unseenFriendPosts.length;
             const profBadge = document.getElementById('navBadgeProfile');
             if (profBadge) {
-                profBadge.textContent = String(incomingReqs.length);
-                profBadge.classList.toggle('is-off', !currentUser || incomingReqs.length === 0);
+                profBadge.textContent = String(totalProfileNotifs);
+                profBadge.classList.toggle('is-off', !currentUser || totalProfileNotifs === 0);
             }
 
             renderProfileDirectory();
             const headerEl = document.getElementById('profileHeaderCard');
             const reqBox = document.getElementById('profileFriendRequestsBox');
+            const friendNotifBox = document.getElementById('profileFriendActivityBanner');
             const composerEl = document.getElementById('profileComposerBox');
             const listEl = document.getElementById('profilePostsList');
             const countBadge = document.getElementById('profileFeedCountBadge');
@@ -11759,11 +12061,42 @@
             if (!targetUser) {
                 headerEl.innerHTML = `<p class="text-xs text-blue-100">سجّل دخولك لعرض بروفايلك.</p>`;
                 if (reqBox) reqBox.classList.add('hidden');
+                if (friendNotifBox) friendNotifBox.classList.add('hidden');
                 listEl.innerHTML = '';
                 return;
             }
 
             const isOwn = Boolean(currentUser && String(currentUser.id) === String(targetUser.id));
+            if (!isOwn && currentUser && isProfileFriends(currentUser.id, targetUser.id)) {
+                markFriendProfilePostsSeen(targetUser.id);
+            }
+
+            if (friendNotifBox) {
+                const freshUnseen = currentUser ? getUnseenFriendProfilePosts() : [];
+                if (freshUnseen.length > 0) {
+                    friendNotifBox.classList.remove('hidden');
+                    friendNotifBox.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-xs lg:text-sm text-blue-950"><i class="fa-solid fa-bell text-amber-600 ml-1"></i> منشورات جديدة من أصدقائك (${freshUnseen.length})</h3>
+                            <button type="button" onclick="markAllFriendPostsSeen()" class="text-[11px] font-bold bg-white text-blue-900 border border-blue-200 px-2.5 py-1 rounded-xl">✓ تمييز الكل كمقروء</button>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${freshUnseen.slice(0, 5).map(item => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-blue-200 p-2.5 rounded-2xl">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold text-blue-950 truncate">🔔 ${escapeHtml(item.ownerName)} <span class="text-[10px] font-bold text-amber-700">• ${escapeHtml(item.tag)}</span></p>
+                                        <p class="text-[11px] text-slate-600 truncate">${escapeHtml(item.title || item.body || (item.hasImage ? 'نشر صورة جديدة 📸' : 'منشور جديد'))}</p>
+                                    </div>
+                                    <button type="button" onclick="openFriendProfileFromNotif('${escapeHtml(item.ownerId)}')" class="coptic-gradient text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0">👁 مشاهدة</button>
+                                </div>
+                            `).join('')}
+                        </div>`;
+                } else {
+                    friendNotifBox.classList.add('hidden');
+                    friendNotifBox.innerHTML = '';
+                }
+            }
+
             const canView = isOwn || Boolean(currentUser && isProfileFriends(currentUser.id, targetUser.id));
             const sentReq = !canView && Boolean(currentUser && hasSentProfileFriendRequest(currentUser.id, targetUser.id));
             const receivedReq = !canView && Boolean(currentUser && hasSentProfileFriendRequest(targetUser.id, currentUser.id));
@@ -11957,6 +12290,7 @@
             renderYouthTayoLeaderboard();
             renderLeaderYouthFollowup();
             detectIncomingChatMessages();
+            detectIncomingFriendProfilePosts();
             updateUnreadBadges();
             updateAttendanceSyncUI();
         }
