@@ -21,8 +21,12 @@
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- QR Code Generator & Offline Scanner Fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
     <style>
         :root {
@@ -1499,6 +1503,57 @@
                         </div>
 
                         <div id="announcementsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                        <!-- شريط تفعيل إشعارات الموبايل والتذكير بالاجتماع -->
+                        <div id="pushNotifStatusBar" class="patriarch-card p-4 rounded-3xl border border-indigo-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-900 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-bell"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-extrabold text-xs lg:text-sm text-blue-950">إشعارات الموبايل والتذكير بالاجتماع</h4>
+                                    <p id="pushNotifStatusText" class="text-[11px] text-slate-600">فعّل الإشعارات ليصلك تنبيه بالإعلانات الجديدة، ردود السؤال السري، تعليقات الأصدقاء، وتذكير اجتماع الجمعة.</p>
+                                </div>
+                            </div>
+                            <button id="enablePushNotifBtn" type="button" onclick="enableAppPushNotifications()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
+                                🔔 تفعيل الإشعارات
+                            </button>
+                        </div>
+
+                        <!-- نظام حجز الرحلات والمؤتمرات -->
+                        <div id="tripsBookingSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-amber-200/90">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-bus text-amber-600 ml-1"></i> حجز الرحلات والمؤتمرات والأنشطة</h3>
+                                    <p class="text-[11px] text-slate-500">احجز مكانك أونلاين وتابع حالة الدفع والأوتوبيس والغرفة بسهولة</p>
+                                </div>
+                                <span id="tripsCountBadge" class="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold px-3 py-1 rounded-full">0 رحلة</span>
+                            </div>
+
+                            <!-- إنشاء رحلة/مؤتمر (للخدام وأمين الخدمة) -->
+                            <details class="staff-only hidden bg-blue-50/60 border border-blue-200 rounded-2xl p-3.5">
+                                <summary class="cursor-pointer font-extrabold text-xs text-blue-950 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-circle-plus text-blue-800 ml-1"></i> إضافة رحلة أو مؤتمر جديد</span>
+                                    <span class="text-[11px] text-blue-700">للخدام</span>
+                                </summary>
+                                <div class="mt-3 pt-3 border-t border-blue-200/70 space-y-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input id="newTripTitle" type="text" placeholder="اسم الرحلة / المؤتمر (مثلاً: مؤتمر الصيف - بيت وادي النطرون)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripLocation" type="text" placeholder="المكان (مثلاً: بيت الكرمة / الإسكندرية)" class="app-input text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <input id="newTripDate" type="date" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripPrice" type="number" min="0" placeholder="الاشتراك (ج.م)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripMaxSeats" type="number" min="1" placeholder="العدد الأقصى (مثلاً 50)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripBuses" type="number" min="1" value="1" placeholder="عدد الأوتوبيسات" class="app-input text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <input id="newTripNotes" type="text" placeholder="ملاحظات وموعد التحرك (اختياري)..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                                    <button type="button" onclick="createNewTrip()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">🚌 نشر الرحلة وفتح الحجز</button>
+                                </div>
+                            </details>
+
+                            <div id="tripsListContainer" class="space-y-3"></div>
+                        </div>
                     </section>
 
                     <!-- TAB DAILY: DAILY INTERACTIVE ACTIVITIES -->
@@ -1606,6 +1661,56 @@
                             <div id="dailyLeaderboardList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                         </div>
 
+                        <!-- خطة قراءة الكتاب المقدس الجماعية + تحدي التزام الفصول -->
+                        <div id="groupBiblePlanSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-emerald-200/90">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-book-bible text-emerald-700 ml-1"></i> خطة قراءة الكتاب المقدس الجماعية</h3>
+                                    <p class="text-[11px] text-slate-500">إصحاح يومي متجدد تلقائياً — اقرأه وارفع التزام فصلك (🔥 Class Streak)</p>
+                                </div>
+                                <span id="bibleMyStreakBadge" class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold px-3 py-1 rounded-full">📖 0 إصحاح</span>
+                            </div>
+                            <div id="bibleTodayChapterCard" class="rounded-2xl p-4 bg-gradient-to-l from-emerald-950 to-blue-950 text-white space-y-2.5 border border-amber-300/30"></div>
+                            <div class="space-y-2">
+                                <h4 class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-fire text-amber-500 ml-1"></i> ترتيب التزام الفصول في قراءة الكتاب المقدس</h4>
+                                <div id="bibleClassStreaksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- متجر النقاط والهدايا (Tayo Store) -->
+                        <div id="tayoStoreSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-amber-300/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-store text-amber-600 ml-1"></i> متجر النقاط والهدايا (Tayo Store)</h3>
+                                    <p class="text-[11px] text-slate-500">استبدل نقاط الطايو + التفاعل اليومي بهدايا حقيقية من الخدمة</p>
+                                </div>
+                                <span id="tayoStoreAvailablePoints" class="bg-amber-100 text-amber-950 border border-amber-300 text-xs font-black px-3.5 py-1.5 rounded-full">💰 رصيدك المتاح: 0 نقطة</span>
+                            </div>
+
+                            <!-- إضافة هدية جديدة (للخدام وأمين الخدمة) -->
+                            <details class="staff-only hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+                                <summary class="cursor-pointer font-extrabold text-xs text-blue-950 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-gift text-amber-600 ml-1"></i> إضافة هدية جديدة للمتجر / إدارة الطلبات</span>
+                                    <span class="text-[11px] text-amber-800">للخدام</span>
+                                </summary>
+                                <div class="mt-3 pt-3 border-t border-amber-200/70 space-y-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                        <input id="storeItemEmoji" type="text" maxlength="4" value="🎁" placeholder="أيقونة" class="app-input text-xs p-2.5 rounded-xl text-center">
+                                        <input id="storeItemName" type="text" placeholder="اسم الهدية (مثلاً: كوباية الأسرة / صليب خشب / رحلة مجانية)" class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
+                                        <input id="storeItemCost" type="number" min="1" placeholder="السعر (نقطة)" class="app-input text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input id="storeItemStock" type="number" min="1" value="10" placeholder="الكمية المتاحة" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="storeItemDesc" type="text" placeholder="وصف مختصر (اختياري)..." class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <button type="button" onclick="addTayoStoreItem()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">➕ إضافة الهدية للمتجر</button>
+                                </div>
+                            </details>
+
+                            <div id="tayoStoreItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                            <div id="tayoStoreOrdersBox" class="space-y-2 pt-2 border-t border-slate-100"></div>
+                        </div>
+
                         <!-- تخصيص اختياري للخدام -->
                         <details class="staff-only hidden patriarch-card p-4 rounded-3xl border border-amber-300/70">
                             <summary class="cursor-pointer font-extrabold text-xs lg:text-sm text-blue-950 flex items-center justify-between">
@@ -1657,6 +1762,9 @@
 
                         <!-- بطاقة البروفايل الرئيسية -->
                         <div id="profileHeaderCard" class="header-church-bg text-white p-5 rounded-3xl shadow-lg border border-amber-400/35 space-y-3.5"></div>
+
+                        <!-- كارت QR الشخصي لتسجيل الحضور السريع -->
+                        <div id="profileQrCardBox" class="hidden patriarch-card p-4 rounded-3xl border border-indigo-200 bg-indigo-50/40"></div>
 
                         <!-- طلبات الإضافة الواردة (تظهر لصاحب البروفايل فقط) -->
                         <div id="profileFriendRequestsBox" class="hidden patriarch-card p-4 rounded-3xl space-y-2.5 border border-amber-300"></div>
@@ -2062,7 +2170,31 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <input id="youthSearchInput" oninput="onYouthSearchInput()" type="text" placeholder="ابحث باسم المخدوم أو رقم تليفونه..." class="app-input w-full text-xs p-3 rounded-xl">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input id="youthSearchInput" oninput="onYouthSearchInput()" type="text" placeholder="ابحث باسم المخدوم أو رقم تليفونه..." class="app-input flex-1 min-w-[200px] text-xs p-3 rounded-xl">
+                                        <button type="button" onclick="openQrAttendanceScanner()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-3 rounded-xl shadow flex items-center gap-1.5 shrink-0">
+                                            <i class="fa-solid fa-qrcode text-amber-300"></i> مسح QR للحضور السريع
+                                        </button>
+                                    </div>
+                                    <!-- نافذة ماسح QR للحضور السريع (أونلاين وأوفلاين) -->
+                                    <div id="qrScannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                                        <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-amber-300/60">
+                                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                                                <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-qrcode text-amber-600 ml-1"></i> مسح كارت QR لتسجيل الحضور</h3>
+                                                <button type="button" onclick="closeQrAttendanceScanner()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 font-black">✕</button>
+                                            </div>
+                                            <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center">
+                                                <video id="qrScannerVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                                                <canvas id="qrScannerCanvas" class="hidden"></canvas>
+                                                <div class="pointer-events-none absolute inset-6 border-2 border-amber-400/80 rounded-2xl"></div>
+                                            </div>
+                                            <p id="qrScannerStatusText" class="text-xs font-bold text-center text-blue-950 bg-amber-50 border border-amber-200 rounded-xl p-2.5">وجّه الكاميرا نحو كارت QR الخاص بالمخدوم...</p>
+                                            <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+                                                <input id="qrManualCodeInput" type="text" placeholder="أو الصق كود QR يدوياً (THANAWY_QR:...)" class="app-input flex-1 text-xs p-2.5 rounded-xl">
+                                                <button type="button" onclick="submitManualQrAttendance()" class="bg-blue-950 text-amber-300 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shrink-0">تسجيل</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div id="youthDirectoryList" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
                                 </div>
 
@@ -2559,6 +2691,84 @@
                                 <div id="servantHistorySummaryList" class="space-y-2 max-h-80 overflow-y-auto"></div>
                             </div>
                         </div>
+
+                        <!-- توزيع الافتقاد الذكي وسجل المتابعة السري للخدام -->
+                        <div id="smartFollowupSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-emerald-200/90">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-hand-holding-heart text-emerald-700 ml-1"></i> توزيع الافتقاد الذكي وسجل المتابعة السري</h3>
+                                    <p class="text-[11px] text-slate-500">توزيع تلقائي للمتغيبين على الخدام + سجل تاريخي للمكالمات والزيارات والملاحظات السرية (للخدام فقط)</p>
+                                </div>
+                                <button type="button" onclick="autoDistributeFollowup()" class="leader-only hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
+                                    ⚡ توزيع المتغيبين تلقائياً على الخدام
+                                </button>
+                            </div>
+
+                            <!-- تسجيل متابعة / ملاحظة سرية جديدة -->
+                            <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                                <h4 class="font-extrabold text-xs text-emerald-950"><i class="fa-solid fa-notes-medical ml-1"></i> تسجيل افتقاد جديد أو ملاحظة سرية لمخدوم</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <select id="followupLogYouthSelect" onchange="renderSmartFollowupSection()" class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl font-bold text-blue-950"></select>
+                                    <select id="followupLogType" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                        <option value="📞 مكالمة تليفون">📞 مكالمة تليفون</option>
+                                        <option value="🏠 زيارة منزلية">🏠 زيارة منزلية</option>
+                                        <option value="💬 رسالة واتساب">💬 رسالة واتساب</option>
+                                        <option value="🙏 متابعة روحية خاصة">🙏 متابعة روحية خاصة</option>
+                                    </select>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <input id="followupLogNote" type="text" maxlength="400" placeholder="اكتب ملاحظة الافتقاد السرية (تظهر للخدام وأمين الخدمة فقط)..." class="app-input flex-1 min-w-[200px] text-xs p-2.5 rounded-xl">
+                                    <button type="button" onclick="addSmartFollowupLog()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow shrink-0">💾 حفظ في السجل السري</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <h4 class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-people-arrows text-amber-600 ml-1"></i> قائمة توزيع المتغيبين على الخدام</h4>
+                                    <div id="followupAssignmentsList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                                </div>
+                                <div class="space-y-2">
+                                    <h4 class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-clock-rotate-left text-indigo-700 ml-1"></i> السجل التاريخي للافتقاد والملاحظات السرية</h4>
+                                    <div id="followupHistoryTimeline" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مكتبة تحضير الدروس والألعاب (للخدام فقط - مجانية 100%) -->
+                        <div id="lessonLibrarySection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-indigo-200/90">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-book-open-reader text-indigo-700 ml-1"></i> مكتبة تحضير الدروس والباوربوينت والألعاب</h3>
+                                    <p class="text-[11px] text-slate-500">أرشيف مشترك للخدام لحفظ تحضير الاجتماعات وروابط العروض والألعاب للرجوع إليها في أي وقت</p>
+                                </div>
+                                <span id="lessonLibraryCountBadge" class="bg-indigo-50 text-indigo-900 border border-indigo-200 text-[11px] font-extrabold px-3 py-1 rounded-full">0 درس</span>
+                            </div>
+
+                            <div class="bg-indigo-50/50 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input id="lessonLibTitle" type="text" placeholder="عنوان الدرس أو اللعبة..." class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
+                                    <select id="lessonLibCategory" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                        <option value="📖 درس روحي">📖 درس روحي</option>
+                                        <option value="📊 عرض باوربوينت">📊 عرض باوربوينت</option>
+                                        <option value="🎮 لعبة ومسابقات">🎮 لعبة ومسابقات</option>
+                                        <option value="🎬 فيديو وتأمل">🎬 فيديو وتأمل</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <select id="lessonLibGrade" class="app-input text-xs p-2.5 rounded-xl font-bold text-blue-950">
+                                        <option value="كل الفصول">كل الفصول</option>
+                                        <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                        <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                        <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                    </select>
+                                    <input id="lessonLibLink" type="url" placeholder="رابط Google Drive / Canva / YouTube (اختياري)..." class="app-input text-xs p-2.5 rounded-xl">
+                                </div>
+                                <textarea id="lessonLibNotes" rows="2" placeholder="ملخص الدرس، الآيات الرئيسية، خطوات اللعبة أو نقاط المناقشة..." class="app-input w-full text-xs p-2.5 rounded-xl"></textarea>
+                                <button type="button" onclick="addLessonLibraryItem()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">📚 حفظ في مكتبة التحضير</button>
+                            </div>
+
+                            <div id="lessonLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
                     </section>
 
                     <!-- ================= TAB 8: SERVICE LEADER DASHBOARD ================= -->
@@ -2721,6 +2931,21 @@
                                 </div>
                             </div>
                             <div id="leaderServantsMonitorList" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+                        </div>
+
+                        <!-- التقارير الشهرية الجاهزة (PDF / Excel) -->
+                        <div id="readyReportsSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-amber-300/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-file-chart-column text-amber-600 ml-1"></i> التقارير الشهرية الجاهزة (PDF / Excel)</h3>
+                                    <p class="text-[11px] text-slate-500">نسب حضور كل فصل، قائمة المتغيبين 3 جمع متتالية، وأكثر المخدومين التزاماً وتفاعلاً بضغطة زر</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="exportMasterMonthlyExcelReport()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">📥 تحميل Excel شامل</button>
+                                    <button type="button" onclick="printMasterMonthlyPdfReport()" class="bg-blue-950 hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-4 py-2 rounded-xl shadow">🖨️ طباعة / حفظ PDF</button>
+                                </div>
+                            </div>
+                            <div id="readyReportsPreviewGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-3"></div>
                         </div>
                     </section>
 
@@ -5131,6 +5356,14 @@
                     firebase.initializeApp(firebaseConfig);
                     db = firebase.database();
                     isCloudConnected = true;
+                    // تفعيل Firebase Auth (Anonymous) بصمت للتوافق مع قواعد الأمان (Security Rules) المجانية
+                    try {
+                        if (typeof firebase.auth === 'function') {
+                            firebase.auth().signInAnonymously().catch(authErr => {
+                                console.info('Firebase Anonymous Auth not enabled yet (using current rules):', authErr && authErr.code);
+                            });
+                        }
+                    } catch (authEx) {}
                     badge.innerHTML = navigator.onLine
                         ? '⏳ جاري تحميل البيانات من السحابة...'
                         : '🟠 وضع أوفلاين (تسجيل الحضور يعمل محلياً وسيتم رفعه فور عودة النت)';
@@ -5322,6 +5555,12 @@
                 delete rootPatch.announcementComments;
                 delete rootPatch.dailyActivity;
                 delete rootPatch.userProfiles;
+                delete rootPatch.tayoStore;
+                delete rootPatch.trips;
+                delete rootPatch.biblePlan;
+                delete rootPatch.followupLogs;
+                delete rootPatch.followupAssignments;
+                delete rootPatch.lessonLibrary;
                 return db.ref('thanawyPatriarchsMasterV10').update(rootPatch)
                     .then(() => true)
                     .catch((err) => {
@@ -12258,6 +12497,9 @@
                 }
             }
 
+            const earnedBadges = canView && typeof getProfileUserBadges === 'function'
+                ? getProfileUserBadges(targetUser, dStats, friendsCount)
+                : [];
             headerEl.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -12268,6 +12510,7 @@
                                 <span class="bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(roleLabel)}</span>
                             </div>
                             <p class="text-xs text-blue-100">${escapeHtml(subLabel)}</p>
+                            ${earnedBadges.length > 0 ? `<div class="flex flex-wrap gap-1.5 pt-1">${earnedBadges.map(b => `<span title="${escapeHtml(b.desc)}" class="bg-amber-400/20 border border-amber-300/45 text-amber-100 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${b.icon} ${escapeHtml(b.label)}</span>`).join('')}</div>` : ''}
                             ${canView && profNode.bio ? `<p class="text-xs text-amber-100/95 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-1.5 inline-block mt-1">${escapeHtml(profNode.bio)}</p>` : ''}
                         </div>
                     </div>
@@ -12293,6 +12536,10 @@
                     <button type="button" onclick="saveProfileBio()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow shrink-0">حفظ النبذة</button>
                 </div>` : relationActionHtml}
             `;
+
+            if (typeof renderProfileQrCard === 'function') {
+                renderProfileQrCard(targetUser, isOwn);
+            }
 
             // عرض طلبات الإضافة الواردة لصاحب البروفايل فقط
             if (reqBox) {
@@ -12433,6 +12680,1206 @@
             }).join('');
         }
 
+        // ================= 1. QR CODE ATTENDANCE (كارت QR وماسح الكاميرا أوفلاين وأونلاين) =================
+        let qrScannerStream = null;
+        let qrScannerRafId = null;
+        let qrScannerActive = false;
+        let qrLastScannedKey = '';
+        let qrLastScannedAt = 0;
+
+        function buildYouthQrCodeValue(youthId) {
+            return 'THANAWY_QR:' + String(youthId || '');
+        }
+
+        function parseYouthIdFromQr(rawText) {
+            const s = String(rawText || '').trim();
+            if (!s) return '';
+            if (s.startsWith('THANAWY_QR:')) return s.slice('THANAWY_QR:'.length).trim();
+            return s;
+        }
+
+        function renderProfileQrCard(targetUser, isOwn) {
+            const box = document.getElementById('profileQrCardBox');
+            if (!box) return;
+            const canShowQr = Boolean(targetUser && targetUser.role === 'youth' && (isOwn || (currentUser && currentUser.role !== 'youth')));
+            if (!canShowQr) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const qrVal = buildYouthQrCodeValue(targetUser.id);
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <span class="inline-flex items-center gap-1 bg-indigo-900 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">📱 كارت QR للحضور السريع</span>
+                        <h4 class="font-extrabold text-sm text-blue-950">اعرض هذا الكود للخادم عند دخول الاجتماع</h4>
+                        <p class="text-[11px] text-slate-600">يسجّل حضورك في ثانية واحدة بالكاميرا حتى بدون إنترنت.</p>
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <code class="text-[11px] bg-white border border-indigo-200 text-indigo-900 font-bold px-2.5 py-1 rounded-xl select-all">${escapeHtml(qrVal)}</code>
+                            <button type="button" onclick="copyTextWithToast('${escapeHtml(qrVal)}','تم نسخ كود QR بنجاح')" class="text-[11px] font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-900 px-2.5 py-1 rounded-xl">📋 نسخ الكود</button>
+                        </div>
+                    </div>
+                    <div id="profileQrCanvasWrap" class="bg-white p-2.5 rounded-2xl border-2 border-indigo-200 shadow-sm shrink-0 flex items-center justify-center min-w-[128px] min-h-[128px]"></div>
+                </div>
+            `;
+            const wrap = document.getElementById('profileQrCanvasWrap');
+            if (wrap) {
+                wrap.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(wrap, { text: qrVal, width: 120, height: 120, colorDark: '#0f1e36', colorLight: '#ffffff' });
+                    } catch (e) {
+                        wrap.innerHTML = `<span class="text-[10px] font-bold text-slate-500 text-center px-2">${escapeHtml(qrVal)}</span>`;
+                    }
+                } else {
+                    wrap.innerHTML = `<span class="text-[10px] font-bold text-slate-500 text-center px-2">${escapeHtml(qrVal)}</span>`;
+                }
+            }
+        }
+
+        function copyTextWithToast(text, msg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('✓ تم النسخ', msg || 'تم النسخ للحافظة.')).catch(() => {});
+            } else {
+                showToast('✓ الكود', text);
+            }
+        }
+
+        function handleScannedQrAttendance(rawCode) {
+            const youthId = parseYouthIdFromQr(rawCode);
+            const statusEl = document.getElementById('qrScannerStatusText');
+            if (!youthId) return false;
+            const now = Date.now();
+            if (qrLastScannedKey === youthId && (now - qrLastScannedAt) < 2500) return false;
+            const youth = ensureArray(state.users).find(u => u.role === 'youth' && String(u.id) === String(youthId));
+            if (!youth) {
+                if (statusEl) statusEl.textContent = '⚠️ كود QR غير مرتبط بأي مخدوم في القائمة.';
+                return false;
+            }
+            qrLastScannedKey = youthId;
+            qrLastScannedAt = now;
+            if (typeof toggleAttendance === 'function') {
+                toggleAttendance(youth.id, true);
+            }
+            try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
+            if (statusEl) {
+                statusEl.className = 'text-xs font-extrabold text-center text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl p-2.5';
+                statusEl.textContent = `✅ تم تسجيل حضور: ${youth.name} (${youth.grade || 'ثانوي'})`;
+            }
+            showToast('✅ حضور بالـ QR', `تم تسجيل حضور ${youth.name} بنجاح!`);
+            return true;
+        }
+
+        function submitManualQrAttendance() {
+            const inp = document.getElementById('qrManualCodeInput');
+            const val = (inp ? inp.value : '').trim();
+            if (!val) return;
+            if (handleScannedQrAttendance(val) && inp) inp.value = '';
+        }
+
+        async function openQrAttendanceScanner() {
+            const modal = document.getElementById('qrScannerModal');
+            const video = document.getElementById('qrScannerVideo');
+            const statusEl = document.getElementById('qrScannerStatusText');
+            if (!modal || !video) return;
+            modal.classList.remove('hidden');
+            qrScannerActive = true;
+            if (statusEl) {
+                statusEl.className = 'text-xs font-bold text-center text-blue-950 bg-amber-50 border border-amber-200 rounded-xl p-2.5';
+                statusEl.textContent = 'جاري تشغيل الكاميرا... وجّهها نحو كارت QR المخدوم';
+            }
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('الكاميرا غير مدعومة في هذا المتصفح، يمكنك لصق كود QR يدوياً بالأسفل.');
+                }
+                qrScannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = qrScannerStream;
+                await video.play();
+                if (statusEl) statusEl.textContent = '📷 الكاميرا جاهزة — وجّهها نحو كارت QR الخاص بالمخدوم';
+                startQrScannerLoop();
+            } catch (err) {
+                if (statusEl) statusEl.textContent = '⚠️ تعذر فتح الكاميرا: ' + (err.message || 'تأكد من السماح بإذن الكاميرا أو استخدم الإدخال اليدوي بالأسفل.');
+            }
+        }
+
+        function startQrScannerLoop() {
+            const video = document.getElementById('qrScannerVideo');
+            const canvas = document.getElementById('qrScannerCanvas');
+            if (!video || !canvas || !qrScannerActive) return;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const hasNativeDetector = typeof window !== 'undefined' && 'BarcodeDetector' in window;
+            const detector = hasNativeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+            const tick = async () => {
+                if (!qrScannerActive) return;
+                if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+                    try {
+                        if (detector) {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                handleScannedQrAttendance(codes[0].rawValue);
+                            }
+                        } else if (typeof jsQR === 'function') {
+                            canvas.width = video.videoWidth;
+                            canvas.height = video.videoHeight;
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                            const decoded = jsQR(imgData.data, imgData.width, imgData.height);
+                            if (decoded && decoded.data) {
+                                handleScannedQrAttendance(decoded.data);
+                            }
+                        }
+                    } catch (e) {}
+                }
+                qrScannerRafId = requestAnimationFrame(tick);
+            };
+            qrScannerRafId = requestAnimationFrame(tick);
+        }
+
+        function closeQrAttendanceScanner() {
+            qrScannerActive = false;
+            if (qrScannerRafId) { cancelAnimationFrame(qrScannerRafId); qrScannerRafId = null; }
+            if (qrScannerStream) {
+                try { qrScannerStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                qrScannerStream = null;
+            }
+            const modal = document.getElementById('qrScannerModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // ================= 2. PUSH & SERVICE WORKER NOTIFICATIONS (إشعارات وتذكير الاجتماع) =================
+        function sendAppPushNotification(title, body, tag) {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            try {
+                if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                    navigator.serviceWorker.ready.then(reg => {
+                        if (reg && typeof reg.showNotification === 'function') {
+                            reg.showNotification(title, {
+                                body: String(body || '').slice(0, 140),
+                                tag: tag || 'thanawy-notif',
+                                dir: 'rtl',
+                                lang: 'ar'
+                            });
+                        }
+                    }).catch(() => {});
+                } else {
+                    new Notification(title, { body: String(body || '').slice(0, 140) });
+                }
+            } catch (e) {}
+        }
+
+        function enableAppPushNotifications() {
+            if (typeof Notification === 'undefined') {
+                showToast('⚠️ غير مدعوم', 'هذا المتصفح لا يدعم إشعارات النظام.');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                updatePushNotifStatusUI();
+                if (perm === 'granted') {
+                    sendAppPushNotification('⛪ تم تفعيل إشعارات أسرة البطاركة!', 'ستصلك تنبيهات الإعلانات الجديدة وتذكير الاجتماع والردود تلقائياً.', 'push-enabled');
+                    showToast('🔔 تم التفعيل بنجاح', 'ستصلك إشعارات الموبايل والتذكير بالاجتماع تلقائياً.');
+                } else {
+                    showToast('⚠️ لم يتم التفعيل', 'يمكنك السماح بالإشعارات من إعدادات المتصفح في أي وقت.');
+                }
+            }).catch(() => {});
+        }
+
+        function updatePushNotifStatusUI() {
+            const btn = document.getElementById('enablePushNotifBtn');
+            const text = document.getElementById('pushNotifStatusText');
+            if (!btn || !text) return;
+            if (typeof Notification === 'undefined') {
+                btn.classList.add('hidden');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                btn.textContent = '✅ الإشعارات مفعّلة';
+                btn.className = 'bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0';
+                text.textContent = 'إشعارات الموبايل مفعّلة: ستصلك تنبيهات الإعلانات، الردود، تعليقات الأصدقاء، وتذكير اجتماع الجمعة.';
+                checkUpcomingMeetingReminder();
+            } else if (Notification.permission === 'denied') {
+                btn.textContent = '🔕 محظورة من المتصفح';
+                btn.className = 'bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl shrink-0';
+            }
+        }
+
+        function checkUpcomingMeetingReminder() {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            try {
+                const now = new Date();
+                const day = now.getDay(); // 4 = Thursday, 5 = Friday
+                if (day !== 4 && day !== 5) return;
+                const todayKey = now.toISOString().slice(0, 10);
+                const seenKey = 'thanawy_meeting_reminder_' + todayKey;
+                if (localStorage.getItem(seenKey)) return;
+                localStorage.setItem(seenKey, '1');
+                const msg = day === 4
+                    ? 'غداً اجتماع أسرة البطاركة! جهّز كارت QR الخاص بك للحضور السريع ⛪'
+                    : 'اليوم اجتماع أسرة البطاركة! مستنيينك بفرح في الكنيسة ⛪';
+                sendAppPushNotification('⛪ تذكير باجتماع أسرة البطاركة', msg, 'meeting-reminder-' + todayKey);
+            } catch (e) {}
+        }
+
+        // ================= 3. PROFILE AUTOMATIC BADGES (أوسمة البروفايل التلقائية) =================
+        function getUserAttendanceSessionCount(uid) {
+            if (!uid) return 0;
+            const uKey = typeof getAttendanceYouthKey === 'function' ? getAttendanceYouthKey(uid) : String(uid);
+            const ledger = (state.attendanceLedger && typeof state.attendanceLedger === 'object') ? state.attendanceLedger : {};
+            let count = 0;
+            Object.values(ledger).forEach(sessionMap => {
+                if (sessionMap && typeof sessionMap === 'object' && sessionMap[uKey] && sessionMap[uKey].present) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function getUserBibleChaptersCount(uid) {
+            if (!uid || !state.biblePlan || !state.biblePlan.completions) return 0;
+            const uKey = getProfileKey(uid);
+            let count = 0;
+            Object.values(state.biblePlan.completions).forEach(dayMap => {
+                if (dayMap && dayMap[uKey]) count++;
+            });
+            return count;
+        }
+
+        function getProfileUserBadges(user, dStats, friendsCount) {
+            if (!user) return [];
+            const badges = [];
+            const attCount = getUserAttendanceSessionCount(user.id);
+            const bibleCount = getUserBibleChaptersCount(user.id);
+            const tayo = Number(user.tayoPoints || 0);
+            const dailyPts = Number((dStats && dStats.totalPoints) || 0);
+            if (attCount >= 4) badges.push({ icon: '🔥', label: 'مواظب 4 أسابيع', desc: `حضر ${attCount} اجتماعات` });
+            if (bibleCount >= 5) badges.push({ icon: '📖', label: 'قارئ الكتاب', desc: `أتم قراءة ${bibleCount} إصحاحات` });
+            if (dailyPts >= 100) badges.push({ icon: '⚡', label: 'بطل التفاعل', desc: `${dailyPts} نقطة تفاعل يومي` });
+            if (tayo >= 50) badges.push({ icon: '🏆', label: 'نجم الطايو', desc: `${tayo} نقطة طايو` });
+            if (friendsCount >= 3) badges.push({ icon: '🤝', label: 'صديق الأسرة', desc: `${friendsCount} أصدقاء` });
+            return badges;
+        }
+
+        // ================= 4. GROUP BIBLE READING PLAN (خطة قراءة الكتاب المقدس الجماعية) =================
+        const BIBLE_PLAN_CHAPTERS = [
+            { book: 'إنجيل يوحنا', chapter: 1, theme: 'في البدء كان الكلمة' },
+            { book: 'إنجيل يوحنا', chapter: 3, theme: 'الله محبة وولادة جديدة' },
+            { book: 'إنجيل يوحنا', chapter: 4, theme: 'الماء الحي والسجود بالروح والحق' },
+            { book: 'إنجيل يوحنا', chapter: 6, theme: 'خبز الحياة' },
+            { book: 'إنجيل يوحنا', chapter: 10, theme: 'الراعي الصالح' },
+            { book: 'إنجيل يوحنا', chapter: 13, theme: 'غسل الأرجل والمحبة العملية' },
+            { book: 'إنجيل يوحنا', chapter: 14, theme: 'أنا هو الطريق والحق والحياة' },
+            { book: 'إنجيل يوحنا', chapter: 15, theme: 'الكرمة والأغصان' },
+            { book: 'إنجيل يوحنا', chapter: 17, theme: 'الصلاة الشفاعية' },
+            { book: 'سفر أعمال الرسل', chapter: 2, theme: 'حلول الروح القدس والكنيسة الأولى' },
+            { book: 'سفر أعمال الرسل', chapter: 4, theme: 'الشجاعة في الشهادة للمسيح' },
+            { book: 'رسالة رومية', chapter: 8, theme: 'لا شيء يفصلنا عن محبة المسيح' },
+            { book: 'رسالة رومية', chapter: 12, theme: 'تقديم ذواتنا ذبيحة حية' },
+            { book: 'كورنثوس الأولى', chapter: 13, theme: 'أنشودة المحبة' },
+            { book: 'رسالة أفسس', chapter: 6, theme: 'سلاح الله الكامل' },
+            { book: 'رسالة فيلبي', chapter: 4, theme: 'افرحوا في الرب كل حين' },
+            { book: 'رسالة يعقوب', chapter: 1, theme: 'الحكمة والثبات في التجارب' },
+            { book: 'سفر المزامير', chapter: 23, theme: 'الرب راعيّ فلا يعوزني شيء' },
+            { book: 'سفر المزامير', chapter: 91, theme: 'الساكن في ستر العلي' },
+            { book: 'سفر المزامير', chapter: 121, theme: 'معونتي من عند الرب' }
+        ];
+
+        function ensureBiblePlanShape() {
+            if (!state.biblePlan || typeof state.biblePlan !== 'object') state.biblePlan = {};
+            if (!state.biblePlan.completions || typeof state.biblePlan.completions !== 'object') state.biblePlan.completions = {};
+            return state.biblePlan;
+        }
+
+        function getTodayBibleChapter(dateKey) {
+            const dk = dateKey || getDailyDateKey();
+            const parts = dk.split('-').map(Number);
+            const dayIndex = Math.floor(Date.UTC(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1) / 86400000);
+            const item = BIBLE_PLAN_CHAPTERS[Math.abs(dayIndex) % BIBLE_PLAN_CHAPTERS.length];
+            return { ...item, dateKey: dk };
+        }
+
+        function toggleTodayBibleChapterCompletion() {
+            if (!currentUser) return;
+            const bp = ensureBiblePlanShape();
+            const dk = getDailyDateKey();
+            const uKey = getProfileKey(currentUser.id);
+            if (!bp.completions[dk] || typeof bp.completions[dk] !== 'object') bp.completions[dk] = {};
+            const isDone = Boolean(bp.completions[dk][uKey]);
+            const nextVal = isDone ? null : {
+                uid: String(currentUser.id),
+                name: String(currentUser.name || ''),
+                grade: String(currentUser.grade || 'خدام'),
+                doneAt: new Date().toISOString()
+            };
+            if (nextVal) bp.completions[dk][uKey] = nextVal;
+            else delete bp.completions[dk][uKey];
+            saveStateToLocalCache(state);
+            renderGroupBiblePlan();
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/biblePlan/completions/${dk}/${uKey}`).set(nextVal)
+                    .catch(err => console.warn('Bible plan sync deferred:', err));
+            }
+            showToast(nextVal ? '📖 عاش يا بطل!' : '↩️ تم التراجع', nextVal ? 'تم تسجيل قراءتك لإصحاح اليوم ورفع التزام فصلك!' : 'تم إلغاء تسجيل قراءة اليوم.');
+        }
+
+        function renderGroupBiblePlan() {
+            const card = document.getElementById('bibleTodayChapterCard');
+            const badge = document.getElementById('bibleMyStreakBadge');
+            const classList = document.getElementById('bibleClassStreaksList');
+            if (!card || !classList) return;
+            const bp = ensureBiblePlanShape();
+            const today = getTodayBibleChapter();
+            const uKey = currentUser ? getProfileKey(currentUser.id) : '';
+            const todayMap = (bp.completions[today.dateKey] && typeof bp.completions[today.dateKey] === 'object') ? bp.completions[today.dateKey] : {};
+            const iReadToday = Boolean(uKey && todayMap[uKey]);
+            const todayReadersCount = Object.keys(todayMap).length;
+            const myTotal = currentUser ? getUserBibleChaptersCount(currentUser.id) : 0;
+
+            if (badge) badge.textContent = `📖 ${myTotal} إصحاح مقروء`;
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">إصحاح اليوم • ${escapeHtml(today.dateKey)}</span>
+                        <h4 class="font-black text-base lg:text-lg text-white">📖 ${escapeHtml(today.book)} — الإصحاح ${today.chapter}</h4>
+                        <p class="text-xs text-emerald-100">${escapeHtml(today.theme)} • قرأه اليوم <b>${todayReadersCount}</b> من الأسرة</p>
+                    </div>
+                    <button type="button" onclick="toggleTodayBibleChapterCompletion()" class="text-xs font-black px-4 py-2.5 rounded-2xl shadow transition shrink-0 ${iReadToday ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-amber-400 hover:bg-amber-500 text-slate-950'}">
+                        ${iReadToday ? '✅ أتممت قراءة اليوم (اضغط للتراجع)' : '✓ سجّل أني قرأت إصحاح اليوم'}
+                    </button>
+                </div>
+            `;
+
+            // حساب التزام الفصول (Class Streaks)
+            const grades = ['أولى ثانوي', 'تانية ثانوي', 'تالتة ثانوي', GRADUATED_GRADE];
+            const users = ensureArray(state.users).filter(u => u.role === 'youth');
+            const stats = grades.map(g => {
+                const gUsers = users.filter(u => (u.grade || 'غير محدد') === g);
+                const gKeys = new Set(gUsers.map(u => getProfileKey(u.id)));
+                let totalReads = 0;
+                let activeDays = 0;
+                Object.values(bp.completions).forEach(dMap => {
+                    if (!dMap || typeof dMap !== 'object') return;
+                    let dayHits = 0;
+                    Object.keys(dMap).forEach(k => { if (gKeys.has(k)) dayHits++; });
+                    if (dayHits > 0) { activeDays++; totalReads += dayHits; }
+                });
+                const todayHits = Object.keys(todayMap).filter(k => gKeys.has(k)).length;
+                return { grade: g, totalReads, activeDays, todayHits };
+            }).sort((a, b) => b.totalReads - a.totalReads);
+
+            classList.innerHTML = stats.map((st, idx) => `
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-blue-950 truncate">${idx === 0 && st.totalReads > 0 ? '🥇 ' : ''}${escapeHtml(formatStageAsClass(st.grade))}</p>
+                        <p class="text-[10px] text-slate-500">اليوم: ${st.todayHits} قارئ • إجمالي: ${st.totalReads} قراءة</p>
+                    </div>
+                    <span class="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-black px-2.5 py-1 rounded-full shrink-0">🔥 ${st.activeDays} يوم</span>
+                </div>
+            `).join('');
+        }
+
+        // ================= 5. TAYO STORE (متجر النقاط والهدايا) =================
+        function ensureTayoStoreShape() {
+            if (!state.tayoStore || typeof state.tayoStore !== 'object') state.tayoStore = {};
+            if (!state.tayoStore.items || typeof state.tayoStore.items !== 'object') state.tayoStore.items = {};
+            if (!state.tayoStore.orders || typeof state.tayoStore.orders !== 'object') state.tayoStore.orders = {};
+            return state.tayoStore;
+        }
+
+        function getUserAvailableStorePoints(uid) {
+            if (!uid) return 0;
+            const user = ensureArray(state.users).find(u => String(u.id) === String(uid));
+            const tayo = Number((user && user.tayoPoints) || 0);
+            const da = ensureDailyStateShape();
+            const dStats = computeDailyUserStats(da.users[getDailyUserKey(uid)], getDailyDateKey());
+            const dailyPts = Number(dStats.totalPoints || 0);
+            const store = ensureTayoStoreShape();
+            let spent = 0;
+            Object.values(store.orders).forEach(o => {
+                if (o && String(o.userId) === String(uid) && o.status !== 'cancelled') {
+                    spent += Number(o.cost || 0);
+                }
+            });
+            return Math.max(0, tayo + dailyPts - spent);
+        }
+
+        function addTayoStoreItem() {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const emoji = (document.getElementById('storeItemEmoji')?.value || '🎁').trim() || '🎁';
+            const name = (document.getElementById('storeItemName')?.value || '').trim();
+            const cost = Math.max(1, parseInt(document.getElementById('storeItemCost')?.value, 10) || 0);
+            const stock = Math.max(1, parseInt(document.getElementById('storeItemStock')?.value, 10) || 1);
+            const desc = (document.getElementById('storeItemDesc')?.value || '').trim();
+            if (!name || !cost) {
+                showToast('⚠️ بيانات ناقصة', 'اكتب اسم الهدية وسعرها بالنقاط.');
+                return;
+            }
+            const store = ensureTayoStoreShape();
+            const itemId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const item = { id: itemId, emoji, name, cost, stock, desc, createdAt: new Date().toISOString() };
+            store.items[itemId] = item;
+            saveStateToLocalCache(state);
+            renderTayoStore();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}`).set(item).catch(() => {});
+            }
+            ['storeItemName', 'storeItemCost', 'storeItemDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            showToast('🎁 تمت الإضافة', `تمت إضافة «${name}» لمتجر النقاط.`);
+        }
+
+        function deleteTayoStoreItem(itemId) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            if (!confirm('حذف هذه الهدية من المتجر؟')) return;
+            const store = ensureTayoStoreShape();
+            delete store.items[itemId];
+            saveStateToLocalCache(state);
+            renderTayoStore();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}`).remove().catch(() => {});
+            }
+        }
+
+        function redeemTayoReward(itemId) {
+            if (!currentUser) return;
+            const store = ensureTayoStoreShape();
+            const item = store.items[itemId];
+            if (!item) return;
+            const avail = getUserAvailableStorePoints(currentUser.id);
+            if (Number(item.stock || 0) <= 0) {
+                showToast('⚠️ نفدت الكمية', 'هذه الهدية غير متوفرة حالياً.');
+                return;
+            }
+            if (avail < Number(item.cost || 0)) {
+                showToast('⚠️ الرصيد غير كافٍ', `تحتاج ${item.cost} نقطة ورصيدك المتاح ${avail} نقطة.`);
+                return;
+            }
+            if (!confirm(`استبدال ${item.cost} نقطة للحصول على «${item.name}»؟`)) return;
+            const orderId = 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const order = {
+                id: orderId,
+                itemId: item.id,
+                itemName: item.name,
+                itemEmoji: item.emoji || '🎁',
+                cost: Number(item.cost),
+                userId: String(currentUser.id),
+                userName: String(currentUser.name || ''),
+                userGrade: String(currentUser.grade || ''),
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            item.stock = Math.max(0, Number(item.stock || 1) - 1);
+            store.orders[orderId] = order;
+            saveStateToLocalCache(state);
+            renderTayoStore();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}/stock`).set(item.stock).catch(() => {});
+                db.ref(`thanawyPatriarchsMasterV10/tayoStore/orders/${orderId}`).set(order).catch(() => {});
+            }
+            showToast('🎉 مبروك!', `تم حجز «${item.name}» بنجاح — استلمها من الخدام في الاجتماع القادم.`);
+        }
+
+        function updateTayoOrderStatus(orderId, newStatus) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const store = ensureTayoStoreShape();
+            const order = store.orders[orderId];
+            if (!order) return;
+            order.status = newStatus;
+            order.updatedAt = new Date().toISOString();
+            if (newStatus === 'cancelled' && store.items[order.itemId]) {
+                store.items[order.itemId].stock = Number(store.items[order.itemId].stock || 0) + 1;
+                if (isCloudConnected && db && navigator.onLine) {
+                    db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${order.itemId}/stock`).set(store.items[order.itemId].stock).catch(() => {});
+                }
+            }
+            saveStateToLocalCache(state);
+            renderTayoStore();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/tayoStore/orders/${orderId}`).set(order).catch(() => {});
+            }
+            showToast('✓ تم التحديث', newStatus === 'delivered' ? 'تم تأكيد تسليم الهدية.' : 'تم إلغاء الطلب وإرجاع النقاط.');
+        }
+
+        function renderTayoStore() {
+            const grid = document.getElementById('tayoStoreItemsGrid');
+            const ptsEl = document.getElementById('tayoStoreAvailablePoints');
+            const ordersBox = document.getElementById('tayoStoreOrdersBox');
+            if (!grid) return;
+            const store = ensureTayoStoreShape();
+            const isStaff = Boolean(currentUser && currentUser.role !== 'youth');
+            const avail = currentUser ? getUserAvailableStorePoints(currentUser.id) : 0;
+            if (ptsEl) ptsEl.textContent = `💰 رصيدك المتاح: ${avail} نقطة`;
+
+            const items = Object.values(store.items).filter(i => i && i.id).sort((a, b) => Number(a.cost || 0) - Number(b.cost || 0));
+            grid.innerHTML = items.length > 0 ? items.map(it => {
+                const canAfford = avail >= Number(it.cost || 0) && Number(it.stock || 0) > 0;
+                return `
+                <div class="bg-white border border-amber-200 rounded-2xl p-4 flex flex-col justify-between gap-2.5 shadow-sm">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-2xl">${escapeHtml(it.emoji || '🎁')}</span>
+                            <span class="bg-amber-100 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">${Number(it.cost)} نقطة</span>
+                        </div>
+                        <h4 class="font-extrabold text-sm text-blue-950">${escapeHtml(it.name)}</h4>
+                        ${it.desc ? `<p class="text-[11px] text-slate-500">${escapeHtml(it.desc)}</p>` : ''}
+                        <p class="text-[10px] font-bold ${Number(it.stock) > 0 ? 'text-emerald-700' : 'text-red-600'}">المتاح: ${Number(it.stock || 0)} قطعة</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="redeemTayoReward('${escapeHtml(it.id)}')" ${canAfford ? '' : 'disabled'} class="flex-1 text-xs font-extrabold py-2 rounded-xl transition ${canAfford ? 'coptic-gradient text-white shadow' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                            ${Number(it.stock) <= 0 ? 'نفدت الكمية' : (canAfford ? '🎁 استبدال الآن' : 'رصيد غير كافٍ')}
+                        </button>
+                        ${isStaff ? `<button type="button" onclick="deleteTayoStoreItem('${escapeHtml(it.id)}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-2.5 py-2 rounded-xl">🗑️</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('') : `<p class="sm:col-span-2 lg:col-span-3 text-xs text-slate-400 text-center py-4">لا توجد هدايا مضافة في المتجر بعد — يمكن للخدام إضافة هدايا من الأعلى.</p>`;
+
+            if (ordersBox) {
+                const allOrders = Object.values(store.orders).filter(o => o && o.id)
+                    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+                const visibleOrders = isStaff ? allOrders : allOrders.filter(o => currentUser && String(o.userId) === String(currentUser.id));
+                if (visibleOrders.length === 0) {
+                    ordersBox.innerHTML = '';
+                } else {
+                    ordersBox.innerHTML = `
+                        <h4 class="text-xs font-extrabold text-blue-950"><i class="fa-solid fa-receipt text-amber-600 ml-1"></i> ${isStaff ? 'طلبات استبدال الهدايا من المخدومين' : 'طلباتي من المتجر'} (${visibleOrders.length})</h4>
+                        <div class="space-y-1.5 max-h-52 overflow-y-auto">
+                            ${visibleOrders.map(o => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                                    <div class="min-w-0">
+                                        <p class="font-extrabold text-blue-950 truncate">${escapeHtml(o.itemEmoji || '🎁')} ${escapeHtml(o.itemName)} — <span class="text-amber-700">${escapeHtml(o.userName)}</span></p>
+                                        <p class="text-[10px] text-slate-500">${Number(o.cost)} نقطة • ${o.status === 'delivered' ? '✅ تم التسليم' : (o.status === 'cancelled' ? '❌ ملغي' : '⏳ بانتظار التسليم')}</p>
+                                    </div>
+                                    ${isStaff && o.status === 'pending' ? `
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" onclick="updateTayoOrderStatus('${escapeHtml(o.id)}','delivered')" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg">✅ تسليم</button>
+                                        <button type="button" onclick="updateTayoOrderStatus('${escapeHtml(o.id)}','cancelled')" class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold px-2.5 py-1 rounded-lg">إلغاء</button>
+                                    </div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>`;
+                }
+            }
+        }
+
+        // ================= 6. TRIPS & CONFERENCES BOOKING (حجز الرحلات والمؤتمرات) =================
+        function ensureTripsShape() {
+            if (!state.trips || typeof state.trips !== 'object' || Array.isArray(state.trips)) state.trips = {};
+            return state.trips;
+        }
+
+        function createNewTrip() {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const title = (document.getElementById('newTripTitle')?.value || '').trim();
+            const location = (document.getElementById('newTripLocation')?.value || '').trim();
+            const date = (document.getElementById('newTripDate')?.value || '').trim();
+            const price = Math.max(0, parseInt(document.getElementById('newTripPrice')?.value, 10) || 0);
+            const maxSeats = Math.max(1, parseInt(document.getElementById('newTripMaxSeats')?.value, 10) || 50);
+            const buses = Math.max(1, parseInt(document.getElementById('newTripBuses')?.value, 10) || 1);
+            const notes = (document.getElementById('newTripNotes')?.value || '').trim();
+            if (!title) {
+                showToast('⚠️ اكتب اسم الرحلة', 'أدخل اسم الرحلة أو المؤتمر أولاً.');
+                return;
+            }
+            const trips = ensureTripsShape();
+            const tripId = 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const trip = {
+                id: tripId,
+                title,
+                location: location || 'يُحدد لاحقاً',
+                date: date || getDailyDateKey(),
+                price,
+                maxSeats,
+                buses,
+                notes,
+                isOpen: true,
+                createdBy: currentUser.name || '',
+                createdAt: new Date().toISOString(),
+                registrations: {}
+            };
+            trips[tripId] = trip;
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}`).set(trip).catch(() => {});
+            }
+            ['newTripTitle', 'newTripLocation', 'newTripPrice', 'newTripMaxSeats', 'newTripNotes'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            sendAppPushNotification('🚌 رحلة جديدة من أسرة البطاركة!', `${title} — افتح التطبيق لحجز مكانك الآن.`, 'trip-' + tripId);
+            showToast('🚌 تم نشر الرحلة', `تم فتح باب الحجز لـ «${title}».`);
+        }
+
+        function registerForTrip(tripId) {
+            if (!currentUser) return;
+            const trips = ensureTripsShape();
+            const trip = trips[tripId];
+            if (!trip || !trip.isOpen) {
+                showToast('⚠️ الحجز مغلق', 'تم إغلاق باب الحجز لهذه الرحلة.');
+                return;
+            }
+            if (!trip.registrations || typeof trip.registrations !== 'object') trip.registrations = {};
+            const regKey = getProfileKey(currentUser.id);
+            const currentCount = Object.keys(trip.registrations).length;
+            if (!trip.registrations[regKey] && currentCount >= Number(trip.maxSeats || 50)) {
+                showToast('⚠️ اكتمل العدد', 'تم الوصول للحد الأقصى لعدد المشاركين في هذه الرحلة.');
+                return;
+            }
+            const regObj = {
+                uid: String(currentUser.id),
+                name: String(currentUser.name || ''),
+                grade: String(currentUser.grade || (currentUser.role === 'youth' ? '' : 'خادم')),
+                phone: String(currentUser.phone || ''),
+                paid: false,
+                bus: 'أوتوبيس 1',
+                room: '',
+                registeredAt: new Date().toISOString()
+            };
+            trip.registrations[regKey] = regObj;
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}`).set(regObj).catch(() => {});
+            }
+            showToast('✅ تم حجز مكانك!', `تم تسجيلك في «${trip.title}».`);
+        }
+
+        function cancelTripRegistration(tripId, targetUid) {
+            if (!currentUser) return;
+            const uid = targetUid ? String(targetUid) : String(currentUser.id);
+            if (uid !== String(currentUser.id) && currentUser.role === 'youth') return;
+            if (!confirm('إلغاء الحجز في هذه الرحلة؟')) return;
+            const trips = ensureTripsShape();
+            const trip = trips[tripId];
+            if (!trip || !trip.registrations) return;
+            const regKey = getProfileKey(uid);
+            delete trip.registrations[regKey];
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}`).remove().catch(() => {});
+            }
+            showToast('↩️ تم الإلغاء', 'تم إلغاء الحجز من الرحلة.');
+        }
+
+        function updateTripRegistrationField(tripId, regKey, field, value) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const trips = ensureTripsShape();
+            const reg = trips[tripId] && trips[tripId].registrations && trips[tripId].registrations[regKey];
+            if (!reg) return;
+            reg[field] = value;
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/registrations/${regKey}/${field}`).set(value).catch(() => {});
+            }
+        }
+
+        function toggleTripOpenStatus(tripId) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const trips = ensureTripsShape();
+            const trip = trips[tripId];
+            if (!trip) return;
+            trip.isOpen = !trip.isOpen;
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}/isOpen`).set(trip.isOpen).catch(() => {});
+            }
+        }
+
+        function deleteTrip(tripId) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            if (!confirm('حذف هذه الرحلة وكل حجوزاتها نهائياً؟')) return;
+            const trips = ensureTripsShape();
+            delete trips[tripId];
+            saveStateToLocalCache(state);
+            renderTripsSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/trips/${tripId}`).remove().catch(() => {});
+            }
+            showToast('🗑️ تم الحذف', 'تم حذف الرحلة.');
+        }
+
+        function exportTripExcel(tripId) {
+            const trips = ensureTripsShape();
+            const trip = trips[tripId];
+            if (!trip || typeof XLSX === 'undefined') return;
+            const regs = Object.values(trip.registrations || {});
+            const rows = regs.map((r, i) => ({
+                'م': i + 1,
+                'الاسم': r.name || '',
+                'الفصل / الصفة': r.grade || '',
+                'الموبايل': r.phone || '',
+                'حالة الدفع': r.paid ? 'مدفوع' : 'غير مدفوع',
+                'الأوتوبيس': r.bus || '',
+                'الغرفة': r.room || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ 'ملاحظة': 'لا توجد حجوزات بعد' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'حجوزات_الرحلة');
+            XLSX.writeFile(wb, `كشف_رحلة_${(trip.title || 'الاسرة').slice(0, 25)}.xlsx`);
+        }
+
+        function renderTripsSection() {
+            const container = document.getElementById('tripsListContainer');
+            const badge = document.getElementById('tripsCountBadge');
+            if (!container) return;
+            const trips = Object.values(ensureTripsShape())
+                .filter(t => t && t.id)
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+            if (badge) badge.textContent = `${trips.length} رحلة`;
+            if (trips.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد رحلات أو مؤتمرات معلنة حالياً.</p>`;
+                return;
+            }
+            const isStaff = Boolean(currentUser && currentUser.role !== 'youth');
+            const myKey = currentUser ? getProfileKey(currentUser.id) : '';
+            container.innerHTML = trips.map(t => {
+                const regsObj = (t.registrations && typeof t.registrations === 'object') ? t.registrations : {};
+                const regs = Object.entries(regsObj);
+                const myReg = myKey ? regsObj[myKey] : null;
+                const paidCount = regs.filter(([, r]) => r && r.paid).length;
+                const busCount = Math.max(1, Number(t.buses || 1));
+                const busOpts = Array.from({ length: busCount }, (_, i) => `أوتوبيس ${i + 1}`);
+                return `
+                <div class="bg-white border border-amber-200 rounded-2xl p-4 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-extrabold text-sm text-blue-950">🚌 ${escapeHtml(t.title)}</h4>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${t.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${t.isOpen ? 'الحجز مفتوح' : 'الحجز مغلق'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600">📍 ${escapeHtml(t.location || '')} • 📅 ${escapeHtml(t.date || '')} • 💰 ${Number(t.price || 0)} ج.م • 👥 ${regs.length}/${Number(t.maxSeats || 50)} (دفع: ${paidCount})</p>
+                            ${t.notes ? `<p class="text-[11px] text-slate-500">${escapeHtml(t.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            ${myReg ? `
+                                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${myReg.paid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${myReg.paid ? '✅ مسجل ومدفوع' : '⏳ مسجل (بانتظار الدفع)'}${myReg.bus ? ' • ' + escapeHtml(myReg.bus) : ''}${myReg.room ? ' • غرفة ' + escapeHtml(myReg.room) : ''}</span>
+                                <button type="button" onclick="cancelTripRegistration('${escapeHtml(t.id)}')" class="bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2.5 py-1 rounded-xl">إلغاء حجزي</button>
+                            ` : (t.isOpen ? `<button type="button" onclick="registerForTrip('${escapeHtml(t.id)}')" class="coptic-gradient text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow">✋ احجز مكاني</button>` : '')}
+                            ${isStaff ? `
+                                <button type="button" onclick="toggleTripOpenStatus('${escapeHtml(t.id)}')" class="bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold px-2.5 py-1 rounded-xl">${t.isOpen ? 'إغلاق الحجز' : 'فتح الحجز'}</button>
+                                <button type="button" onclick="exportTripExcel('${escapeHtml(t.id)}')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-xl">📥 Excel</button>
+                                <button type="button" onclick="deleteTrip('${escapeHtml(t.id)}')" class="bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2 py-1 rounded-xl">🗑️</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    ${isStaff && regs.length > 0 ? `
+                    <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <summary class="cursor-pointer text-xs font-extrabold text-blue-950">📋 إدارة المسجلين وتقسيم الأوتوبيسات والغرف (${regs.length})</summary>
+                        <div class="mt-2.5 space-y-1.5 max-h-60 overflow-y-auto">
+                            ${regs.map(([rk, r]) => `
+                            <div class="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-blue-950 truncate">${escapeHtml(r.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(r.grade || '')})</span></p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" onclick="updateTripRegistrationField('${escapeHtml(t.id)}','${escapeHtml(rk)}','paid',${!r.paid})" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border ${r.paid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-amber-50 text-amber-800 border-amber-300'}">${r.paid ? '💰 مدفوع' : '⏳ غير مدفوع'}</button>
+                                    <select onchange="updateTripRegistrationField('${escapeHtml(t.id)}','${escapeHtml(rk)}','bus',this.value)" class="app-input text-[10px] py-1 px-2 rounded-lg font-bold">
+                                        ${busOpts.map(b => `<option value="${b}" ${r.bus === b ? 'selected' : ''}>${b}</option>`).join('')}
+                                    </select>
+                                    <input type="text" value="${escapeHtml(r.room || '').replace(/"/g, '&quot;')}" onchange="updateTripRegistrationField('${escapeHtml(t.id)}','${escapeHtml(rk)}','room',this.value.trim())" placeholder="رقم الغرفة" class="app-input w-20 text-[10px] py-1 px-2 rounded-lg">
+                                    <button type="button" onclick="cancelTripRegistration('${escapeHtml(t.id)}','${escapeHtml(r.uid)}')" class="text-[10px] text-red-600 font-bold px-1.5">✕</button>
+                                </div>
+                            </div>`).join('')}
+                        </div>
+                    </details>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // ================= 7. SMART FOLLOW-UP DISTRIBUTION & PRIVATE LOG (توزيع الافتقاد الذكي والسجل السري) =================
+        function ensureFollowupSmartShape() {
+            if (!state.followupLogs || typeof state.followupLogs !== 'object') state.followupLogs = {};
+            if (!state.followupAssignments || typeof state.followupAssignments !== 'object') state.followupAssignments = {};
+            return { logs: state.followupLogs, assignments: state.followupAssignments };
+        }
+
+        function getAbsentYouthsForLatestSessions(minConsecutive) {
+            const needed = Math.max(1, Number(minConsecutive || 1));
+            const ledger = (state.attendanceLedger && typeof state.attendanceLedger === 'object') ? state.attendanceLedger : {};
+            const sessionDates = Object.keys(ledger).sort().reverse();
+            const youths = ensureArray(state.users).filter(u => u.role === 'youth');
+            if (sessionDates.length === 0) return [];
+            const recentDates = sessionDates.slice(0, needed);
+            return youths.filter(y => {
+                const yKey = typeof getAttendanceYouthKey === 'function' ? getAttendanceYouthKey(y.id) : String(y.id);
+                return recentDates.every(d => !(ledger[d] && ledger[d][yKey] && ledger[d][yKey].present));
+            });
+        }
+
+        function autoDistributeFollowup() {
+            if (!currentUser || currentUser.role !== 'leader') {
+                showToast('⚠️ لأمين الخدمة فقط', 'توزيع المتغيبين متاح لأمين الخدمة.');
+                return;
+            }
+            const servants = ensureArray(state.users).filter(u => u.role === 'servant' || u.role === 'leader');
+            if (servants.length === 0) return;
+            const absents = getAbsentYouthsForLatestSessions(1);
+            if (absents.length === 0) {
+                showToast('✅ ممتاز!', 'لا يوجد متغيبون عن آخر اجتماع للتوزيع.');
+                return;
+            }
+            const { assignments } = ensureFollowupSmartShape();
+            const nowIso = new Date().toISOString();
+            const newMap = {};
+            absents.forEach((y, idx) => {
+                const sameStageServants = servants.filter(s => s.stage && s.stage === y.grade);
+                const pool = sameStageServants.length > 0 ? sameStageServants : servants;
+                const chosen = pool[idx % pool.length];
+                const yKey = getProfileKey(y.id);
+                newMap[yKey] = {
+                    youthId: String(y.id),
+                    youthName: String(y.name || ''),
+                    youthGrade: String(y.grade || ''),
+                    youthPhone: String(y.phone || ''),
+                    servantId: String(chosen.id),
+                    servantName: String(chosen.name || ''),
+                    assignedAt: nowIso
+                };
+            });
+            state.followupAssignments = newMap;
+            saveStateToLocalCache(state);
+            renderSmartFollowupSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref('thanawyPatriarchsMasterV10/followupAssignments').set(newMap).catch(() => {});
+            }
+            showToast('⚡ تم التوزيع التلقائي', `تم توزيع ${absents.length} مخدوم غائب على ${servants.length} خدام بعدالة.`);
+        }
+
+        function addSmartFollowupLog() {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const youthId = (document.getElementById('followupLogYouthSelect')?.value || '').trim();
+            const type = (document.getElementById('followupLogType')?.value || '📞 مكالمة تليفون').trim();
+            const note = (document.getElementById('followupLogNote')?.value || '').trim().slice(0, 400);
+            if (!youthId || !note) {
+                showToast('⚠️ بيانات ناقصة', 'اختر المخدوم واكتب ملاحظة المتابعة أولاً.');
+                return;
+            }
+            const youth = ensureArray(state.users).find(u => String(u.id) === youthId);
+            const { logs } = ensureFollowupSmartShape();
+            const yKey = getProfileKey(youthId);
+            if (!logs[yKey] || typeof logs[yKey] !== 'object') logs[yKey] = {};
+            const logId = 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const nowIso = new Date().toISOString();
+            const entry = {
+                id: logId,
+                youthId,
+                youthName: (youth && youth.name) || '',
+                type,
+                note,
+                servantId: String(currentUser.id),
+                servantName: String(currentUser.name || ''),
+                createdAt: nowIso
+            };
+            logs[yKey][logId] = entry;
+            const inp = document.getElementById('followupLogNote');
+            if (inp) inp.value = '';
+            saveStateToLocalCache(state);
+            renderSmartFollowupSection();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/followupLogs/${yKey}/${logId}`).set(entry).catch(() => {});
+            }
+            showToast('💾 تم حفظ المتابعة', 'تمت إضافة الملاحظة السرية لسجل افتقاد المخدوم.');
+        }
+
+        function deleteSmartFollowupLog(youthId, logId) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            if (!confirm('حذف هذه الملاحظة من سجل الافتقاد؟')) return;
+            const { logs } = ensureFollowupSmartShape();
+            const yKey = getProfileKey(youthId);
+            if (logs[yKey] && logs[yKey][logId]) {
+                delete logs[yKey][logId];
+                saveStateToLocalCache(state);
+                renderSmartFollowupSection();
+                if (isCloudConnected && db && navigator.onLine) {
+                    db.ref(`thanawyPatriarchsMasterV10/followupLogs/${yKey}/${logId}`).remove().catch(() => {});
+                }
+            }
+        }
+
+        function renderSmartFollowupSection() {
+            const sel = document.getElementById('followupLogYouthSelect');
+            const assignBox = document.getElementById('followupAssignmentsList');
+            const timelineBox = document.getElementById('followupHistoryTimeline');
+            if (!sel || !assignBox || !timelineBox) return;
+            if (!currentUser || currentUser.role === 'youth') return;
+
+            const youths = ensureArray(state.users).filter(u => u.role === 'youth')
+                .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+            const prevVal = sel.value;
+            sel.innerHTML = `<option value="">-- اختر مخدوم لعرض/إضافة سجل افتقاده --</option>` + youths.map(y =>
+                `<option value="${escapeHtml(String(y.id))}">${escapeHtml(y.name)} (${escapeHtml(y.grade || 'ثانوي')})</option>`
+            ).join('');
+            if (prevVal && youths.some(y => String(y.id) === prevVal)) sel.value = prevVal;
+
+            const { logs, assignments } = ensureFollowupSmartShape();
+            const assignList = Object.values(assignments).filter(a => a && a.youthId);
+            const myAssignList = currentUser.role === 'leader'
+                ? assignList
+                : assignList.filter(a => String(a.servantId) === String(currentUser.id));
+
+            assignBox.innerHTML = myAssignList.length > 0 ? myAssignList.map(a => `
+                <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-blue-950 truncate">${escapeHtml(a.youthName)} <span class="text-[10px] text-slate-500">(${escapeHtml(a.youthGrade || '')})</span></p>
+                        <p class="text-[10px] text-emerald-800 font-bold">👤 الخادم المسؤول: ${escapeHtml(a.servantName)}</p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('followupLogYouthSelect').value='${escapeHtml(a.youthId)}';renderSmartFollowupSection();" class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">سجّل افتقاد</button>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا يوجد توزيع افتقاد نشط حالياً.</p>`;
+
+            const selectedYouthId = sel.value;
+            let entries = [];
+            if (selectedYouthId) {
+                const yKey = getProfileKey(selectedYouthId);
+                entries = Object.values(logs[yKey] || {});
+            } else {
+                Object.values(logs).forEach(map => {
+                    if (map && typeof map === 'object') entries.push(...Object.values(map));
+                });
+            }
+            entries = entries.filter(e => e && e.id).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
+
+            timelineBox.innerHTML = entries.length > 0 ? entries.map(e => `
+                <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-xs">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="font-extrabold text-blue-950">${escapeHtml(e.youthName)} • <span class="text-emerald-700">${escapeHtml(e.type)}</span></span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400">${escapeHtml(formatExactDateTimeAr(e.createdAt))}</span>
+                            <button type="button" onclick="deleteSmartFollowupLog('${escapeHtml(e.youthId)}','${escapeHtml(e.id)}')" class="text-[10px] text-red-500 font-bold">🗑️</button>
+                        </div>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">${escapeHtml(e.note)}</p>
+                    <p class="text-[10px] text-slate-400">🔒 بواسطة الخادم: ${escapeHtml(e.servantName)}</p>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا توجد ملاحظات مسجلة في السجل السري بعد.</p>`;
+        }
+
+        // ================= 8. SERVANTS LESSON PREP LIBRARY (مكتبة تحضير الدروس والألعاب) =================
+        function ensureLessonLibraryShape() {
+            if (!state.lessonLibrary || typeof state.lessonLibrary !== 'object' || Array.isArray(state.lessonLibrary)) state.lessonLibrary = {};
+            return state.lessonLibrary;
+        }
+
+        function addLessonLibraryItem() {
+            if (!currentUser || currentUser.role === 'youth') return;
+            const title = (document.getElementById('lessonLibTitle')?.value || '').trim();
+            const category = (document.getElementById('lessonLibCategory')?.value || '📖 درس روحي').trim();
+            const grade = (document.getElementById('lessonLibGrade')?.value || 'كل الفصول').trim();
+            const link = (document.getElementById('lessonLibLink')?.value || '').trim();
+            const notes = (document.getElementById('lessonLibNotes')?.value || '').trim();
+            if (!title) {
+                showToast('⚠️ اكتب العنوان', 'أدخل عنوان الدرس أو اللعبة أولاً.');
+                return;
+            }
+            const lib = ensureLessonLibraryShape();
+            const lessonId = 'les_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const item = {
+                id: lessonId,
+                title,
+                category,
+                grade,
+                link,
+                notes,
+                authorId: String(currentUser.id),
+                authorName: String(currentUser.name || ''),
+                createdAt: new Date().toISOString()
+            };
+            lib[lessonId] = item;
+            saveStateToLocalCache(state);
+            renderLessonLibrary();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/lessonLibrary/${lessonId}`).set(item).catch(() => {});
+            }
+            ['lessonLibTitle', 'lessonLibLink', 'lessonLibNotes'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            showToast('📚 تم الحفظ', 'تمت إضافة التحضير لمكتبة الخدام.');
+        }
+
+        function deleteLessonLibraryItem(lessonId) {
+            if (!currentUser || currentUser.role === 'youth') return;
+            if (!confirm('حذف هذا الدرس من مكتبة التحضير؟')) return;
+            const lib = ensureLessonLibraryShape();
+            delete lib[lessonId];
+            saveStateToLocalCache(state);
+            renderLessonLibrary();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/lessonLibrary/${lessonId}`).remove().catch(() => {});
+            }
+        }
+
+        function renderLessonLibrary() {
+            const list = document.getElementById('lessonLibraryList');
+            const badge = document.getElementById('lessonLibraryCountBadge');
+            if (!list) return;
+            const items = Object.values(ensureLessonLibraryShape())
+                .filter(i => i && i.id)
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+            if (badge) badge.textContent = `${items.length} درس`;
+            list.innerHTML = items.length > 0 ? items.map(it => {
+                const safeHref = it.link && /^https?:\/\//i.test(it.link) ? it.link : '';
+                return `
+                <div class="bg-white border border-indigo-200 rounded-2xl p-3.5 space-y-2 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-extrabold bg-indigo-50 text-indigo-900 border border-indigo-200 px-2 py-0.5 rounded-full">${escapeHtml(it.category)} • ${escapeHtml(it.grade)}</span>
+                            <h4 class="font-extrabold text-sm text-blue-950 mt-1">${escapeHtml(it.title)}</h4>
+                        </div>
+                        <button type="button" onclick="deleteLessonLibraryItem('${escapeHtml(it.id)}')" class="text-xs text-red-500 hover:text-red-700 font-bold shrink-0">🗑️</button>
+                    </div>
+                    ${it.notes ? `<p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(it.notes)}</p>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+                        <span>بواسطة: ${escapeHtml(it.authorName || '')} • ${escapeHtml(formatExactDateTimeAr(it.createdAt))}</span>
+                        ${safeHref ? `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-indigo-700 hover:underline">🔗 فتح الملف / العرض</a>` : ''}
+                    </div>
+                </div>`;
+            }).join('') : `<p class="md:col-span-2 text-xs text-slate-400 text-center py-4">مكتبة التحضير فارغة بعد — أضف أول درس أو عرض أو لعبة بالأعلى.</p>`;
+        }
+
+        // ================= 9. READY MONTHLY PDF / EXCEL REPORTS (التقارير الشهرية الجاهزة) =================
+        function computeMasterMonthlyReportData() {
+            const youths = ensureArray(state.users).filter(u => u.role === 'youth');
+            const ledger = (state.attendanceLedger && typeof state.attendanceLedger === 'object') ? state.attendanceLedger : {};
+            const allDates = Object.keys(ledger).sort().reverse();
+            const monthDates = allDates.slice(0, 4);
+            const grades = ['أولى ثانوي', 'تانية ثانوي', 'تالتة ثانوي', GRADUATED_GRADE];
+
+            const classRates = grades.map(g => {
+                const gYouths = youths.filter(y => (y.grade || 'غير محدد') === g);
+                const totalPossible = gYouths.length * Math.max(1, monthDates.length);
+                let hits = 0;
+                monthDates.forEach(d => {
+                    gYouths.forEach(y => {
+                        const yKey = typeof getAttendanceYouthKey === 'function' ? getAttendanceYouthKey(y.id) : String(y.id);
+                        if (ledger[d] && ledger[d][yKey] && ledger[d][yKey].present) hits++;
+                    });
+                });
+                const pct = totalPossible > 0 ? Math.round((hits / totalPossible) * 100) : 0;
+                return { grade: g, count: gYouths.length, hits, pct };
+            });
+
+            const absent3 = allDates.length >= 3 ? getAbsentYouthsForLatestSessions(3) : getAbsentYouthsForLatestSessions(Math.max(1, allDates.length));
+            const da = ensureDailyStateShape();
+            const topEngaged = youths.map(y => {
+                const attCount = getUserAttendanceSessionCount(y.id);
+                const dStats = computeDailyUserStats(da.users[getDailyUserKey(y.id)], getDailyDateKey());
+                const bibleCount = getUserBibleChaptersCount(y.id);
+                const score = (attCount * 10) + Number(y.tayoPoints || 0) + Number(dStats.totalPoints || 0) + (bibleCount * 5);
+                return { name: y.name, grade: y.grade || '', attCount, tayo: Number(y.tayoPoints || 0), daily: Number(dStats.totalPoints || 0), bible: bibleCount, score };
+            }).sort((a, b) => b.score - a.score).slice(0, 10);
+
+            return { monthDates, classRates, absent3, topEngaged };
+        }
+
+        function renderReadyMonthlyReportsPreview() {
+            const grid = document.getElementById('readyReportsPreviewGrid');
+            if (!grid) return;
+            const rep = computeMasterMonthlyReportData();
+            grid.innerHTML = `
+                <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-extrabold text-blue-950">📊 نسب حضور الفصول (آخر ${rep.monthDates.length || 0} اجتماعات)</h4>
+                    <div class="space-y-1.5">
+                        ${rep.classRates.map(c => `
+                            <div class="flex items-center justify-between text-xs bg-white border border-blue-100 rounded-xl px-2.5 py-1.5">
+                                <span class="font-bold text-blue-950">${escapeHtml(formatStageAsClass(c.grade))} (${c.count})</span>
+                                <span class="font-black text-emerald-700">${c.pct}%</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="bg-red-50/70 border border-red-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-extrabold text-red-900">🚨 متغيبون ${rep.monthDates.length >= 3 ? '3 جمع متتالية' : 'عن آخر الاجتماعات'} (${rep.absent3.length})</h4>
+                    <div class="space-y-1 max-h-40 overflow-y-auto">
+                        ${rep.absent3.length > 0 ? rep.absent3.slice(0, 15).map(y => `
+                            <div class="text-xs bg-white border border-red-100 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                <span class="font-bold text-red-950 truncate">${escapeHtml(y.name)}</span>
+                                <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(y.grade || '')}</span>
+                            </div>
+                        `).join('') : '<p class="text-[11px] text-emerald-700 font-bold">ممتاز! لا يوجد متغيبون 3 جمع متتالية.</p>'}
+                    </div>
+                </div>
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-extrabold text-amber-950">🏆 أكثر المخدومين التزاماً وتفاعلاً</h4>
+                    <div class="space-y-1 max-h-40 overflow-y-auto">
+                        ${rep.topEngaged.slice(0, 8).map((y, i) => `
+                            <div class="text-xs bg-white border border-amber-100 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                <span class="font-bold text-blue-950 truncate">${i + 1}. ${escapeHtml(y.name)}</span>
+                                <span class="text-[10px] font-black text-amber-800 shrink-0">⚡ ${y.score}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportMasterMonthlyExcelReport() {
+            if (typeof XLSX === 'undefined') {
+                showToast('⚠️ غير متاح', 'مكتبة Excel لم تتحمل بعد.');
+                return;
+            }
+            const rep = computeMasterMonthlyReportData();
+            const wb = XLSX.utils.book_new();
+            const ws1 = XLSX.utils.json_to_sheet(rep.classRates.map(c => ({
+                'الفصل': formatStageAsClass(c.grade),
+                'عدد المخدومين': c.count,
+                'إجمالي الحضور': c.hits,
+                'نسبة الحضور %': c.pct + '%'
+            })));
+            const ws2 = XLSX.utils.json_to_sheet(rep.absent3.length ? rep.absent3.map((y, i) => ({
+                'م': i + 1,
+                'الاسم': y.name,
+                'الفصل': y.grade || '',
+                'الموبايل': y.phone || ''
+            })) : [{ 'ملاحظة': 'لا يوجد متغيبون 3 جمع متتالية' }]);
+            const ws3 = XLSX.utils.json_to_sheet(rep.topEngaged.map((y, i) => ({
+                'الترتيب': i + 1,
+                'الاسم': y.name,
+                'الفصل': y.grade || '',
+                'مرات الحضور': y.attCount,
+                'الطايو': y.tayo,
+                'التفاعل اليومي': y.daily,
+                'قراءة الكتاب': y.bible,
+                'الإجمالي': y.score
+            })));
+            XLSX.utils.book_append_sheet(wb, ws1, 'نسب_حضور_الفصول');
+            XLSX.utils.book_append_sheet(wb, ws2, 'المتغيبين_3_جمع');
+            XLSX.utils.book_append_sheet(wb, ws3, 'الأكثر_تفاعلا');
+            XLSX.writeFile(wb, `التقرير_الشهري_أسرة_البطاركة_${getDailyDateKey()}.xlsx`);
+            showToast('📥 تم التحميل', 'تم تصدير التقرير الشهري الشامل بصيغة Excel.');
+        }
+
+        function printMasterMonthlyPdfReport() {
+            const rep = computeMasterMonthlyReportData();
+            const win = window.open('', '_blank', 'width=900,height=700');
+            if (!win) {
+                showToast('⚠️ النوافذ المنبثقة محظورة', 'اسمح بفتح نافذة الطباعة لحفظ التقرير كـ PDF.');
+                return;
+            }
+            const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>التقرير الشهري - أسرة البطاركة</title>
+                <style>body{font-family:Cairo,Arial,sans-serif;padding:24px;color:#0f1e36}h1,h2{color:#132c5e}table{width:100%;border-collapse:collapse;margin:12px 0 24px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right;font-size:13px}th{background:#f1f5f9}</style>
+                </head><body>
+                <h1>⛪ التقرير الشهري الشامل — أسرة البطاركة</h1>
+                <p>تاريخ التقرير: ${escapeHtml(getDailyDateKey())} • آخر ${rep.monthDates.length} اجتماعات</p>
+                <h2>1. نسب حضور الفصول</h2>
+                <table><thead><tr><th>الفصل</th><th>عدد المخدومين</th><th>نسبة الحضور</th></tr></thead><tbody>
+                ${rep.classRates.map(c => `<tr><td>${escapeHtml(formatStageAsClass(c.grade))}</td><td>${c.count}</td><td><b>${c.pct}%</b></td></tr>`).join('')}
+                </tbody></table>
+                <h2>2. قائمة المتغيبين 3 جمع متتالية (${rep.absent3.length})</h2>
+                <table><thead><tr><th>#</th><th>الاسم</th><th>الفصل</th><th>الموبايل</th></tr></thead><tbody>
+                ${rep.absent3.length ? rep.absent3.map((y, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(y.name)}</td><td>${escapeHtml(y.grade || '')}</td><td>${escapeHtml(y.phone || '')}</td></tr>`).join('') : '<tr><td colspan="4">لا يوجد متغيبون 3 جمع متتالية</td></tr>'}
+                </tbody></table>
+                <h2>3. أكثر المخدومين التزاماً وتفاعلاً</h2>
+                <table><thead><tr><th>#</th><th>الاسم</th><th>الفصل</th><th>حضور</th><th>طايو</th><th>تفاعل</th><th>كتاب مقدس</th><th>الإجمالي</th></tr></thead><tbody>
+                ${rep.topEngaged.map((y, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(y.name)}</td><td>${escapeHtml(y.grade || '')}</td><td>${y.attCount}</td><td>${y.tayo}</td><td>${y.daily}</td><td>${y.bible}</td><td><b>${y.score}</b></td></tr>`).join('')}
+                </tbody></table>
+                <script>window.onload=function(){window.print();};<\/script></body></html>`;
+            win.document.open();
+            win.document.write(htmlDoc);
+            win.document.close();
+        }
+
         function renderAll() {
             applyChurchSettings();
             updateHeaderUserIdentity();
@@ -12440,7 +13887,11 @@
             renderLeaderAccountTools();
             checkBirthdays();
             renderAnnouncements();
+            updatePushNotifStatusUI();
+            renderTripsSection();
             renderDailyActivities();
+            renderGroupBiblePlan();
+            renderTayoStore();
             renderUserProfile();
             renderSegments();
             renderHymns();
@@ -12449,7 +13900,10 @@
             renderChatSection();
             renderYouthList();
             renderServantWorkspace();
+            renderSmartFollowupSection();
+            renderLessonLibrary();
             renderLeaderDashboard();
+            renderReadyMonthlyReportsPreview();
             renderAnnualPromotionPanel();
             renderClassesManager();
             renderClassReports();

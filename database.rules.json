@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "thanawyPatriarchsMasterV10": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "attendanceLedger": {
+        "$sessionDate": {
+          "$youthKey": {
+            ".validate": "newData.hasChildren(['present'])"
+          }
+        }
+      },
+      "tayoStore": {
+        "items": {
+          "$itemId": {
+            ".validate": "newData.hasChildren(['name', 'cost'])"
+          }
+        },
+        "orders": {
+          "$orderId": {
+            ".validate": "newData.hasChildren(['itemId', 'userId', 'cost', 'status'])"
+          }
+        }
+      },
+      "trips": {
+        "$tripId": {
+          ".validate": "newData.hasChildren(['title'])"
+        }
+      },
+      "followupLogs": {
+        "$youthKey": {
+          "$logId": {
+            ".validate": "newData.hasChildren(['note', 'servantId'])"
+          }
+        }
+      },
+      "lessonLibrary": {
+        "$lessonId": {
+          ".validate": "newData.hasChildren(['title', 'authorId'])"
+        }
+      }
+    }
+  }
+}
