@@ -1149,6 +1149,10 @@
                                 <div id="regImportedNotice" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl p-2.5 text-[11px] font-bold leading-relaxed"></div>
 
                                 <div id="regYouthFields" class="space-y-2.5">
+                                    <div>
+                                        <label for="regParentPhone" class="text-xs font-bold text-slate-700 block mb-1">رقم تليفون ولي الأمر (يظهر للخدام فقط للمتابعة)</label>
+                                        <input id="regParentPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx (اختياري)" class="app-input phone-input w-full text-xs py-2.5 px-3 rounded-xl">
+                                    </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                         <div>
                                             <label for="regGrade" class="text-xs font-bold text-slate-700 block mb-1">الفصل</label>
@@ -2191,6 +2195,28 @@
                                         <button type="button" onclick="openQrAttendanceScanner()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-3 rounded-xl shadow flex items-center gap-1.5 shrink-0">
                                             <i class="fa-solid fa-qrcode text-amber-300"></i> مسح QR للحضور السريع
                                         </button>
+                                        <button type="button" onclick="mergeDuplicateYouthsInState()" title="دمج أي مخدومين متشابهين بالاسم أو الموبايل تلقائياً" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold px-3.5 py-3 rounded-xl flex items-center gap-1.5 shrink-0">
+                                            <i class="fa-solid fa-code-merge"></i> دمج المكررين
+                                        </button>
+                                    </div>
+                                    <!-- نافذة عرض وطباعة كارت QR لأي مخدوم -->
+                                    <div id="youthQrViewerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                                        <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl border-2 border-indigo-200 text-center">
+                                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                                                <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-qrcode text-indigo-700 ml-1"></i> كارت QR الخاص بالمخدوم</h3>
+                                                <button type="button" onclick="closeYouthQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 font-black">✕</button>
+                                            </div>
+                                            <div class="space-y-1">
+                                                <p id="youthQrModalName" class="font-black text-base text-blue-950"></p>
+                                                <p id="youthQrModalGrade" class="text-xs font-bold text-slate-500"></p>
+                                            </div>
+                                            <div id="youthQrModalCanvas" class="inline-flex items-center justify-center bg-white p-3 rounded-2xl border-2 border-indigo-200 shadow-sm min-w-[180px] min-h-[180px]"></div>
+                                            <p id="youthQrModalCode" class="text-[11px] font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl py-1.5 px-3 select-all"></p>
+                                            <div class="flex gap-2 justify-center pt-1">
+                                                <button type="button" onclick="printYouthQrCard()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">🖨️ طباعة الكارت</button>
+                                                <button type="button" onclick="closeYouthQrModal()" class="bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl">إغلاق</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <!-- نافذة ماسح QR للحضور السريع (أونلاين وأوفلاين) -->
                                     <div id="qrScannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2220,8 +2246,11 @@
                                         <p class="text-xs text-slate-500">يُضاف إلى كشف الحضور والفصل المحدد، ويمكن تفعيل حسابه لاحقاً.</p>
                                         <input id="newYouthName" type="text" placeholder="الاسم بالكامل" class="app-input w-full text-xs p-2.5 rounded-xl">
                                         <div class="grid grid-cols-2 gap-2">
-                                            <input id="newYouthPhone" type="tel" placeholder="رقم التليفون (اختياري)" class="app-input phone-input text-xs p-2.5 rounded-xl">
-                                            <input id="newYouthBirth" type="date" class="app-input text-xs p-2.5 rounded-xl">
+                                            <input id="newYouthPhone" type="tel" placeholder="رقم تليفون المخدوم (اختياري)" class="app-input phone-input text-xs p-2.5 rounded-xl">
+                                            <input id="newYouthParentPhone" type="tel" placeholder="رقم ولي الأمر (يظهر للخدام فقط)" class="app-input phone-input text-xs p-2.5 rounded-xl">
+                                        </div>
+                                        <div>
+                                            <input id="newYouthBirth" type="date" class="app-input w-full text-xs p-2.5 rounded-xl">
                                         </div>
                                         <div>
                                             <select id="newYouthGrade" onchange="populateClassSelectByStage('newYouthGrade', 'newYouthClass', { emptyLabel: 'بدون فصل محدد' })" class="app-input w-full text-xs p-2.5 rounded-xl font-bold">
@@ -3059,6 +3088,10 @@
                     <label class="text-xs font-bold text-slate-600 block mb-1">العنوان بالتفصيل:</label>
                     <input id="editProfAddress" type="text" class="app-input w-full text-xs p-2.5 rounded-xl">
                 </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">رقم ولي الأمر (يظهر للخدام فقط للمتابعة):</label>
+                    <input id="editProfParentPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx (اختياري)" class="app-input phone-input w-full text-xs p-2.5 rounded-xl">
+                </div>
                 <div class="flex gap-2 pt-2">
                     <button onclick="saveEditedProfile()" class="flex-1 coptic-gradient text-white text-xs font-bold py-2.5 rounded-xl">حفظ التعديلات</button>
                     <button onclick="closeEditProfileModal()" class="px-4 bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl">إلغاء</button>
@@ -3303,6 +3336,10 @@
                 <div>
                     <label class="text-xs font-bold text-slate-600 block mb-1">العنوان:</label>
                     <input id="staffEditYouthAddress" type="text" class="app-input w-full text-xs p-2.5 rounded-xl">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">رقم ولي الأمر (يظهر للخدام فقط):</label>
+                    <input id="staffEditYouthParentPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" class="app-input phone-input w-full text-xs p-2.5 rounded-xl">
                 </div>
                 <div class="flex gap-2 pt-2">
                     <button onclick="saveStaffEditedYouth()" class="flex-1 coptic-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow">حفظ التعديلات</button>
@@ -5777,11 +5814,13 @@
                 let birthdate = '';
                 let address = '';
                 let father = '';
+                let parentPhone = '';
 
                 if (regSelectedRole === 'youth') {
                     birthdate = document.getElementById('regBirthdate').value;
                     address = document.getElementById('regAddress').value.trim();
                     father = document.getElementById('regFather').value.trim();
+                    parentPhone = normalizePhone(document.getElementById('regParentPhone')?.value || '');
                     if (!birthdate || !address || !father) {
                         err.textContent = 'من فضلك أكمل تاريخ الميلاد والعنوان وأب الاعتراف!';
                         err.classList.remove('hidden');
@@ -5809,8 +5848,9 @@
 
                 let existingUser = state.users.find(u => normalizePhone(u.phone) === phone);
                 if (!existingUser && regSelectedRole === 'youth') {
-                    // ملف مستورد بدون رقم موبايل: نربطه بالاسم الكامل إن كان مطابقاً لملف واحد فقط
-                    existingUser = findUnlinkedYouthByName(name);
+                    existingUser = typeof findMatchingYouthSmart === 'function'
+                        ? findMatchingYouthSmart({ name, phone, parentPhone, birthdate })
+                        : findUnlinkedYouthByName(name);
                 }
                 if (existingUser) {
                     if (regSelectedRole === 'youth' && existingUser.role === 'youth' && (!existingUser.password || existingUser.hasLogin === false)) {
@@ -5819,6 +5859,7 @@
                         }
                         existingUser.name = name || existingUser.name;
                         existingUser.phone = phone;
+                        if (parentPhone) existingUser.parentPhone = parentPhone;
                         existingUser.password = password;
                         existingUser.hasLogin = true;
                         existingUser.linkedAt = new Date().toISOString();
@@ -5847,11 +5888,11 @@
                         }
                         clearRegYouthAvatar();
                         completeLogin(existingUser);
-                        showToast('🎉 تم تفعيل حسابك بنجاح', 'تم ربط حسابك بسجل حضورك ونقاط الطايو السابقة!');
+                        showToast('🎉 تم تفعيل وربط حسابك بنجاح', 'تم دمج وربط حسابك بسجل حضورك ونقاط الطايو السابقة!');
                         return;
                     }
 
-                    err.textContent = 'رقم الموبايل مسجل بالفعل! يمكنك تسجيل الدخول مباشرة.';
+                    err.textContent = 'هذا المخدوم مسجل بالفعل (نفس الرقم أو الاسم)! يمكنك تسجيل الدخول مباشرة.';
                     err.classList.remove('hidden');
                     return;
                 }
@@ -5862,6 +5903,7 @@
                     id: newUserId,
                     name,
                     phone,
+                    parentPhone: regSelectedRole === 'youth' ? parentPhone : '',
                     password,
                     hasLogin: true,
                     role: regSelectedRole,
@@ -7370,6 +7412,8 @@
             document.getElementById('editProfBirthdate').value = me.birthdate || '';
             document.getElementById('editProfFather').value = me.father || '';
             document.getElementById('editProfAddress').value = me.address || '';
+            const ppEl = document.getElementById('editProfParentPhone');
+            if (ppEl) ppEl.value = me.parentPhone || '';
             const inp = document.getElementById('editProfAvatarInput');
             if (inp) inp.value = '';
             updateEditProfAvatarPreview(tempEditProfAvatar, me.name);
@@ -7391,6 +7435,8 @@
             me.birthdate = document.getElementById('editProfBirthdate').value;
             me.father = document.getElementById('editProfFather').value.trim();
             me.address = document.getElementById('editProfAddress').value.trim();
+            const ppEl = document.getElementById('editProfParentPhone');
+            if (ppEl) me.parentPhone = normalizePhone(ppEl.value);
             me.avatar = tempEditProfAvatar || '';
             currentUser = me;
             closeEditProfileModal();
@@ -9041,10 +9087,16 @@
                                 <p class="text-xs text-slate-600">أب الاعتراف: <b>${escapeHtml(y.father || 'غير مسجل')}</b></p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-red-500 ml-1"></i>${escapeHtml(y.address || 'العنوان غير مسجل')}</p>
                                 <p class="text-xs text-slate-600"><i class="fa-solid fa-cake-candles text-pink-500 ml-1"></i>تاريخ الميلاد: ${escapeHtml(y.birthdate || 'غير مسجل')} • حضور: <b data-att-count="${escapeHtml(String(y.id))}">${attCount}</b> مرة</p>
-                                ${y.phone ? `<a href="tel:${escapeHtml(y.phone)}" class="inline-block text-xs text-blue-800 font-extrabold mt-0.5"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(y.phone)}</a>` : `<span class="inline-block text-[11px] text-slate-400">رقم التليفون غير مسجل</span>`}
+                                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                    ${y.phone ? `<a href="tel:${escapeHtml(y.phone)}" class="inline-flex items-center text-xs text-blue-800 font-extrabold"><i class="fa-solid fa-phone ml-1"></i>${escapeHtml(y.phone)}</a>` : `<span class="text-[11px] text-slate-400">رقم التليفون غير مسجل</span>`}
+                                    ${y.parentPhone ? `<span class="inline-flex items-center text-[11px] bg-indigo-50 text-indigo-900 border border-indigo-200 font-extrabold px-2 py-0.5 rounded-lg">👨‍👦 ولي الأمر: ${escapeHtml(y.parentPhone)}</span>` : ''}
+                                </div>
                                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                                    <button onclick="editYouthRecord('${y.id}')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-pen ml-1"></i> تعديل الملف</button>
-                                    <button onclick="openDeleteYouthModal('${y.id}')" class="text-[11px] bg-red-50 hover:bg-red-600 hover:text-white text-red-700 border border-red-200 font-bold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash-can ml-1"></i> حذف المخدوم</button>
+                                    ${y.phone ? `<a href="${escapeHtml(formatWhatsAppUrl(y.phone))}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> واتساب المخدوم</a>` : ''}
+                                    ${y.parentPhone ? `<a href="${escapeHtml(formatWhatsAppUrl(y.parentPhone))}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-teal-700 hover:bg-teal-800 text-white font-extrabold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> واتساب ولي الأمر</a>` : ''}
+                                    <button type="button" onclick="openYouthQrModal('${escapeHtml(String(y.id))}')" class="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-extrabold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-qrcode ml-1"></i> كارت QR</button>
+                                    <button onclick="editYouthRecord('${y.id}')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-pen ml-1"></i> تعديل</button>
+                                    <button onclick="openDeleteYouthModal('${y.id}')" class="text-[11px] bg-red-50 hover:bg-red-600 hover:text-white text-red-700 border border-red-200 font-bold px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash-can ml-1"></i> حذف</button>
                                 </div>
                             </div>
                         </div>
@@ -9509,6 +9561,8 @@
             populateClassSelectByStage('staffEditYouthGrade', 'staffEditYouthClass', { emptyLabel: 'بدون فصل محدد', preserveValue: y.classId || '' });
             document.getElementById('staffEditYouthFather').value = y.father || '';
             document.getElementById('staffEditYouthAddress').value = y.address || '';
+            const spEl = document.getElementById('staffEditYouthParentPhone');
+            if (spEl) spEl.value = y.parentPhone || '';
             const inp = document.getElementById('staffYouthAvatarInput');
             if (inp) inp.value = '';
             updateStaffYouthAvatarPreview(tempStaffYouthAvatar, y.name);
@@ -9540,6 +9594,8 @@
             y.classId = getStageClassId(y.grade);
             y.father = document.getElementById('staffEditYouthFather').value.trim();
             y.address = document.getElementById('staffEditYouthAddress').value.trim();
+            const spEl = document.getElementById('staffEditYouthParentPhone');
+            if (spEl) y.parentPhone = normalizePhone(spEl.value);
             y.avatar = tempStaffYouthAvatar || '';
             y.lastEditedBy = currentUser.name;
             y.lastEditedAt = new Date().toISOString();
@@ -9559,20 +9615,201 @@
                 </div>`).join('') : '<p class="text-xs text-slate-400">سيظهر هنا اسم الخادم الذي سجل أو ألغى الحضور.</p>';
         }
 
+        function formatWhatsAppUrl(rawPhone) {
+            const clean = normalizePhone(rawPhone);
+            if (!clean || clean.length < 10) return '#';
+            const intl = clean.startsWith('0') ? ('2' + clean) : clean;
+            return `https://wa.me/${intl}`;
+        }
+
+        function getYouthFirstTwoWordsKey(name) {
+            const key = typeof xlNorm === 'function' ? xlNorm(name) : String(name || '').trim().toLowerCase();
+            return key.split(' ').filter(Boolean).slice(0, 2).join(' ');
+        }
+
+        function findMatchingYouthSmart({ name, phone, parentPhone, birthdate, excludeId } = {}) {
+            const cleanPhone = normalizePhone(phone);
+            const cleanParent = normalizePhone(parentPhone);
+            const fullKey = typeof xlNameKey === 'function' ? xlNameKey(name) : String(name || '').trim().toLowerCase();
+            const twoKey = getYouthFirstTwoWordsKey(name);
+            const youths = ensureArray(state.users).filter(u => u && u.role === 'youth' && (!excludeId || String(u.id) !== String(excludeId)));
+
+            // 1. تطابق مباشر برقم التليفون
+            if (cleanPhone) {
+                const byPhone = youths.find(u => normalizePhone(u.phone) === cleanPhone);
+                if (byPhone) return byPhone;
+            }
+            // 2. تطابق مباشر بالاسم الكامل (بعد التطبيع العربي)
+            if (fullKey) {
+                const byName = youths.find(u => (typeof xlNameKey === 'function' ? xlNameKey(u.name) : String(u.name || '').trim().toLowerCase()) === fullKey);
+                if (byName) return byName;
+            }
+            // 3. تطابق بالاسمين الأولين + رقم ولي الأمر أو تاريخ الميلاد
+            if (twoKey && twoKey.includes(' ')) {
+                const bySimilar = youths.find(u => {
+                    if (getYouthFirstTwoWordsKey(u.name) !== twoKey) return false;
+                    if (cleanParent && normalizePhone(u.parentPhone) === cleanParent) return true;
+                    if (birthdate && u.birthdate && String(u.birthdate) === String(birthdate)) return true;
+                    return false;
+                });
+                if (bySimilar) return bySimilar;
+            }
+            return null;
+        }
+
+        function mergeTwoYouthRecords(primary, dup) {
+            if (!primary || !dup) return primary;
+            if (!primary.phone && dup.phone) primary.phone = normalizePhone(dup.phone);
+            if (!primary.parentPhone && dup.parentPhone) primary.parentPhone = normalizePhone(dup.parentPhone);
+            if (!primary.birthdate && dup.birthdate) primary.birthdate = dup.birthdate;
+            if (!primary.father && dup.father) primary.father = dup.father;
+            if (!primary.address && dup.address) primary.address = dup.address;
+            if (!primary.avatar && dup.avatar) primary.avatar = dup.avatar;
+            if (!primary.password && dup.password) {
+                primary.password = dup.password;
+                primary.hasLogin = dup.hasLogin !== false;
+            }
+            const mergedDates = new Set([...ensureArray(primary.attendanceDates), ...ensureArray(dup.attendanceDates)]);
+            primary.attendanceDates = Array.from(mergedDates).sort();
+            primary.tayoBalance = Number(primary.tayoBalance || 0) + Number(dup.tayoBalance || 0);
+            primary.tayoPoints = Number(primary.tayoPoints || 0) + Number(dup.tayoPoints || 0);
+            primary.tayoHistory = [...ensureArray(primary.tayoHistory), ...ensureArray(dup.tayoHistory)];
+            primary.followupHistory = [...ensureArray(primary.followupHistory), ...ensureArray(dup.followupHistory)];
+            primary.communionRecords = [...ensureArray(primary.communionRecords), ...ensureArray(dup.communionRecords)];
+            primary.confessionRecords = [...ensureArray(primary.confessionRecords), ...ensureArray(dup.confessionRecords)];
+
+            // نقل سجلات attendanceLedger من المكرر إلى الأساسي
+            if (state.attendanceLedger && typeof state.attendanceLedger === 'object' && typeof getAttendanceYouthKey === 'function') {
+                const pKey = getAttendanceYouthKey(primary.id);
+                const dKey = getAttendanceYouthKey(dup.id);
+                Object.values(state.attendanceLedger).forEach(sessMap => {
+                    if (sessMap && sessMap[dKey]) {
+                        if (!sessMap[pKey] || !sessMap[pKey].present) {
+                            sessMap[pKey] = { ...sessMap[dKey], youthId: String(primary.id), youthName: primary.name };
+                        }
+                        delete sessMap[dKey];
+                    }
+                });
+            }
+            return primary;
+        }
+
+        async function mergeDuplicateYouthsInState() {
+            if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
+            const users = ensureArray(state.users);
+            const nonYouths = users.filter(u => u && u.role !== 'youth');
+            const youths = users.filter(u => u && u.role === 'youth');
+            // نرتب بحيث الحسابات المفعّلة (hasLogin) تأتي أولاً لتكون هي الأساس
+            youths.sort((a, b) => (b.hasLogin !== false ? 1 : 0) - (a.hasLogin !== false ? 1 : 0));
+
+            const kept = [];
+            let mergedCount = 0;
+            youths.forEach(y => {
+                const yPhone = normalizePhone(y.phone);
+                const yParent = normalizePhone(y.parentPhone);
+                const yKey = typeof xlNameKey === 'function' ? xlNameKey(y.name) : String(y.name || '').trim().toLowerCase();
+                const yTwo = getYouthFirstTwoWordsKey(y.name);
+                const existing = kept.find(k => {
+                    if (yPhone && normalizePhone(k.phone) === yPhone) return true;
+                    const kKey = typeof xlNameKey === 'function' ? xlNameKey(k.name) : String(k.name || '').trim().toLowerCase();
+                    if (yKey && kKey === yKey) return true;
+                    if (yTwo && yTwo.includes(' ') && getYouthFirstTwoWordsKey(k.name) === yTwo) {
+                        if (yParent && normalizePhone(k.parentPhone) === yParent) return true;
+                        if (y.birthdate && k.birthdate && String(y.birthdate) === String(k.birthdate)) return true;
+                    }
+                    return false;
+                });
+                if (existing) {
+                    mergeTwoYouthRecords(existing, y);
+                    mergedCount++;
+                } else {
+                    kept.push(y);
+                }
+            });
+
+            if (mergedCount === 0) {
+                showToast('✅ لا يوجد تكرار', 'جميع أسماء وأرقام المخدومين فريدة ولا يوجد أي تكرار للدمج.');
+                return;
+            }
+            if (!confirm(`تم اكتشاف ${mergedCount} سجل مكرر للمخدومين. هل تريد دمجهم تلقائياً مع الحفاظ على كل الحضور ونقاط الطايو؟`)) return;
+            state.users = [...nonYouths, ...kept];
+            await saveState();
+            renderYouthList();
+            showToast('🔗 تم الدمج بنجاح', `تم دمج ${mergedCount} سجل مكرر بدون فقدان أي حضور أو طايو.`);
+        }
+
+        function openYouthQrModal(youthId) {
+            const y = ensureArray(state.users).find(u => String(u.id) === String(youthId) && u.role === 'youth');
+            if (!y) return;
+            const modal = document.getElementById('youthQrViewerModal');
+            const nameEl = document.getElementById('youthQrModalName');
+            const gradeEl = document.getElementById('youthQrModalGrade');
+            const codeEl = document.getElementById('youthQrModalCode');
+            const canvasWrap = document.getElementById('youthQrModalCanvas');
+            if (!modal || !canvasWrap) return;
+            const qrVal = buildYouthQrCodeValue(y.id);
+            if (nameEl) nameEl.textContent = y.name || '';
+            if (gradeEl) gradeEl.textContent = formatStageAsClass(y.grade);
+            if (codeEl) codeEl.textContent = qrVal;
+            canvasWrap.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(canvasWrap, { text: qrVal, width: 170, height: 170, colorDark: '#0f1e36', colorLight: '#ffffff' });
+            } else {
+                canvasWrap.innerHTML = `<span class="text-xs font-bold text-slate-600">${escapeHtml(qrVal)}</span>`;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeYouthQrModal() {
+            const modal = document.getElementById('youthQrViewerModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function printYouthQrCard() {
+            const name = document.getElementById('youthQrModalName')?.textContent || '';
+            const grade = document.getElementById('youthQrModalGrade')?.textContent || '';
+            const code = document.getElementById('youthQrModalCode')?.textContent || '';
+            const imgEl = document.querySelector('#youthQrModalCanvas img') || document.querySelector('#youthQrModalCanvas canvas');
+            const imgSrc = imgEl ? (imgEl.tagName === 'CANVAS' ? imgEl.toDataURL('image/png') : imgEl.src) : '';
+            const win = window.open('', '_blank', 'width=420,height=520');
+            if (!win) return;
+            win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كارت QR - ${escapeHtml(name)}</title><style>body{font-family:Cairo,Arial,sans-serif;text-align:center;padding:24px}.card{border:2px solid #132c5e;border-radius:20px;padding:20px;max-width:300px;margin:0 auto}h2{margin:6px 0;color:#132c5e}p{margin:4px 0;color:#475569;font-size:13px}img{margin:14px auto;display:block;width:190px;height:190px}</style></head><body><div class="card"><p>⛪ كارت حضور أسرة البطاركة</p><h2>${escapeHtml(name)}</h2><p>${escapeHtml(grade)}</p>${imgSrc ? `<img src="${imgSrc}">` : ''}<p><b>${escapeHtml(code)}</b></p></div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+            win.document.close();
+        }
+
         function addYouthWithoutAccount() {
             if (!currentUser || !['servant', 'leader'].includes(currentUser.role)) return;
             const name = document.getElementById('newYouthName').value.trim();
             const phone = normalizePhone(document.getElementById('newYouthPhone').value);
-            if (!name) { showToast('بيانات ناقصة', 'اكتب الاسم بالكامل أولاً.'); return; }
-            if (phone && state.users.some(u => normalizePhone(u.phone) === phone)) { showToast('رقم مستخدم', 'رقم التليفون مرتبط بحساب مسجل بالفعل.'); return; }
+            const parentPhone = normalizePhone(document.getElementById('newYouthParentPhone')?.value || '');
+            const birthdate = document.getElementById('newYouthBirth').value;
+            const father = document.getElementById('newYouthFather').value.trim();
+            const address = document.getElementById('newYouthAddress').value.trim();
             const grade = document.getElementById('newYouthGrade').value;
+            if (!name) { showToast('بيانات ناقصة', 'اكتب الاسم بالكامل أولاً.'); return; }
+
+            // منع التكرار: دمج تلقائي لو المخدوم موجود بالفعل بالرقم أو الاسم أو بيانات متشابهة
+            const existing = findMatchingYouthSmart({ name, phone, parentPhone, birthdate });
+            if (existing) {
+                if (phone && !existing.phone) existing.phone = phone;
+                if (parentPhone && !existing.parentPhone) existing.parentPhone = parentPhone;
+                if (birthdate && !existing.birthdate) existing.birthdate = birthdate;
+                if (father && !existing.father) existing.father = father;
+                if (address && !existing.address) existing.address = address;
+                if (grade && !existing.grade) { existing.grade = grade; existing.classId = getStageClassId(grade); }
+                ['newYouthName','newYouthPhone','newYouthParentPhone','newYouthBirth','newYouthFather','newYouthAddress'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+                saveState();
+                showToast('🔗 تم الدمج بدون تكرار', `المخدوم «${existing.name}» مسجل بالفعل — تم تحديث وربط بياناته الجديدة به.`);
+                return;
+            }
+
             const classId = getStageClassId(grade);
             const youth = {
-                id: 'youth_' + Date.now(), name, phone, password: '', role: 'youth',
+                id: 'youth_' + Date.now(), name, phone, parentPhone, password: '', role: 'youth',
                 grade, classId, avatar: '',
-                birthdate: document.getElementById('newYouthBirth').value,
-                father: document.getElementById('newYouthFather').value.trim(),
-                address: document.getElementById('newYouthAddress').value.trim(),
+                birthdate, father, address,
                 anonCode: 'كود سري #' + Math.floor(100 + Math.random() * 900),
                 present: false, attendanceDates: [], attendanceRecords: [],
                 followupHistory: [], communionRecords: [], confessionRecords: [],
@@ -9580,9 +9817,11 @@
                 createdBy: currentUser.name, createdAt: new Date().toISOString()
             };
             state.users.push(youth);
-            ['newYouthName','newYouthPhone','newYouthBirth','newYouthFather','newYouthAddress'].forEach(id => document.getElementById(id).value = '');
+            ['newYouthName','newYouthPhone','newYouthParentPhone','newYouthBirth','newYouthFather','newYouthAddress'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
             saveState();
-            showToast('تمت إضافة المخدوم', 'أُضيف إلى كشف الحضور، ويمكنه لاحقاً تفعيل حسابه من (إنشاء حساب جديد) بنفس الرقم.');
+            showToast('تمت إضافة المخدوم', 'أُضيف إلى كشف الحضور ومعه كارت QR جاهز فوراً.');
         }
 
         // ================= CLASSES MANAGER =================
@@ -9840,9 +10079,9 @@
 
         function downloadExcelTemplate() {
             const rows = [
-                ['الاسم بالكامل', 'رقم الموبايل', 'تاريخ الميلاد', 'أب الاعتراف', 'العنوان', 'الفصل'],
-                ['بيتر عماد فايز', '01234567890', '2009-05-14', 'أبونا أنطونيوس', 'مدينة النور - شارع 10', 'فصل تانية ثانوي'],
-                ['كراس عادل سامي', '01098765432', '2009-11-02', 'أبونا مينا', 'مدينة النور - عمارة 5', 'فصل تانية ثانوي']
+                ['الاسم بالكامل', 'رقم الموبايل', 'رقم ولي الأمر', 'تاريخ الميلاد', 'أب الاعتراف', 'العنوان', 'الفصل'],
+                ['بيتر عماد فايز', '01234567890', '01223344556', '2009-05-14', 'أبونا أنطونيوس', 'مدينة النور - شارع 10', 'فصل تانية ثانوي'],
+                ['كراس عادل سامي', '01098765432', '01011223344', '2009-11-02', 'أبونا مينا', 'مدينة النور - عمارة 5', 'فصل تانية ثانوي']
             ];
             if (typeof XLSX !== 'undefined') {
                 const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -10140,19 +10379,18 @@
             const col = (id) => parseInt(document.getElementById(id)?.value ?? '-1', 10);
             const cName = col('excelColName'), cPhone = col('excelColPhone'), cBirth = col('excelColBirth');
             const cFather = col('excelColFather'), cAddress = col('excelColAddress'), cClass = col('excelColClass');
+            const cParentPhone = parsedExcelHeaders.findIndex(h => {
+                const nh = xlNorm(h);
+                return nh.includes('ولي') || nh.includes('ابو') || nh.includes('الاب') || nh.includes('parent');
+            });
             const dupMode = document.getElementById('excelDuplicateMode')?.value || 'update';
             const targetClass = getClassById(document.getElementById('excelTargetClassSelect')?.value || '');
 
             const allUsers = ensureArray(state.users);
             const phoneMap = new Map();
-            const nameMap = new Map();
             allUsers.forEach(u => {
                 const p = normalizePhone(u.phone);
                 if (p && !phoneMap.has(p)) phoneMap.set(p, u);
-                if (u.role === 'youth') {
-                    const k = xlNameKey(u.name);
-                    if (k) { if (!nameMap.has(k)) nameMap.set(k, []); nameMap.get(k).push(u); }
-                }
             });
 
             const seenPhone = new Map();
@@ -10165,6 +10403,9 @@
                 let phone = normalizeExcelPhone(rawPhone);
                 let phoneInvalid = false;
                 if (phone && !/^01[0125]\d{8}$/.test(phone)) { phoneInvalid = true; phone = ''; }
+                const rawParent = cParentPhone >= 0 ? getCell(cParentPhone) : '';
+                let parentPhone = normalizeExcelPhone(rawParent);
+                if (parentPhone && !/^01[0125]\d{8}$/.test(parentPhone)) parentPhone = '';
                 const birthdate = normalizeExcelDate(getCell(cBirth));
                 const father = String(getCell(cFather) ?? '').trim();
                 const address = String(getCell(cAddress) ?? '').trim();
@@ -10177,41 +10418,43 @@
                     if (r) { rowClass = r.cls; rowStage = r.stage; classFromSheet = true; }
                 }
 
+                // التحقق الصارم من اكتمال البيانات قبل الرفع
+                const missingFields = [];
+                if (!name) missingFields.push('الاسم');
+                if (!phone) missingFields.push(phoneInvalid ? 'رقم موبايل غير صالح' : 'رقم الموبايل');
+                if (!rowStage) missingFields.push('الفصل');
+
                 const nameKey = xlNameKey(name);
                 let match = null, matchBy = '';
                 if (phone && phoneMap.has(phone)) {
                     match = phoneMap.get(phone); matchBy = 'phone';
                 } else if (nameKey) {
-                    const cands = nameMap.get(nameKey) || [];
-                    if (!phone && cands.length) {
-                        match = cands.find(u => u.grade === rowStage) || cands[0]; matchBy = 'name';
-                    } else if (phone) {
-                        const noPhone = cands.find(u => !normalizePhone(u.phone));
-                        if (noPhone) { match = noPhone; matchBy = 'name-fill'; }
-                    }
+                    match = findMatchingYouthSmart({ name, phone, parentPhone, birthdate });
+                    if (match) matchBy = normalizePhone(match.phone) ? 'name' : 'name-fill';
                 }
 
                 let dupOfRow = 0;
                 if (name) {
                     if (phone) {
                         if (seenPhone.has(phone)) dupOfRow = seenPhone.get(phone); else seenPhone.set(phone, idx + 1);
-                    } else if (nameKey && seenName.has(nameKey)) {
+                    }
+                    if (!dupOfRow && nameKey && seenName.has(nameKey)) {
                         dupOfRow = seenName.get(nameKey);
                     }
                     if (nameKey && !seenName.has(nameKey)) seenName.set(nameKey, idx + 1);
                 }
 
                 let status = 'new';
-                if (!name) status = 'invalid';
+                if (missingFields.length > 0) status = 'incomplete';
                 else if (dupOfRow) status = 'dupsheet';
                 else if (match && match.role !== 'youth') status = 'conflict';
                 else if (match) status = dupMode === 'skip' ? 'skip' : 'update';
 
                 return {
-                    rowIndex: idx + 1, name, phone, phoneInvalid,
+                    rowIndex: idx + 1, name, phone, parentPhone, phoneInvalid,
                     phoneRaw: phoneInvalid ? String(rawPhone ?? '').trim() : '',
                     birthdate, father, address, rowClass, rowStage, classFromSheet,
-                    match, matchBy, dupOfRow, status
+                    missingFields, match, matchBy, dupOfRow, status
                 };
             });
         }
@@ -10227,14 +10470,15 @@
             }
             const mapped = getMappedExcelPreviewRows();
             const cnt = (s) => mapped.filter(r => r.status === s).length;
-            const newCnt = cnt('new'), updCnt = cnt('update'), dupSheetCnt = cnt('dupsheet');
+            const newCnt = cnt('new'), updCnt = cnt('update'), dupSheetCnt = cnt('dupsheet'), incCnt = cnt('incomplete');
             const otherSkip = cnt('skip') + cnt('invalid') + cnt('conflict');
             const badPhones = mapped.filter(r => r.phoneInvalid).length;
 
             statsEl.innerHTML = `
                 <span class="bg-slate-100 text-slate-800 font-extrabold px-3 py-1 rounded-xl">الإجمالي: ${mapped.length}</span>
                 <span class="bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1 rounded-xl">جدد للإضافة: ${newCnt}</span>
-                <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-xl">موجودون (تحديث وربط): ${updCnt}</span>
+                <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-xl">موجودون (دمج وربط): ${updCnt}</span>
+                ${incCnt ? `<span class="bg-red-100 text-red-800 font-extrabold px-3 py-1 rounded-xl">⛔ غير مكتمل (لن يُرفع): ${incCnt}</span>` : ''}
                 ${dupSheetCnt ? `<span class="bg-orange-100 text-orange-900 font-extrabold px-3 py-1 rounded-xl">مكرر داخل الملف: ${dupSheetCnt}</span>` : ''}
                 ${otherSkip ? `<span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl">سيتم تخطيها: ${otherSkip}</span>` : ''}
                 ${badPhones ? `<span class="bg-red-100 text-red-800 font-extrabold px-3 py-1 rounded-xl">أرقام غير صالحة: ${badPhones}</span>` : ''}
@@ -10242,15 +10486,16 @@
 
             const statusBadge = (r) => {
                 switch (r.status) {
-                    case 'new': return `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">جديد</span>`;
+                    case 'new': return `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">جديد ✓</span>`;
                     case 'update': {
-                        const why = r.matchBy === 'phone' ? 'نفس الرقم' : (r.matchBy === 'name-fill' ? 'نفس الاسم + إضافة الرقم' : 'نفس الاسم');
-                        return `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">موجود (${why}) ← تحديث</span>`;
+                        const why = r.matchBy === 'phone' ? 'نفس الرقم' : (r.matchBy === 'name-fill' ? 'نفس الاسم + إضافة الرقم' : 'نفس الاسم/بيانات متشابهة');
+                        return `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">موجود (${why}) ← دمج</span>`;
                     }
+                    case 'incomplete': return `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">⛔ ناقص: ${escapeHtml((r.missingFields || []).join('، '))}</span>`;
                     case 'skip': return `<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">موجود ← تخطي</span>`;
                     case 'dupsheet': return `<span class="bg-orange-100 text-orange-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">مكرر لصف ${r.dupOfRow} ← تخطي</span>`;
                     case 'conflict': return `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">رقم لخادم ← تخطي</span>`;
-                    default: return `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">بدون اسم ← تخطي</span>`;
+                    default: return `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold">غير صالح ← تخطي</span>`;
                 }
             };
 
@@ -10258,15 +10503,15 @@
             const visible = mapped.filter(r => {
                 if (filter === 'new') return r.status === 'new';
                 if (filter === 'update') return r.status === 'update';
-                if (filter === 'dups') return ['dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
+                if (filter === 'dups') return ['incomplete', 'dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
                 return true;
             });
             const LIMIT = 200;
             tbody.innerHTML = visible.slice(0, LIMIT).map(r => {
-                const dupRow = ['dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
+                const dupRow = ['incomplete', 'dupsheet', 'skip', 'conflict', 'invalid'].includes(r.status);
                 const clsLabel = r.rowClass ? r.rowClass.name : (r.rowStage || '—');
                 return `
-                <tr class="${dupRow ? 'bg-orange-50/70' : 'bg-white'}">
+                <tr class="${r.status === 'incomplete' ? 'bg-red-50/70' : (dupRow ? 'bg-orange-50/70' : 'bg-white')}">
                     <td class="p-2 text-slate-400 font-bold">${r.rowIndex}</td>
                     <td class="p-2 font-extrabold text-blue-950">${escapeHtml(r.name || '—')}</td>
                     <td class="p-2 phone-input font-bold">${r.phoneInvalid ? `<span class="text-red-600" title="رقم غير صالح">${escapeHtml(r.phoneRaw)} ⚠️</span>` : escapeHtml(r.phone || '—')}</td>
@@ -10294,18 +10539,29 @@
             }
 
             const mapped = getMappedExcelPreviewRows();
-            let addedCount = 0, updatedCount = 0, skippedCount = 0, dupInFileCount = 0;
+            let addedCount = 0, updatedCount = 0, skippedCount = 0, dupInFileCount = 0, incompleteCount = 0;
             const nowIso = new Date().toISOString();
             const baseStamp = Date.now();
 
             mapped.forEach((r, idx) => {
+                if (r.status === 'incomplete') { incompleteCount++; return; }
                 if (r.status === 'dupsheet') { dupInFileCount++; return; }
                 if (r.status === 'new') {
-                    if (r.phone && state.users.some(u => normalizePhone(u.phone) === r.phone)) { skippedCount++; return; }
+                    const dupCheck = findMatchingYouthSmart({ name: r.name, phone: r.phone, parentPhone: r.parentPhone, birthdate: r.birthdate });
+                    if (dupCheck) {
+                        if (!dupCheck.phone && r.phone) dupCheck.phone = r.phone;
+                        if (!dupCheck.parentPhone && r.parentPhone) dupCheck.parentPhone = r.parentPhone;
+                        if (!dupCheck.birthdate && r.birthdate) dupCheck.birthdate = r.birthdate;
+                        if (!dupCheck.father && r.father) dupCheck.father = r.father;
+                        if (!dupCheck.address && r.address) dupCheck.address = r.address;
+                        updatedCount++;
+                        return;
+                    }
                     state.users.push({
                         id: `youth_xl_${baseStamp}_${idx}`,
                         name: r.name,
                         phone: r.phone,
+                        parentPhone: r.parentPhone || '',
                         password: '',
                         hasLogin: false,
                         role: 'youth',
@@ -10334,6 +10590,7 @@
                     u.classId = r.rowClass ? r.rowClass.id : '';
                     u.grade = r.rowStage || targetClass.stage;
                     if (!u.phone && r.phone) u.phone = r.phone;
+                    if (!u.parentPhone && r.parentPhone) u.parentPhone = r.parentPhone;
                     if (!u.birthdate && r.birthdate) u.birthdate = r.birthdate;
                     if (!u.father && r.father) u.father = r.father;
                     if (!u.address && r.address) u.address = r.address;
@@ -10346,7 +10603,7 @@
             });
 
             if (addedCount === 0 && updatedCount === 0) {
-                showToast('ℹ️ لم يتم استيراد صفوف', `تم تخطي ${skippedCount + dupInFileCount} صف (مكرر أو غير صالح).`);
+                showToast('⛔ لم يتم رفع أي بيانات', incompleteCount ? `تم رفض ${incompleteCount} صف لعدم اكتمال البيانات (الاسم + رقم الموبايل الصحيح + الفصل مطلوبين).` : `تم تخطي ${skippedCount + dupInFileCount} صف.`);
                 return;
             }
 
@@ -10359,8 +10616,12 @@
             const fClass = document.getElementById('filterClass');
             if (fClass) fClass.value = 'الكل';
             renderYouthList();
-            const extra = [skippedCount ? `تخطي ${skippedCount}` : '', dupInFileCount ? `مكرر داخل الملف ${dupInFileCount}` : ''].filter(Boolean).join(' • ');
-            showToast('🎉 تم الاستيراد بنجاح', `إضافة ${addedCount} وتحديث ${updatedCount}${extra ? ` (${extra})` : ''}.`);
+            const extra = [
+                incompleteCount ? `رفض ${incompleteCount} غير مكتمل` : '',
+                skippedCount ? `تخطي ${skippedCount}` : '',
+                dupInFileCount ? `مكرر ${dupInFileCount}` : ''
+            ].filter(Boolean).join(' • ');
+            showToast('🎉 تم الاستيراد والدمج بنجاح', `إضافة ${addedCount} ودمج/تحديث ${updatedCount}${extra ? ` (${extra})` : ''}.`);
         }
 
         function resetExcelImport() {
