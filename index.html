@@ -1447,6 +1447,57 @@
                             </div>
                         </div>
 
+                        <!-- شريط تفعيل إشعارات الموبايل والتذكير بالاجتماع -->
+                        <div id="pushNotifStatusBar" class="patriarch-card p-4 rounded-3xl border border-indigo-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-900 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-bell"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-extrabold text-xs lg:text-sm text-blue-950">إشعارات الموبايل والتذكير بالاجتماع</h4>
+                                    <p id="pushNotifStatusText" class="text-[11px] text-slate-600">فعّل الإشعارات ليصلك تنبيه بالإعلانات الجديدة، ردود السؤال السري، تعليقات الأصدقاء، وتذكير اجتماع الجمعة.</p>
+                                </div>
+                            </div>
+                            <button id="enablePushNotifBtn" type="button" onclick="enableAppPushNotifications()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
+                                🔔 تفعيل الإشعارات
+                            </button>
+                        </div>
+
+                        <!-- نظام حجز الرحلات والمؤتمرات -->
+                        <div id="tripsBookingSection" class="patriarch-card p-5 rounded-3xl space-y-4 border-2 border-amber-300/90 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                                <div>
+                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-bus text-amber-600 ml-1"></i> نظام حجز الرحلات والمؤتمرات والأنشطة</h3>
+                                    <p class="text-[11px] text-slate-500">احجز مكانك أونلاين وتابع حالة الدفع والأوتوبيس والغرفة بسهولة</p>
+                                </div>
+                                <span id="tripsCountBadge" class="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold px-3 py-1 rounded-full">0 رحلة</span>
+                            </div>
+
+                            <!-- إنشاء رحلة/مؤتمر (للخدام وأمين الخدمة) -->
+                            <details class="staff-only hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
+                                <summary class="cursor-pointer font-extrabold text-xs text-blue-950 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-circle-plus text-blue-800 ml-1"></i> إضافة رحلة أو مؤتمر جديد (للخدام)</span>
+                                    <span class="text-[11px] text-blue-700">اضغط للفتح</span>
+                                </summary>
+                                <div class="mt-3 pt-3 border-t border-blue-200/70 space-y-2.5">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input id="newTripTitle" type="text" placeholder="اسم الرحلة / المؤتمر (مثلاً: مؤتمر الصيف - بيت وادي النطرون)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripLocation" type="text" placeholder="المكان (مثلاً: بيت الكرمة / الإسكندرية)" class="app-input text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <input id="newTripDate" type="date" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripPrice" type="number" min="0" placeholder="الاشتراك (ج.م)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripMaxSeats" type="number" min="1" placeholder="العدد الأقصى (مثلاً 50)" class="app-input text-xs p-2.5 rounded-xl">
+                                        <input id="newTripBuses" type="number" min="1" value="1" placeholder="عدد الأوتوبيسات" class="app-input text-xs p-2.5 rounded-xl">
+                                    </div>
+                                    <input id="newTripNotes" type="text" placeholder="ملاحظات وموعد التحرك (اختياري)..." class="app-input w-full text-xs p-2.5 rounded-xl">
+                                    <button type="button" onclick="createNewTrip()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">🚌 نشر الرحلة وفتح الحجز</button>
+                                </div>
+                            </details>
+
+                            <div id="tripsListContainer" class="space-y-3"></div>
+                        </div>
+
                         <div class="staff-only hidden patriarch-card p-5 rounded-3xl space-y-3">
                             <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-bullhorn text-amber-600 ml-1"></i> نشر إعلان أو تنبيه بالصور</h3>
                             <input id="newAnnTitle" type="text" placeholder="عنوان الإعلان / التنبيه..." class="app-input w-full text-xs p-3 rounded-xl">
@@ -1503,57 +1554,6 @@
                         </div>
 
                         <div id="announcementsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-                        <!-- شريط تفعيل إشعارات الموبايل والتذكير بالاجتماع -->
-                        <div id="pushNotifStatusBar" class="patriarch-card p-4 rounded-3xl border border-indigo-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-2xl bg-indigo-900 text-amber-300 flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-bell"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <h4 class="font-extrabold text-xs lg:text-sm text-blue-950">إشعارات الموبايل والتذكير بالاجتماع</h4>
-                                    <p id="pushNotifStatusText" class="text-[11px] text-slate-600">فعّل الإشعارات ليصلك تنبيه بالإعلانات الجديدة، ردود السؤال السري، تعليقات الأصدقاء، وتذكير اجتماع الجمعة.</p>
-                                </div>
-                            </div>
-                            <button id="enablePushNotifBtn" type="button" onclick="enableAppPushNotifications()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
-                                🔔 تفعيل الإشعارات
-                            </button>
-                        </div>
-
-                        <!-- نظام حجز الرحلات والمؤتمرات -->
-                        <div id="tripsBookingSection" class="patriarch-card p-5 rounded-3xl space-y-4 border border-amber-200/90">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
-                                <div>
-                                    <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-bus text-amber-600 ml-1"></i> حجز الرحلات والمؤتمرات والأنشطة</h3>
-                                    <p class="text-[11px] text-slate-500">احجز مكانك أونلاين وتابع حالة الدفع والأوتوبيس والغرفة بسهولة</p>
-                                </div>
-                                <span id="tripsCountBadge" class="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold px-3 py-1 rounded-full">0 رحلة</span>
-                            </div>
-
-                            <!-- إنشاء رحلة/مؤتمر (للخدام وأمين الخدمة) -->
-                            <details class="staff-only hidden bg-blue-50/60 border border-blue-200 rounded-2xl p-3.5">
-                                <summary class="cursor-pointer font-extrabold text-xs text-blue-950 flex items-center justify-between">
-                                    <span><i class="fa-solid fa-circle-plus text-blue-800 ml-1"></i> إضافة رحلة أو مؤتمر جديد</span>
-                                    <span class="text-[11px] text-blue-700">للخدام</span>
-                                </summary>
-                                <div class="mt-3 pt-3 border-t border-blue-200/70 space-y-2.5">
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                        <input id="newTripTitle" type="text" placeholder="اسم الرحلة / المؤتمر (مثلاً: مؤتمر الصيف - بيت وادي النطرون)" class="app-input text-xs p-2.5 rounded-xl">
-                                        <input id="newTripLocation" type="text" placeholder="المكان (مثلاً: بيت الكرمة / الإسكندرية)" class="app-input text-xs p-2.5 rounded-xl">
-                                    </div>
-                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                        <input id="newTripDate" type="date" class="app-input text-xs p-2.5 rounded-xl">
-                                        <input id="newTripPrice" type="number" min="0" placeholder="الاشتراك (ج.م)" class="app-input text-xs p-2.5 rounded-xl">
-                                        <input id="newTripMaxSeats" type="number" min="1" placeholder="العدد الأقصى (مثلاً 50)" class="app-input text-xs p-2.5 rounded-xl">
-                                        <input id="newTripBuses" type="number" min="1" value="1" placeholder="عدد الأوتوبيسات" class="app-input text-xs p-2.5 rounded-xl">
-                                    </div>
-                                    <input id="newTripNotes" type="text" placeholder="ملاحظات وموعد التحرك (اختياري)..." class="app-input w-full text-xs p-2.5 rounded-xl">
-                                    <button type="button" onclick="createNewTrip()" class="coptic-gradient text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">🚌 نشر الرحلة وفتح الحجز</button>
-                                </div>
-                            </details>
-
-                            <div id="tripsListContainer" class="space-y-3"></div>
-                        </div>
                     </section>
 
                     <!-- TAB DAILY: DAILY INTERACTIVE ACTIVITIES -->
@@ -1687,10 +1687,13 @@
                                 <span id="tayoStoreAvailablePoints" class="bg-amber-100 text-amber-950 border border-amber-300 text-xs font-black px-3.5 py-1.5 rounded-full">💰 رصيدك المتاح: 0 نقطة</span>
                             </div>
 
+                            <!-- بطاقة الوسام والمسمى التلقائي (يتجدد تلقائياً كل 350 طايو / نقطة) -->
+                            <div id="tayoStoreRankBanner" class="rounded-2xl p-4 bg-gradient-to-l from-blue-950 via-indigo-950 to-slate-950 text-white border border-amber-300/35 space-y-2.5"></div>
+
                             <!-- إضافة هدية جديدة (للخدام وأمين الخدمة) -->
                             <details class="staff-only hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
                                 <summary class="cursor-pointer font-extrabold text-xs text-blue-950 flex items-center justify-between">
-                                    <span><i class="fa-solid fa-gift text-amber-600 ml-1"></i> إضافة هدية جديدة للمتجر / إدارة الطلبات</span>
+                                    <span><i class="fa-solid fa-gift text-amber-600 ml-1"></i> إضافة هدية جديدة للمتجر (مع إمكانية رفع صورة الهدية)</span>
                                     <span class="text-[11px] text-amber-800">للخدام</span>
                                 </summary>
                                 <div class="mt-3 pt-3 border-t border-amber-200/70 space-y-2.5">
@@ -1703,7 +1706,20 @@
                                         <input id="storeItemStock" type="number" min="1" value="10" placeholder="الكمية المتاحة" class="app-input text-xs p-2.5 rounded-xl">
                                         <input id="storeItemDesc" type="text" placeholder="وصف مختصر (اختياري)..." class="app-input sm:col-span-2 text-xs p-2.5 rounded-xl">
                                     </div>
-                                    <button type="button" onclick="addTayoStoreItem()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">➕ إضافة الهدية للمتجر</button>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label class="cursor-pointer bg-white hover:bg-amber-100/70 text-blue-950 border border-amber-300 text-xs font-extrabold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+                                            <i class="fa-solid fa-camera text-amber-600"></i> رفع صورة الهدية (اختياري)
+                                            <input id="storeItemImageInput" type="file" accept="image/*" class="hidden" onchange="previewStoreItemImage(this)">
+                                        </label>
+                                        <span class="text-[10px] text-slate-500">يتم ضغط الصورة تلقائياً لتعمل بسرعة ومجاناً</span>
+                                    </div>
+                                    <div id="storeItemImagePreviewWrap" class="hidden relative inline-block">
+                                        <img id="storeItemImagePreview" src="" alt="معاينة صورة الهدية" class="max-h-36 rounded-xl border border-amber-300 object-contain bg-white p-1">
+                                        <button type="button" onclick="clearStoreItemImage()" class="absolute -top-2 -left-2 bg-red-600 text-white w-6 h-6 rounded-full text-xs font-black shadow">✕</button>
+                                    </div>
+                                    <div>
+                                        <button type="button" onclick="addTayoStoreItem()" class="coptic-gradient text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">➕ إضافة الهدية للمتجر</button>
+                                    </div>
                                 </div>
                             </details>
 
@@ -12945,17 +12961,79 @@
             return count;
         }
 
+        const AUTO_RANK_STEP = 350;
+        const AUTO_RANK_TIERS = [
+            { icon: '🌱', title: 'عضو جديد في الأسرة' },
+            { icon: '🥉', title: 'تلميذ أمين' },
+            { icon: '🥈', title: 'بطل مثابر' },
+            { icon: '🥇', title: 'فارس البطاركة' },
+            { icon: '🛡️', title: 'حارس الإيمان' },
+            { icon: '⭐', title: 'نجم الأسرة الذهبي' },
+            { icon: '🔥', title: 'شعلة الخدمة' },
+            { icon: '👑', title: 'عمود في الكنيسة' },
+            { icon: '🦅', title: 'نسر الروحانية' },
+            { icon: '💎', title: 'سفير البطاركة' },
+            { icon: '🏆', title: 'أسطورة أسرة البطاركة' }
+        ];
+
+        function getAutoRankInfoForPoints(totalPoints) {
+            const pts = Math.max(0, Math.floor(Number(totalPoints) || 0));
+            const tierIndex = Math.floor(pts / AUTO_RANK_STEP);
+            const level = tierIndex + 1;
+            const cappedIdx = Math.min(tierIndex, AUTO_RANK_TIERS.length - 1);
+            const baseTier = AUTO_RANK_TIERS[cappedIdx];
+            const extraStars = tierIndex >= AUTO_RANK_TIERS.length ? ` ★${tierIndex - AUTO_RANK_TIERS.length + 2}` : '';
+            const currentTitle = baseTier.title + extraStars;
+            const currentMin = tierIndex * AUTO_RANK_STEP;
+            const nextMilestone = (tierIndex + 1) * AUTO_RANK_STEP;
+            const nextTierObj = AUTO_RANK_TIERS[Math.min(tierIndex + 1, AUTO_RANK_TIERS.length - 1)];
+            const remaining = Math.max(0, nextMilestone - pts);
+            const progressPct = Math.min(100, Math.round(((pts - currentMin) / AUTO_RANK_STEP) * 100));
+            return {
+                points: pts,
+                tierIndex,
+                level,
+                icon: baseTier.icon,
+                title: currentTitle,
+                nextIcon: nextTierObj.icon,
+                nextTitle: nextTierObj.title,
+                nextMilestone,
+                remaining,
+                progressPct
+            };
+        }
+
+        function getUserTotalEarnedPoints(user, dStats) {
+            if (!user) return 0;
+            const tayo = Number(user.tayoPoints || 0);
+            let dailyPts = 0;
+            if (dStats && typeof dStats.totalPoints === 'number') {
+                dailyPts = Number(dStats.totalPoints || 0);
+            } else if (typeof ensureDailyStateShape === 'function' && typeof computeDailyUserStats === 'function') {
+                const da = ensureDailyStateShape();
+                const st = computeDailyUserStats(da.users[getDailyUserKey(user.id)], getDailyDateKey());
+                dailyPts = Number((st && st.totalPoints) || 0);
+            }
+            return Math.max(0, tayo + dailyPts);
+        }
+
         function getProfileUserBadges(user, dStats, friendsCount) {
             if (!user) return [];
             const badges = [];
+            const totalPts = getUserTotalEarnedPoints(user, dStats);
+            const rankInfo = getAutoRankInfoForPoints(totalPts);
+            // المسمى والوسام التلقائي الرئيسي (يتجدد كل 350 طايو / نقطة)
+            badges.push({
+                icon: rankInfo.icon,
+                label: `${rankInfo.title} (مستوى ${rankInfo.level})`,
+                desc: `إجمالي ${totalPts} نقطة — متبقي ${rankInfo.remaining} نقطة للوسام القادم (${rankInfo.nextTitle})`
+            });
             const attCount = getUserAttendanceSessionCount(user.id);
             const bibleCount = getUserBibleChaptersCount(user.id);
-            const tayo = Number(user.tayoPoints || 0);
             const dailyPts = Number((dStats && dStats.totalPoints) || 0);
             if (attCount >= 4) badges.push({ icon: '🔥', label: 'مواظب 4 أسابيع', desc: `حضر ${attCount} اجتماعات` });
             if (bibleCount >= 5) badges.push({ icon: '📖', label: 'قارئ الكتاب', desc: `أتم قراءة ${bibleCount} إصحاحات` });
             if (dailyPts >= 100) badges.push({ icon: '⚡', label: 'بطل التفاعل', desc: `${dailyPts} نقطة تفاعل يومي` });
-            if (tayo >= 50) badges.push({ icon: '🏆', label: 'نجم الطايو', desc: `${tayo} نقطة طايو` });
             if (friendsCount >= 3) badges.push({ icon: '🤝', label: 'صديق الأسرة', desc: `${friendsCount} أصدقاء` });
             return badges;
         }
@@ -13104,6 +13182,49 @@
             return Math.max(0, tayo + dailyPts - spent);
         }
 
+        let tempStoreItemImageBase64 = '';
+
+        function previewStoreItemImage(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 700;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    tempStoreItemImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                    const prev = document.getElementById('storeItemImagePreview');
+                    const wrap = document.getElementById('storeItemImagePreviewWrap');
+                    if (prev) prev.src = tempStoreItemImageBase64;
+                    if (wrap) wrap.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearStoreItemImage() {
+            tempStoreItemImageBase64 = '';
+            const inp = document.getElementById('storeItemImageInput');
+            const prev = document.getElementById('storeItemImagePreview');
+            const wrap = document.getElementById('storeItemImagePreviewWrap');
+            if (inp) inp.value = '';
+            if (prev) prev.src = '';
+            if (wrap) wrap.classList.add('hidden');
+        }
+
         function addTayoStoreItem() {
             if (!currentUser || currentUser.role === 'youth') return;
             const emoji = (document.getElementById('storeItemEmoji')?.value || '🎁').trim() || '🎁';
@@ -13111,13 +13232,14 @@
             const cost = Math.max(1, parseInt(document.getElementById('storeItemCost')?.value, 10) || 0);
             const stock = Math.max(1, parseInt(document.getElementById('storeItemStock')?.value, 10) || 1);
             const desc = (document.getElementById('storeItemDesc')?.value || '').trim();
+            const image = tempStoreItemImageBase64 || '';
             if (!name || !cost) {
                 showToast('⚠️ بيانات ناقصة', 'اكتب اسم الهدية وسعرها بالنقاط.');
                 return;
             }
             const store = ensureTayoStoreShape();
             const itemId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-            const item = { id: itemId, emoji, name, cost, stock, desc, createdAt: new Date().toISOString() };
+            const item = { id: itemId, emoji, name, cost, stock, desc, image, createdAt: new Date().toISOString() };
             store.items[itemId] = item;
             saveStateToLocalCache(state);
             renderTayoStore();
@@ -13125,6 +13247,7 @@
                 db.ref(`thanawyPatriarchsMasterV10/tayoStore/items/${itemId}`).set(item).catch(() => {});
             }
             ['storeItemName', 'storeItemCost', 'storeItemDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            clearStoreItemImage();
             showToast('🎁 تمت الإضافة', `تمت إضافة «${name}» لمتجر النقاط.`);
         }
 
@@ -13203,6 +13326,7 @@
         function renderTayoStore() {
             const grid = document.getElementById('tayoStoreItemsGrid');
             const ptsEl = document.getElementById('tayoStoreAvailablePoints');
+            const rankBanner = document.getElementById('tayoStoreRankBanner');
             const ordersBox = document.getElementById('tayoStoreOrdersBox');
             if (!grid) return;
             const store = ensureTayoStoreShape();
@@ -13210,12 +13334,41 @@
             const avail = currentUser ? getUserAvailableStorePoints(currentUser.id) : 0;
             if (ptsEl) ptsEl.textContent = `💰 رصيدك المتاح: ${avail} نقطة`;
 
+            if (rankBanner && currentUser) {
+                const totalEarned = getUserTotalEarnedPoints(currentUser);
+                const rank = getAutoRankInfoForPoints(totalEarned);
+                rankBanner.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-[10px] font-extrabold bg-amber-400/20 border border-amber-300/40 text-amber-200 px-2.5 py-0.5 rounded-full">🏅 وسامك التلقائي الحالي (يتجدد كل ${AUTO_RANK_STEP} نقطة)</span>
+                            <h4 class="font-black text-base lg:text-lg text-white pt-1">${rank.icon} ${escapeHtml(rank.title)} <span class="text-xs font-bold text-amber-300">(المستوى ${rank.level})</span></h4>
+                            <p class="text-[11px] text-blue-100">إجمالي نقاطك المكتسبة: <b>${totalEarned}</b> نقطة • متبقي <b>${rank.remaining}</b> نقطة للوصول إلى: <b>${rank.nextIcon} ${escapeHtml(rank.nextTitle)}</b> (${rank.nextMilestone} نقطة)</p>
+                        </div>
+                        <span class="bg-white/10 border border-white/20 text-amber-300 text-xs font-black px-3 py-1.5 rounded-xl shrink-0">${rank.progressPct}%</span>
+                    </div>
+                    <div class="h-2.5 bg-white/15 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-300" style="width:${rank.progressPct}%"></div>
+                    </div>
+                    <details class="pt-1">
+                        <summary class="cursor-pointer text-[11px] font-bold text-amber-200 hover:text-amber-100">📜 عرض جدول المسميات والأوسمة التلقائية (كل 350 نقطة)</summary>
+                        <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5">
+                            ${AUTO_RANK_TIERS.map((t, idx) => {
+                                const minPts = idx * AUTO_RANK_STEP;
+                                const unlocked = totalEarned >= minPts;
+                                return `<div class="rounded-xl px-2.5 py-1.5 text-[10px] border ${unlocked ? 'bg-emerald-500/20 border-emerald-300/40 text-white font-extrabold' : 'bg-white/5 border-white/10 text-blue-200/75'}">${t.icon} ${escapeHtml(t.title)}<span class="block text-[9px] text-amber-200">${minPts}+ نقطة</span></div>`;
+                            }).join('')}
+                        </div>
+                    </details>
+                `;
+            }
+
             const items = Object.values(store.items).filter(i => i && i.id).sort((a, b) => Number(a.cost || 0) - Number(b.cost || 0));
             grid.innerHTML = items.length > 0 ? items.map(it => {
                 const canAfford = avail >= Number(it.cost || 0) && Number(it.stock || 0) > 0;
                 return `
                 <div class="bg-white border border-amber-200 rounded-2xl p-4 flex flex-col justify-between gap-2.5 shadow-sm">
-                    <div class="space-y-1">
+                    <div class="space-y-1.5">
+                        ${it.image ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" class="w-full h-36 object-contain rounded-xl border border-amber-100 bg-slate-50 p-1">` : ''}
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-2xl">${escapeHtml(it.emoji || '🎁')}</span>
                             <span class="bg-amber-100 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">${Number(it.cost)} نقطة</span>
@@ -13231,7 +13384,7 @@
                         ${isStaff ? `<button type="button" onclick="deleteTayoStoreItem('${escapeHtml(it.id)}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-2.5 py-2 rounded-xl">🗑️</button>` : ''}
                     </div>
                 </div>`;
-            }).join('') : `<p class="sm:col-span-2 lg:col-span-3 text-xs text-slate-400 text-center py-4">لا توجد هدايا مضافة في المتجر بعد — يمكن للخدام إضافة هدايا من الأعلى.</p>`;
+            }).join('') : `<p class="sm:col-span-2 lg:col-span-3 text-xs text-slate-400 text-center py-4">لا توجد هدايا مضافة في المتجر بعد — يمكن للخدام إضافة هدايا بصورها من الأعلى.</p>`;
 
             if (ordersBox) {
                 const allOrders = Object.values(store.orders).filter(o => o && o.id)
