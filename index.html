@@ -984,7 +984,7 @@
                         <div class="relative w-24 h-24 lg:w-28 lg:h-28 mx-auto flex items-center justify-center">
                             <div class="absolute inset-0 rounded-full bg-amber-400/20 blur-xl"></div>
                             <div class="relative w-20 h-20 lg:w-24 lg:h-24 rounded-3xl overflow-hidden bg-gradient-to-b from-amber-400/20 to-blue-950/90 border-2 border-amber-300/75 icon-glow flex items-center justify-center backdrop-blur-md">
-                                <img id="authIconImg" src="family-icon.jpg" alt="أيقونة أسرة البطاركة"
+                                <img id="authIconImg" src="icon-192.png" alt="أيقونة أسرة البطاركة"
                                      class="w-full h-full object-cover"
                                      onload="this.classList.remove('hidden'); document.getElementById('authIconFallback').classList.add('hidden');"
                                      onerror="this.classList.add('hidden'); document.getElementById('authIconFallback').classList.remove('hidden');">
@@ -1265,7 +1265,7 @@
                 <div class="sidebar-brand-block">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl overflow-hidden bg-blue-950 border border-amber-400/60 flex items-center justify-center shrink-0">
-                            <img id="sidebarIconImg" src="family-icon.jpg" alt="شعار الأسرة"
+                            <img id="sidebarIconImg" src="icon-192.png" alt="شعار الأسرة"
                                  class="w-full h-full object-cover"
                                  onload="this.classList.remove('hidden'); document.getElementById('sidebarIconFallback').classList.add('hidden');"
                                  onerror="this.classList.add('hidden'); document.getElementById('sidebarIconFallback').classList.remove('hidden');">
@@ -1321,7 +1321,7 @@
                         <div class="flex items-center gap-3 min-w-0">
                             <!-- أيقونة الأسرة في الهيدر -->
                             <div class="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl overflow-hidden bg-gradient-to-b from-amber-400/25 to-blue-950/80 border border-amber-300/70 flex items-center justify-center shadow-[0_0_15px_rgba(245,185,66,0.28)] shrink-0">
-                                <img id="headerIconImg" src="family-icon.jpg" alt="شعار أسرة البطاركة"
+                                <img id="headerIconImg" src="icon-192.png" alt="شعار أسرة البطاركة"
                                      class="w-full h-full object-cover"
                                      onload="this.classList.remove('hidden'); document.getElementById('headerIconFallback').classList.add('hidden');"
                                      onerror="this.classList.add('hidden'); document.getElementById('headerIconFallback').classList.remove('hidden');">
@@ -5631,7 +5631,7 @@
         // ================= BRANDING (خلفية الكنيسة وأيقونة الأسرة) =================
         function applyBrandVisuals() {
             const bgSrc = state.appSettings.customBgImage || 'church-bg.jpg';
-            const iconSrc = state.appSettings.customIconImage || 'family-icon.jpg';
+            const iconSrc = state.appSettings.customIconImage || 'icon-192.png';
 
             document.documentElement.style.setProperty('--church-bg-url', `url('${bgSrc}')`);
 
