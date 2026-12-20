@@ -11615,24 +11615,46 @@
             }
         }
 
-        function deleteProfilePost(postId) {
+        const openProfileCommentsPostIds = {};
+
+        function canInteractWithProfilePost(ownerId) {
+            if (!currentUser || !ownerId) return false;
+            if (String(currentUser.id) === String(ownerId)) return true;
+            if (currentUser.role === 'leader') return true;
+            return isProfileFriends(currentUser.id, ownerId);
+        }
+
+        function deleteProfilePost(ownerIdOrPostId, maybePostId) {
             if (!currentUser) return;
-            const pKey = getProfileKey(currentUser.id);
+            const hasTwoArgs = typeof maybePostId === 'string' && maybePostId.length > 0;
+            const ownerId = hasTwoArgs ? String(ownerIdOrPostId) : String(currentUser.id);
+            const postId = hasTwoArgs ? String(maybePostId) : String(ownerIdOrPostId);
+            const canDelete = String(currentUser.id) === ownerId || currentUser.role === 'leader';
+            if (!canDelete) {
+                showToast('⚠️ غير مسموح', 'لا يمكنك حذف منشورات حساب آخر.');
+                return;
+            }
+            const pKey = getProfileKey(ownerId);
             const profiles = ensureUserProfilesShape();
             if (!profiles[pKey] || !profiles[pKey].posts || !profiles[pKey].posts[postId]) return;
-            if (!confirm('حذف هذا المنشور من بروفايلك؟')) return;
+            if (!confirm('حذف هذا المنشور نهائياً؟')) return;
             delete profiles[pKey].posts[postId];
+            delete openProfileCommentsPostIds[postId];
             saveStateToLocalCache(state);
             renderUserProfile();
             if (isCloudConnected && db && navigator.onLine) {
                 db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}`).remove()
                     .catch(err => console.warn('Delete profile post sync deferred:', err));
             }
-            showToast('🗑️ تم الحذف', 'تم حذف المنشور من بروفايلك.');
+            showToast('🗑️ تم الحذف', 'تم حذف المنشور بنجاح.');
         }
 
         function toggleProfilePostLike(ownerId, postId) {
             if (!currentUser) return;
+            if (!canInteractWithProfilePost(ownerId)) {
+                showToast('🔒 للأصدقاء فقط', 'يمكن للأصدقاء فقط تسجيل الإعجاب على هذا البروفايل.');
+                return;
+            }
             const pKey = getProfileKey(ownerId);
             const likerKey = getProfileKey(currentUser.id);
             const profiles = ensureUserProfilesShape();
@@ -11647,6 +11669,98 @@
                 db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/likes/${likerKey}`).set(nextVal)
                     .catch(err => console.warn('Like sync deferred:', err));
             }
+        }
+
+        function toggleProfilePostCommentsBox(postId, focusInputId) {
+            openProfileCommentsPostIds[postId] = !openProfileCommentsPostIds[postId];
+            renderUserProfile();
+            if (openProfileCommentsPostIds[postId] && focusInputId) {
+                setTimeout(() => {
+                    const inp = document.getElementById(focusInputId);
+                    if (inp) inp.focus();
+                }, 40);
+            }
+        }
+
+        function addProfilePostComment(ownerId, postId, inputId) {
+            if (!currentUser) return;
+            if (!canInteractWithProfilePost(ownerId)) {
+                showToast('🔒 للأصدقاء فقط', 'يمكن للأصدقاء فقط التعليق على منشورات هذا البروفايل.');
+                return;
+            }
+            const input = document.getElementById(inputId);
+            const text = (input ? input.value : '').trim().slice(0, 350);
+            if (!text) {
+                showToast('⚠️ اكتب تعليقاً', 'اكتب تعليقك أولاً قبل الإرسال.');
+                if (input) input.focus();
+                return;
+            }
+            const pKey = getProfileKey(ownerId);
+            const profiles = ensureUserProfilesShape();
+            const post = profiles[pKey] && profiles[pKey].posts && profiles[pKey].posts[postId];
+            if (!post) return;
+            if (!post.comments || typeof post.comments !== 'object' || Array.isArray(post.comments)) {
+                post.comments = {};
+            }
+            const commentId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const nowIso = new Date().toISOString();
+            const commentObj = {
+                id: commentId,
+                authorId: String(currentUser.id),
+                authorName: String(currentUser.name || 'مستخدم'),
+                authorRole: String(currentUser.role || 'youth'),
+                text,
+                createdAt: nowIso,
+                timeLabel: typeof formatExactDateTimeAr === 'function' ? formatExactDateTimeAr(nowIso) : nowIso
+            };
+            post.comments[commentId] = commentObj;
+            openProfileCommentsPostIds[postId] = true;
+            if (input) input.value = '';
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).set(commentObj)
+                    .catch(err => console.warn('Profile comment sync deferred:', err));
+            }
+            showToast('💬 تم إضافة تعليقك', 'ظهر تعليقك على المنشور بنجاح.');
+        }
+
+        function deleteProfilePostComment(ownerId, postId, commentId) {
+            if (!currentUser) return;
+            const pKey = getProfileKey(ownerId);
+            const profiles = ensureUserProfilesShape();
+            const post = profiles[pKey] && profiles[pKey].posts && profiles[pKey].posts[postId];
+            if (!post || !post.comments || !post.comments[commentId]) return;
+            const comment = post.comments[commentId];
+            const canDel = String(currentUser.id) === String(comment.authorId)
+                || String(currentUser.id) === String(ownerId)
+                || currentUser.role === 'leader';
+            if (!canDel) return;
+            if (!confirm('حذف هذا التعليق؟')) return;
+            delete post.comments[commentId];
+            saveStateToLocalCache(state);
+            renderUserProfile();
+            if (isCloudConnected && db && navigator.onLine) {
+                db.ref(`thanawyPatriarchsMasterV10/userProfiles/${pKey}/posts/${postId}/comments/${commentId}`).remove()
+                    .catch(err => console.warn('Delete profile comment sync deferred:', err));
+            }
+            showToast('🗑️ تم حذف التعليق', 'تم حذف التعليق من المنشور.');
+        }
+
+        function getProfilePostLikerNames(likesObj) {
+            if (!likesObj || typeof likesObj !== 'object') return [];
+            const users = ensureArray(state.users);
+            const names = [];
+            Object.keys(likesObj).forEach(lk => {
+                if (!likesObj[lk]) return;
+                const matched = users.find(u => getProfileKey(u.id) === lk);
+                if (matched && matched.name) {
+                    names.push(matched.name);
+                } else if (typeof likesObj[lk] === 'object' && likesObj[lk].name) {
+                    names.push(likesObj[lk].name);
+                }
+            });
+            return names;
         }
 
         function saveProfileBio() {
@@ -12237,29 +12351,83 @@
             }
 
             const myLikerKey = currentUser ? getProfileKey(currentUser.id) : '';
+            const canDeleteAnyPost = Boolean(isOwn || (currentUser && currentUser.role === 'leader'));
+            const canInteract = canInteractWithProfilePost(targetUser.id);
+            const allUsersList = ensureArray(state.users);
             listEl.innerHTML = posts.map(p => {
                 const likesObj = (p.likes && typeof p.likes === 'object') ? p.likes : {};
-                const likeCount = Object.keys(likesObj).length;
+                const likerNames = getProfilePostLikerNames(likesObj);
+                const likeCount = Object.keys(likesObj).filter(k => Boolean(likesObj[k])).length;
                 const likedByMe = Boolean(myLikerKey && likesObj[myLikerKey]);
+                const rawComments = (p.comments && typeof p.comments === 'object') ? Object.values(p.comments) : [];
+                const commentsList = rawComments
+                    .filter(c => c && c.id && c.text)
+                    .sort((a, b) => (new Date(a.createdAt || 0).getTime() || 0) - (new Date(b.createdAt || 0).getTime() || 0));
+                const showCommentsArea = Boolean(openProfileCommentsPostIds[p.id] || commentsList.length > 0);
+                const safeOwnerId = escapeHtml(String(targetUser.id));
+                const safePostId = escapeHtml(String(p.id));
+                const commentInputId = `profileCommentInput_${String(p.id).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                const likersSummary = likerNames.length > 0
+                    ? `أعجب به: ${likerNames.slice(0, 3).map(n => escapeHtml(n)).join('، ')}${likerNames.length > 3 ? ` و${likerNames.length - 3} آخرين` : ''}`
+                    : '';
                 return `
-                <div class="patriarch-card p-5 rounded-3xl space-y-2.5 flex flex-col justify-between border border-slate-200">
-                    <div class="space-y-2">
+                <div class="patriarch-card p-5 rounded-3xl space-y-3 flex flex-col justify-between border border-slate-200">
+                    <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(p.tag || 'مشاركة')}</span>
-                            <span class="text-[10px] text-slate-400">${escapeHtml(p.timeLabel || '')}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-slate-400">${escapeHtml(p.timeLabel || '')}</span>
+                                ${canDeleteAnyPost ? `<button type="button" onclick="deleteProfilePost('${safeOwnerId}','${safePostId}')" title="حذف المنشور" class="text-[11px] font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-lg transition">🗑️ حذف المنشور</button>` : ''}
+                            </div>
                         </div>
                         ${p.title ? `<h4 class="font-extrabold text-sm text-blue-950">${escapeHtml(p.title)}</h4>` : ''}
                         ${p.body ? `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(p.body)}</p>` : ''}
-                        ${p.image ? `<img src="${escapeHtml(p.image)}" alt="صورة مشاركة" class="w-full rounded-2xl border border-amber-100 max-h-64 object-contain bg-slate-50">` : ''}
+                        ${p.image ? `<img src="${escapeHtml(p.image)}" alt="صورة مشاركة" class="w-full rounded-2xl border border-amber-100 max-h-72 object-contain bg-slate-50">` : ''}
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleProfilePostLike('${escapeHtml(String(targetUser.id))}','${escapeHtml(String(p.id))}')" class="text-xs font-extrabold px-3 py-1 rounded-xl border transition ${likedByMe ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-                                ${likedByMe ? '❤️' : '🤍'} ${likeCount}
-                            </button>
-                            ${p.type === 'announcement' && p.refId ? `<button type="button" onclick="jumpToSharedAnnouncement('${escapeHtml(String(p.refId))}')" class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-xl">🔗 عرض الإعلان الأصلي</button>` : ''}
+                    <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+                        ${likersSummary ? `<p class="text-[11px] text-rose-600 font-semibold">❤️ ${likersSummary}</p>` : ''}
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="toggleProfilePostLike('${safeOwnerId}','${safePostId}')" class="text-xs font-extrabold px-3 py-1.5 rounded-xl border transition ${likedByMe ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-slate-50 hover:bg-rose-50/60 text-slate-700 border-slate-200'}">
+                                    ${likedByMe ? '❤️ أعجبني' : '🤍 إعجاب'} (${likeCount})
+                                </button>
+                                <button type="button" onclick="toggleProfilePostCommentsBox('${safePostId}','${commentInputId}')" class="text-xs font-extrabold px-3 py-1.5 rounded-xl border transition ${showCommentsArea ? 'bg-blue-50 text-blue-900 border-blue-200' : 'bg-slate-50 hover:bg-blue-50/60 text-slate-700 border-slate-200'}">
+                                    💬 تعليقات (${commentsList.length})
+                                </button>
+                                ${p.type === 'announcement' && p.refId ? `<button type="button" onclick="jumpToSharedAnnouncement('${escapeHtml(String(p.refId))}')" class="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1.5 rounded-xl">🔗 الإعلان الأصلي</button>` : ''}
+                            </div>
                         </div>
-                        ${isOwn ? `<button type="button" onclick="deleteProfilePost('${escapeHtml(String(p.id))}')" class="text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-xl">🗑 حذف</button>` : ''}
+                        ${showCommentsArea ? `
+                        <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+                            ${commentsList.length > 0 ? `
+                            <div class="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                                ${commentsList.map(c => {
+                                    const authorUser = allUsersList.find(u => String(u.id) === String(c.authorId));
+                                    const cRoleLabel = getRoleArabicLabel((authorUser && authorUser.role) || c.authorRole, authorUser);
+                                    const cTime = c.createdAt ? formatExactDateTimeAr(c.createdAt) : (c.timeLabel || '');
+                                    const canDelComment = Boolean(currentUser && (String(currentUser.id) === String(c.authorId) || isOwn || currentUser.role === 'leader'));
+                                    return `
+                                    <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+                                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                <span class="text-xs font-extrabold text-blue-950 truncate">${escapeHtml(c.authorName || 'مستخدم')}</span>
+                                                <span class="text-[9px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(cRoleLabel)}</span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="text-[9px] text-slate-400">${escapeHtml(cTime)}</span>
+                                                ${canDelComment ? `<button type="button" onclick="deleteProfilePostComment('${safeOwnerId}','${safePostId}','${escapeHtml(String(c.id))}')" title="حذف التعليق" class="text-[10px] text-red-500 hover:text-red-700 font-bold px-1">🗑️</button>` : ''}
+                                            </div>
+                                        </div>
+                                        <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(c.text)}</p>
+                                    </div>`;
+                                }).join('')}
+                            </div>` : `<p class="text-[11px] text-slate-400 text-center py-1">لا توجد تعليقات بعد — كن أول من يعلّق!</p>`}
+                            ${canInteract ? `
+                            <div class="flex items-center gap-2 pt-1">
+                                <input id="${commentInputId}" type="text" maxlength="350" placeholder="اكتب تعليقاً..." onkeydown="if(event.key==='Enter'){event.preventDefault();addProfilePostComment('${safeOwnerId}','${safePostId}','${commentInputId}');}" class="app-input flex-1 text-xs py-2 px-3 rounded-xl">
+                                <button type="button" onclick="addProfilePostComment('${safeOwnerId}','${safePostId}','${commentInputId}')" class="bg-blue-950 hover:bg-blue-900 text-amber-300 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0 transition">إرسال</button>
+                            </div>` : ''}
+                        </div>` : ''}
                     </div>
                 </div>`;
             }).join('');
