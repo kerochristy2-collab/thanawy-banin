@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - feat/youth-dedup-parent-whatsapp-excel-validation-qr
+      - 'feat/*'
     paths:
       - 'index.html'
       - 'manifest.json'
@@ -60,7 +60,9 @@ jobs:
             "appName": "أسرة البطاركة",
             "webDir": "www",
             "server": {
-              "androidScheme": "https"
+              "url": "https://kerochristy2-collab.github.io/thanawy-banin/index.html",
+              "androidScheme": "https",
+              "cleartext": false
             },
             "android": {
               "allowMixedContent": true
