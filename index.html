@@ -2758,11 +2758,20 @@
                             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
                                 <div>
                                     <h3 class="font-extrabold text-sm lg:text-base text-blue-950"><i class="fa-solid fa-hand-holding-heart text-emerald-700 ml-1"></i> توزيع الافتقاد الذكي وسجل المتابعة السري</h3>
-                                    <p class="text-[11px] text-slate-500">توزيع تلقائي للمتغيبين على الخدام + سجل تاريخي للمكالمات والزيارات والملاحظات السرية (للخدام فقط)</p>
+                                    <p class="text-[11px] text-slate-500">توزيع تلقائي للمتغيبين حسب مرحلة وفصل كل خادم + سجل تاريخي للمكالمات والزيارات والملاحظات السرية</p>
                                 </div>
-                                <button type="button" onclick="autoDistributeFollowup()" class="leader-only hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
-                                    ⚡ توزيع المتغيبين تلقائياً على الخدام
-                                </button>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <span id="followupScopeBadge" class="hidden bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold px-3 py-1.5 rounded-xl"></span>
+                                    <select id="followupStageFilter" onchange="renderSmartFollowupSection()" class="leader-only hidden app-input text-xs px-3 py-2 rounded-xl font-bold text-blue-950">
+                                        <option value="الكل">كل المراحل</option>
+                                        <option value="أولى ثانوي">فصل أولى ثانوي</option>
+                                        <option value="تانية ثانوي">فصل تانية ثانوي</option>
+                                        <option value="تالتة ثانوي">فصل تالتة ثانوي</option>
+                                    </select>
+                                    <button type="button" onclick="autoDistributeFollowup()" class="leader-only hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow shrink-0">
+                                        ⚡ توزيع المتغيبين حسب فصول الخدام
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- تسجيل متابعة / ملاحظة سرية جديدة -->
@@ -14046,30 +14055,75 @@
             });
         }
 
+        function getYouthFollowupStage(youth) {
+            if (!youth) return '';
+            const cls = youth.classId && typeof getClassById === 'function' ? getClassById(youth.classId) : null;
+            const raw = youth.grade || youth.stage || (cls ? cls.stage : '');
+            const norm = typeof normalizeGrade === 'function' ? normalizeGrade(raw) : String(raw || '').trim();
+            return (norm && norm !== 'كل المراحل') ? norm : '';
+        }
+
+        function getServantFollowupStage(servant) {
+            if (!servant || servant.role === 'leader') return '';
+            const fresh = ensureArray(state.users).find(u => String(u.id) === String(servant.id)) || servant;
+            const cls = fresh.classId && typeof getClassById === 'function' ? getClassById(fresh.classId) : null;
+            const raw = fresh.stage || fresh.grade || (cls ? cls.stage : '');
+            const norm = typeof normalizeGrade === 'function' ? normalizeGrade(raw) : String(raw || '').trim();
+            return (norm && norm !== 'كل المراحل') ? norm : '';
+        }
+
+        function isYouthAllowedForServantFollowup(youth, user) {
+            if (!youth || !user || user.role === 'youth') return false;
+            if (user.role === 'leader') return true;
+            const fresh = ensureArray(state.users).find(u => String(u.id) === String(user.id)) || user;
+            const sStage = getServantFollowupStage(fresh);
+            const sClassId = fresh.classId ? String(fresh.classId) : '';
+            if (!sStage && !sClassId) return true;
+            if (sClassId && youth.classId && String(youth.classId) === sClassId) return true;
+            if (sStage && getYouthFollowupStage(youth) === sStage) return true;
+            return false;
+        }
+
         function autoDistributeFollowup() {
             if (!currentUser || currentUser.role !== 'leader') {
                 showToast('⚠️ لأمين الخدمة فقط', 'توزيع المتغيبين متاح لأمين الخدمة.');
                 return;
             }
-            const servants = ensureArray(state.users).filter(u => u.role === 'servant' || u.role === 'leader');
-            if (servants.length === 0) return;
+            const staff = ensureArray(state.users).filter(u => u.role === 'servant' || u.role === 'leader');
+            if (staff.length === 0) return;
             const absents = getAbsentYouthsForLatestSessions(1);
             if (absents.length === 0) {
                 showToast('✅ ممتاز!', 'لا يوجد متغيبون عن آخر اجتماع للتوزيع.');
                 return;
             }
-            const { assignments } = ensureFollowupSmartShape();
+            ensureFollowupSmartShape();
             const nowIso = new Date().toISOString();
             const newMap = {};
-            absents.forEach((y, idx) => {
-                const sameStageServants = servants.filter(s => s.stage && s.stage === y.grade);
-                const pool = sameStageServants.length > 0 ? sameStageServants : servants;
+            const stageCounters = {};
+            const generalFallbackPool = staff.filter(s => s.role === 'leader' || !getServantFollowupStage(s));
+            const fallbackPool = generalFallbackPool.length > 0 ? generalFallbackPool : staff;
+            let assignedToStageCount = 0;
+            let assignedToGeneralCount = 0;
+
+            absents.forEach(y => {
+                const yStage = getYouthFollowupStage(y);
+                const sameStageServants = yStage
+                    ? staff.filter(s => s.role === 'servant' && getServantFollowupStage(s) === yStage)
+                    : [];
+                const pool = sameStageServants.length > 0 ? sameStageServants : fallbackPool;
+                const bucketKey = sameStageServants.length > 0 ? yStage : '__general__';
+                const idx = stageCounters[bucketKey] || 0;
+                stageCounters[bucketKey] = idx + 1;
                 const chosen = pool[idx % pool.length];
+                if (sameStageServants.length > 0) assignedToStageCount++;
+                else assignedToGeneralCount++;
+
                 const yKey = getProfileKey(y.id);
                 newMap[yKey] = {
                     youthId: String(y.id),
                     youthName: String(y.name || ''),
-                    youthGrade: String(y.grade || ''),
+                    youthGrade: String(yStage || y.grade || ''),
+                    youthClassId: String(y.classId || ''),
                     youthPhone: String(y.phone || ''),
                     servantId: String(chosen.id),
                     servantName: String(chosen.name || ''),
@@ -14082,7 +14136,8 @@
             if (isCloudConnected && db && navigator.onLine) {
                 db.ref('thanawyPatriarchsMasterV10/followupAssignments').set(newMap).catch(() => {});
             }
-            showToast('⚡ تم التوزيع التلقائي', `تم توزيع ${absents.length} مخدوم غائب على ${servants.length} خدام بعدالة.`);
+            const extraMsg = assignedToGeneralCount > 0 ? ` (${assignedToGeneralCount} لأمين الخدمة لعدم وجود خادم محدد لفصلهم)` : '';
+            showToast('⚡ تم التوزيع حسب الفصول', `تم توزيع ${assignedToStageCount} مخدوم على خدام فصولهم بدقة${extraMsg}.`);
         }
 
         function addSmartFollowupLog() {
@@ -14095,6 +14150,10 @@
                 return;
             }
             const youth = ensureArray(state.users).find(u => String(u.id) === youthId);
+            if (!youth || !isYouthAllowedForServantFollowup(youth, currentUser)) {
+                showToast('🚫 خارج نطاق فصلك', 'يمكنك تسجيل الافتقاد لمخدومي فصلك فقط.');
+                return;
+            }
             const { logs } = ensureFollowupSmartShape();
             const yKey = getProfileKey(youthId);
             if (!logs[yKey] || typeof logs[yKey] !== 'object') logs[yKey] = {};
@@ -14104,6 +14163,7 @@
                 id: logId,
                 youthId,
                 youthName: (youth && youth.name) || '',
+                youthGrade: getYouthFollowupStage(youth) || (youth && youth.grade) || '',
                 type,
                 note,
                 servantId: String(currentUser.id),
@@ -14140,22 +14200,56 @@
             const sel = document.getElementById('followupLogYouthSelect');
             const assignBox = document.getElementById('followupAssignmentsList');
             const timelineBox = document.getElementById('followupHistoryTimeline');
+            const scopeBadge = document.getElementById('followupScopeBadge');
+            const leaderStageFilterEl = document.getElementById('followupStageFilter');
             if (!sel || !assignBox || !timelineBox) return;
             if (!currentUser || currentUser.role === 'youth') return;
 
-            const youths = ensureArray(state.users).filter(u => u.role === 'youth')
-                .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+            const isLeader = currentUser.role === 'leader';
+            const myStage = getServantFollowupStage(currentUser);
+            const selectedLeaderStage = isLeader && leaderStageFilterEl ? String(leaderStageFilterEl.value || 'الكل') : 'الكل';
+
+            const allYouths = ensureArray(state.users).filter(u => u.role === 'youth');
+            let youths = allYouths.filter(y => {
+                if (isLeader) {
+                    if (selectedLeaderStage === 'الكل') return true;
+                    return getYouthFollowupStage(y) === selectedLeaderStage;
+                }
+                return isYouthAllowedForServantFollowup(y, currentUser);
+            }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+
+            if (scopeBadge) {
+                if (!isLeader && myStage) {
+                    const stageLabel = typeof formatStageAsClass === 'function' ? formatStageAsClass(myStage) : myStage;
+                    scopeBadge.textContent = `🎯 نطاق فصلك فقط: ${stageLabel} (${youths.length} مخدوم)`;
+                    scopeBadge.classList.remove('hidden');
+                } else {
+                    scopeBadge.classList.add('hidden');
+                }
+            }
+
+            const allowedYouthIds = new Set(youths.map(y => String(y.id)));
             const prevVal = sel.value;
-            sel.innerHTML = `<option value="">-- اختر مخدوم لعرض/إضافة سجل افتقاده --</option>` + youths.map(y =>
+            const placeholderText = (!isLeader && myStage)
+                ? `-- اختر مخدوم من ${typeof formatStageAsClass === 'function' ? formatStageAsClass(myStage) : myStage} --`
+                : '-- اختر مخدوم لعرض/إضافة سجل افتقاده --';
+            sel.innerHTML = `<option value="">${escapeHtml(placeholderText)}</option>` + youths.map(y =>
                 `<option value="${escapeHtml(String(y.id))}">${escapeHtml(y.name)} (${escapeHtml(y.grade || 'ثانوي')})</option>`
             ).join('');
-            if (prevVal && youths.some(y => String(y.id) === prevVal)) sel.value = prevVal;
+            if (prevVal && allowedYouthIds.has(String(prevVal))) sel.value = prevVal;
 
             const { logs, assignments } = ensureFollowupSmartShape();
             const assignList = Object.values(assignments).filter(a => a && a.youthId);
-            const myAssignList = currentUser.role === 'leader'
-                ? assignList
-                : assignList.filter(a => String(a.servantId) === String(currentUser.id));
+            const myAssignList = assignList.filter(a => {
+                if (isLeader) {
+                    if (selectedLeaderStage === 'الكل') return true;
+                    const yObj = allYouths.find(u => String(u.id) === String(a.youthId));
+                    const aStage = yObj ? getYouthFollowupStage(yObj) : (typeof normalizeGrade === 'function' ? normalizeGrade(a.youthGrade) : a.youthGrade);
+                    return aStage === selectedLeaderStage;
+                }
+                if (String(a.servantId) !== String(currentUser.id)) return false;
+                return allowedYouthIds.has(String(a.youthId));
+            });
 
             assignBox.innerHTML = myAssignList.length > 0 ? myAssignList.map(a => `
                 <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
@@ -14165,16 +14259,22 @@
                     </div>
                     <button type="button" onclick="document.getElementById('followupLogYouthSelect').value='${escapeHtml(a.youthId)}';renderSmartFollowupSection();" class="bg-blue-950 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">سجّل افتقاد</button>
                 </div>
-            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا يوجد توزيع افتقاد نشط حالياً.</p>`;
+            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا يوجد توزيع افتقاد نشط حالياً${(!isLeader && myStage) ? ' لفصلك' : ''}.</p>`;
 
             const selectedYouthId = sel.value;
             let entries = [];
-            if (selectedYouthId) {
+            if (selectedYouthId && allowedYouthIds.has(String(selectedYouthId))) {
                 const yKey = getProfileKey(selectedYouthId);
                 entries = Object.values(logs[yKey] || {});
             } else {
                 Object.values(logs).forEach(map => {
-                    if (map && typeof map === 'object') entries.push(...Object.values(map));
+                    if (map && typeof map === 'object') {
+                        Object.values(map).forEach(item => {
+                            if (item && item.id && allowedYouthIds.has(String(item.youthId))) {
+                                entries.push(item);
+                            }
+                        });
+                    }
                 });
             }
             entries = entries.filter(e => e && e.id).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
@@ -14191,7 +14291,7 @@
                     <p class="text-slate-700 leading-relaxed">${escapeHtml(e.note)}</p>
                     <p class="text-[10px] text-slate-400">🔒 بواسطة الخادم: ${escapeHtml(e.servantName)}</p>
                 </div>
-            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا توجد ملاحظات مسجلة في السجل السري بعد.</p>`;
+            `).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا توجد ملاحظات مسجلة في السجل السري${(!isLeader && myStage) ? ' لفصلك' : ''} بعد.</p>`;
         }
 
         // ================= 8. SERVANTS LESSON PREP LIBRARY (مكتبة تحضير الدروس والألعاب) =================
