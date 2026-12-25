@@ -2248,8 +2248,16 @@
                                             </div>
                                             <p id="qrScannerStatusText" class="text-xs font-bold text-center text-blue-950 bg-amber-50 border border-amber-200 rounded-xl p-2.5">وجّه الكاميرا نحو كارت QR الخاص بالمخدوم...</p>
                                             <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-                                                <input id="qrManualCodeInput" type="text" placeholder="أو الصق كود QR يدوياً (THANAWY_QR:...)" class="app-input flex-1 text-xs p-2.5 rounded-xl">
+                                                <input id="qrManualCodeInput" type="text" onkeydown="if(event.key==='Enter') submitManualQrAttendance()" placeholder="أو الصق كود QR يدوياً (THANAWY_QR:...)" class="app-input flex-1 text-xs p-2.5 rounded-xl">
                                                 <button type="button" onclick="submitManualQrAttendance()" class="bg-blue-950 text-amber-300 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shrink-0">تسجيل</button>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2 pt-1">
+                                                <label class="cursor-pointer inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-extrabold px-3 py-2 rounded-xl transition">
+                                                    <i class="fa-solid fa-camera"></i>
+                                                    <span>مسح من صورة / كاميرا الموبايل</span>
+                                                    <input type="file" accept="image/*" capture="environment" onchange="scanQrFromImageFile(this)" class="hidden">
+                                                </label>
+                                                <button type="button" onclick="closeQrAttendanceScanner()" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5">إغلاق</button>
                                             </div>
                                         </div>
                                     </div>
@@ -13006,7 +13014,7 @@
 
         // ================= 1. QR CODE ATTENDANCE (كارت QR وماسح الكاميرا أوفلاين وأونلاين) =================
         let qrScannerStream = null;
-        let qrScannerRafId = null;
+        let qrScannerTimerId = null;
         let qrScannerActive = false;
         let qrLastScannedKey = '';
         let qrLastScannedAt = 0;
@@ -13018,8 +13026,27 @@
         function parseYouthIdFromQr(rawText) {
             const s = String(rawText || '').trim();
             if (!s) return '';
-            if (s.startsWith('THANAWY_QR:')) return s.slice('THANAWY_QR:'.length).trim();
+            const m = s.match(/^THANAWY_QR\s*:\s*(.+)$/i);
+            if (m && m[1]) return m[1].trim();
             return s;
+        }
+
+        function playQrBeepSuccess() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = 880;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 250);
+            } catch (e) {}
         }
 
         function renderProfileQrCard(targetUser, isOwn) {
@@ -13071,21 +13098,48 @@
         }
 
         function handleScannedQrAttendance(rawCode) {
-            const youthId = parseYouthIdFromQr(rawCode);
+            const token = parseYouthIdFromQr(rawCode);
             const statusEl = document.getElementById('qrScannerStatusText');
-            if (!youthId) return false;
+            if (!token) return false;
             const now = Date.now();
-            if (qrLastScannedKey === youthId && (now - qrLastScannedAt) < 2500) return false;
-            const youth = ensureArray(state.users).find(u => u.role === 'youth' && String(u.id) === String(youthId));
+            if (qrLastScannedKey === token && (now - qrLastScannedAt) < 2500) return false;
+
+            const cleanPhone = typeof normalizePhone === 'function' ? normalizePhone(token) : '';
+            const youth = ensureArray(state.users).find(u =>
+                u && u.role === 'youth' && (
+                    String(u.id) === String(token) ||
+                    (cleanPhone && typeof normalizePhone === 'function' && normalizePhone(u.phone) === cleanPhone)
+                )
+            );
             if (!youth) {
-                if (statusEl) statusEl.textContent = '⚠️ كود QR غير مرتبط بأي مخدوم في القائمة.';
+                qrLastScannedKey = token;
+                qrLastScannedAt = now;
+                if (statusEl) {
+                    statusEl.className = 'text-xs font-extrabold text-center text-red-800 bg-red-50 border border-red-200 rounded-xl p-2.5';
+                    statusEl.textContent = '⚠️ كود QR غير مرتبط بأي مخدوم في القائمة.';
+                }
                 return false;
             }
-            qrLastScannedKey = youthId;
+            qrLastScannedKey = token;
             qrLastScannedAt = now;
-            if (typeof toggleAttendance === 'function') {
-                toggleAttendance(youth.id, true);
+
+            const sessionDate = (state.appSettings && state.appSettings.currentSessionDate) || (typeof getCurrentWeekFridayISO === 'function' ? getCurrentWeekFridayISO() : '');
+            const alreadyPresent = typeof isYouthPresentForDate === 'function' ? isYouthPresentForDate(youth, sessionDate) : false;
+
+            if (alreadyPresent) {
+                playQrBeepSuccess();
+                if (statusEl) {
+                    statusEl.className = 'text-xs font-extrabold text-center text-blue-900 bg-blue-50 border border-blue-200 rounded-xl p-2.5';
+                    statusEl.textContent = `ℹ️ ${youth.name} مسجّل حضوره بالفعل في هذا الاجتماع`;
+                }
+                showToast('ℹ️ مسجّل بالفعل', `${youth.name} مسجّل حضوره بالفعل في هذا الاجتماع.`);
+                return true;
             }
+
+            if (typeof toggleAttendance === 'function') {
+                toggleAttendance(youth.id);
+            }
+            playQrBeepSuccess();
             try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
             if (statusEl) {
                 statusEl.className = 'text-xs font-extrabold text-center text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl p-2.5';
@@ -13102,28 +13156,82 @@
             if (handleScannedQrAttendance(val) && inp) inp.value = '';
         }
 
+        function scanQrFromImageFile(input) {
+            const file = input && input.files && input.files[0];
+            const statusEl = document.getElementById('qrScannerStatusText');
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('qrScannerCanvas') || document.createElement('canvas');
+                    const maxDim = 1024;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(img, 0, 0, w, h);
+                    if (typeof jsQR === 'function') {
+                        const imgData = ctx.getImageData(0, 0, w, h);
+                        const decoded = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+                        if (decoded && decoded.data) {
+                            handleScannedQrAttendance(decoded.data);
+                        } else if (statusEl) {
+                            statusEl.className = 'text-xs font-extrabold text-center text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2.5';
+                            statusEl.textContent = '⚠️ لم يتم العثور على كود QR واضح في الصورة، قرّب الكاميرا وجرّب مرة أخرى.';
+                        }
+                    } else if (statusEl) {
+                        statusEl.textContent = '⚠️ مكتبة قراءة QR غير محمّلة، استخدم الإدخال اليدوي بالأسفل.';
+                    }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            try { input.value = ''; } catch (e) {}
+        }
+
         async function openQrAttendanceScanner() {
             const modal = document.getElementById('qrScannerModal');
             const video = document.getElementById('qrScannerVideo');
             const statusEl = document.getElementById('qrScannerStatusText');
             if (!modal || !video) return;
+            closeQrAttendanceScanner();
             modal.classList.remove('hidden');
             qrScannerActive = true;
+            qrLastScannedKey = '';
+            qrLastScannedAt = 0;
             if (statusEl) {
                 statusEl.className = 'text-xs font-bold text-center text-blue-950 bg-amber-50 border border-amber-200 rounded-xl p-2.5';
                 statusEl.textContent = 'جاري تشغيل الكاميرا... وجّهها نحو كارت QR المخدوم';
             }
             try {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    throw new Error('الكاميرا غير مدعومة في هذا المتصفح، يمكنك لصق كود QR يدوياً بالأسفل.');
+                    throw new Error('الكاميرا المباشرة غير مدعومة، استخدم زر «مسح من صورة / كاميرا الموبايل» بالأسفل.');
                 }
-                qrScannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                try {
+                    qrScannerStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                        audio: false
+                    });
+                } catch (rearErr) {
+                    qrScannerStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                }
                 video.srcObject = qrScannerStream;
+                video.setAttribute('playsinline', 'true');
+                video.muted = true;
                 await video.play();
                 if (statusEl) statusEl.textContent = '📷 الكاميرا جاهزة — وجّهها نحو كارت QR الخاص بالمخدوم';
                 startQrScannerLoop();
             } catch (err) {
-                if (statusEl) statusEl.textContent = '⚠️ تعذر فتح الكاميرا: ' + (err.message || 'تأكد من السماح بإذن الكاميرا أو استخدم الإدخال اليدوي بالأسفل.');
+                if (statusEl) {
+                    statusEl.className = 'text-xs font-bold text-center text-red-800 bg-red-50 border border-red-200 rounded-xl p-2.5';
+                    statusEl.textContent = '⚠️ تعذر فتح الكاميرا المباشرة — يمكنك استخدام زر «مسح من صورة / كاميرا الموبايل» أو الإدخال اليدوي بالأسفل.';
+                }
             }
         }
 
@@ -13132,42 +13240,67 @@
             const canvas = document.getElementById('qrScannerCanvas');
             if (!video || !canvas || !qrScannerActive) return;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            const hasNativeDetector = typeof window !== 'undefined' && 'BarcodeDetector' in window;
-            const detector = hasNativeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            let detector = null;
+            try {
+                if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+                    detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                }
+            } catch (e) {
+                detector = null;
+            }
 
             const tick = async () => {
                 if (!qrScannerActive) return;
-                if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
-                    try {
-                        if (detector) {
+                if (video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+                    let detectedText = '';
+                    // 1. محاولة القراءة السريعة بـ BarcodeDetector (لو مدعوم ويعمل فعلياً)
+                    if (detector) {
+                        try {
                             const codes = await detector.detect(video);
                             if (codes && codes.length > 0 && codes[0].rawValue) {
-                                handleScannedQrAttendance(codes[0].rawValue);
+                                detectedText = codes[0].rawValue;
                             }
-                        } else if (typeof jsQR === 'function') {
-                            canvas.width = video.videoWidth;
-                            canvas.height = video.videoHeight;
-                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                            const decoded = jsQR(imgData.data, imgData.width, imgData.height);
-                            if (decoded && decoded.data) {
-                                handleScannedQrAttendance(decoded.data);
-                            }
+                        } catch (e) {
+                            detector = null; // تعطيل BarcodeDetector لو فشل على Android WebView والاعتماد على jsQR فوراً
                         }
-                    } catch (e) {}
+                    }
+                    // 2. Fallback مضمون بـ jsQR على صورة مصغّرة (640px) مع attemptBoth (تعمل على كل هواتف الأندرويد والآيفون)
+                    if (!detectedText && typeof jsQR === 'function') {
+                        try {
+                            const maxW = 640;
+                            const scale = video.videoWidth > maxW ? (maxW / video.videoWidth) : 1;
+                            const cw = Math.max(1, Math.round(video.videoWidth * scale));
+                            const ch = Math.max(1, Math.round(video.videoHeight * scale));
+                            if (canvas.width !== cw) canvas.width = cw;
+                            if (canvas.height !== ch) canvas.height = ch;
+                            ctx.drawImage(video, 0, 0, cw, ch);
+                            const imgData = ctx.getImageData(0, 0, cw, ch);
+                            const decoded = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+                            if (decoded && decoded.data) {
+                                detectedText = decoded.data;
+                            }
+                        } catch (e) {}
+                    }
+                    if (detectedText) {
+                        handleScannedQrAttendance(detectedText);
+                    }
                 }
-                qrScannerRafId = requestAnimationFrame(tick);
+                if (qrScannerActive) {
+                    qrScannerTimerId = setTimeout(tick, 150);
+                }
             };
-            qrScannerRafId = requestAnimationFrame(tick);
+            qrScannerTimerId = setTimeout(tick, 150);
         }
 
         function closeQrAttendanceScanner() {
             qrScannerActive = false;
-            if (qrScannerRafId) { cancelAnimationFrame(qrScannerRafId); qrScannerRafId = null; }
+            if (qrScannerTimerId) { clearTimeout(qrScannerTimerId); qrScannerTimerId = null; }
             if (qrScannerStream) {
                 try { qrScannerStream.getTracks().forEach(t => t.stop()); } catch (e) {}
                 qrScannerStream = null;
             }
+            const video = document.getElementById('qrScannerVideo');
+            if (video) { try { video.srcObject = null; } catch (e) {} }
             const modal = document.getElementById('qrScannerModal');
             if (modal) modal.classList.add('hidden');
         }
